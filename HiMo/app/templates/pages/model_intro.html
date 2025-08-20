@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+    <style>
+     .content p {
+       font-size: 1.3em;
+       margin-top: 1.5em;
+       line-height: 1.6;
+       color: #3d4449;
+     }
+     .content h2 {
+       font-size: 1.5em;
+       margin-top: 2em;
+       margin-bottom: 0.5em;
+     }
+     .content h3 {
+       font-size: 1.3em;
+       margin-top: 1.5em;
+       margin-bottom: 0.3em;
+     }
+    </style>
+    <header class="major">
+        <h1 class="title-gmarket">AI 두피 진단 모델 소개</h1>
+    </header>
+
+    <div class="content">
+        <p>본 프로젝트는 한국인의 두피 상태 이미지를 기반으로 AI 학습용 데이터를 구축하고, 이를 활용하여 6가지 주요 두피 증상을 분석 및 진단하는 딥러닝 모델을 개발하는 것을 목표로 합니다. 이 모델은 사용자의 두피 건강 수준을 개선하고, 맞춤형 케어 솔루션을 제공하기 위해 설계되었습니다.</p>
+        
+        <ul class="actions">
+            <li><a style="font-family: 'Noto Sans KR', sans-serif; font-size: 13px;" href="{{ url_for('static', filename='pdf/유형별_두피_이미지_데이터_구축_가이드라인.pdf') }}" class="button primary icon solid fa-download" download>유형별_두피_이미지_데이터_구축_가이드라인.pdf</a></li>
+        </ul>
+
+        <hr class="major" />
+
+        <h2>데이터 구축 과정</h2>
+        <p>정확한 AI 모델 학습을 위해 체계적인 절차에 따라 고품질의 두피 이미지 데이터를 구축했습니다. 일반 카메라로는 촬영이 어려운 두피 이미지를 얻기 위해 전문 두피 진단 기기 200대를 활용했습니다.</p>
+        
+        <div class="features">
+            <article>
+                <span class="icon solid fa-users"></span>
+                <div class="content">
+                    <h3>1. 데이터의 다양성 확보</h3>
+                    <p>우리나라 인구통계 데이터를 기반으로 두피 관리 수요가 집중된 10대~70대를 중심으로 연령 및 성별 분포도를 고려하여 표본 집단을 선정했습니다. 이를 통해 다양한 계층을 아우르는 균형 잡힌 데이터를 구축하고자 합니다.</p>
+                </div>
+            </article>
+            <article>
+                <span class="icon solid fa-camera-retro"></span>
+                <div class="content">
+                    <h3>2. 체계적인 데이터 수집</h3>
+                    <p>정수리, 좌/우측두, 후두부 등 5개 부위의 두피 이미지를 촬영해 총 10만 건의 원천 데이터 수집을 목표로 합니다. 모든 데이터는 개인정보활용 동의를 거쳐 안전하게 취득됩니다.</p>
+                </div>
+            </article>
+            <article>
+                <span class="icon solid fa-tags"></span>
+                <div class="content">
+                    <h3>3. 전문가 라벨링 및 검수</h3>
+                    <p>수집된 이미지는 6가지 주요 증상(미세각질, 피지과다, 모낭사이홍반, 모낭홍반/농포, 비듬, 탈모)으로 분류됩니다. 이후 각 증상별로 전문가가 중증도를 3단계(경증, 중등도, 중증)로 라벨링하여 데이터의 품질을 높였습니다.</p>
+                </div>
+            </article>
+            <article>
+                <span class="icon solid fa-microchip"></span>
+                <div class="content">
+                    <h3>4. AI 학습</h3>
+                    <p>정제된 데이터는 학습(70%), 검증(20%), 테스트(10%) 데이터로 나뉘어 AI 모델 학습에 사용됩니다. 이를 통해 각 증상별로 높은 정확도를 가진 진단 모델이 만들어집니다.</p>
+                </div>
+            </article>
+        </div>
+
+        <hr class="major" />
+
+        <h2>AI 모델 기술과 성능</h2>
+        <p>AI 모델의 핵심은 수많은 데이터 속에서 패턴을 발견하여 컴퓨터가 인간처럼 데이터를 분류하는 딥러닝(Deep Learning) 기술입니다. 특히 이미지 분석에 특화된 합성곱 신경망(CNN: Convolutional Neural Network) 구조를 사용하며, 참고 자료에서 제시된 것처럼 성능이 검증된 구글의 **Inception V3 모델**을 기반으로 두피 이미지를 재학습(Retraining)하는 방식을 채택했습니다.</p>
+        <p>참고 자료의 연구는 10만 건의 대규모 데이터를 통해 6가지 각 증상별 진단 정확도를 85% 이상으로 높이는 것을 목표로 합니다. 저희 프로젝트 또한 이처럼 신뢰도 높은 데이터와 검증된 모델링 방식을 통해, 사용자가 신뢰할 수 있는 분석 결과를 제공하고자 합니다.</p>
+        
+        <hr class="major" />
+
+        <h2>활용 및 기대효과</h2>
+        <p>본 프로젝트를 통해 개발된 AI 진단 모델은 단순한 두피 분석을 넘어, 그 결과에 기반한 맞춤형 헤어케어 제품(샴푸, 세럼)을 추천하고 제공하는 서비스로 확장될 수 있습니다. 정확한 진단에 따른 맞춤 처방은 1천만 탈모 시장에서 두피 건강 수준을 실질적으로 개선하고, 나아가 세계 시장에서 K-Beauty의 위상을 높이는 시너지 효과를 창출할 것으로 기대합니다.</p>
+
+    </div>
+
+    <hr class="major" />
+
+        <h2>이미지로 보는 AI 진단 예시</h2>
+        <p>AI 모델은 정상 상태의 두피와 증상이 발현된 두피의 미세한 차이를 학습하여 진단합니다. 저희 프로젝트가 참고한 "유형별 두피 이미지 데이터 구축 가이드라인"에 명시된 기준처럼, 실제 진단 예시 이미지를 통해 그 차이를 확인해 보세요.</p>
+        <div class="row">
+            <div class="col-6 col-12-small">
+                <h3>정상 두피 대비 '미세각질'</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/미세각질_양호.jpg') }}" alt="미세각질이 없는 양호한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 깨끗하고 각질이 없는 두피</p>
+            </div>
+            <div class="col-6 col-12-small">
+                <h3>&nbsp;</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/미세각질_양호X.jpg') }}" alt="미세각질이 발생한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[미세각질]</b> 작고 가루 같은 각질이 관찰됨</p>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 2em;">
+            <div class="col-6 col-12-small">
+                <h3>정상 두피 대비 '피지과다'</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/피지과다_양호.jpg') }}" alt="피지과다가 없는 양호한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 유수분 밸런스가 맞는 두피</p>
+            </div>
+            <div class="col-6 col-12-small">
+                <h3>&nbsp;</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/피지과다_양호X.jpg') }}" alt="피지과다가 발생한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[피지과다]</b> 모공에 피지가 고여 번들거림</p>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 2em;">
+            <div class="col-6 col-12-small">
+                <h3>정상 두피 대비 '모낭사이홍반'</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭사이홍반_양호.jpg') }}" alt="모낭사이홍반이 없는 양호한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 균일한 청백색의 건강한 두피</p>
+            </div>
+            <div class="col-6 col-12-small">
+                <h3>&nbsp;</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭사이홍반_양호X.jpg') }}" alt="모낭사이홍반이 발생한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[모낭사이홍반]</b> 모세혈관 확장으로 붉은 기가 보임</p>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 2em;">
+            <div class="col-6 col-12-small">
+                <h3>정상 두피 대비 '모낭홍반/농포'</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭홍반농포_양호.jpg') }}" alt="모낭홍반/농포가 없는 양호한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 염증 반응이 없는 두피</p>
+            </div>
+            <div class="col-6 col-12-small">
+                <h3>&nbsp;</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭홍반농포_양호X.jpg') }}" alt="모낭홍반/농포가 발생한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[모낭홍반/농포]</b> 모낭 주변 붉은 염증이나 농포 발생</p>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 2em;">
+            <div class="col-6 col-12-small">
+                <h3>정상 두피 대비 '비듬'</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/비듬_양호.jpg') }}" alt="비듬이 없는 양호한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 모공 주변이 깨끗한 두피</p>
+            </div>
+            <div class="col-6 col-12-small">
+                <h3>&nbsp;</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/비듬_양호X.jpg') }}" alt="비듬이 발생한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[비듬]</b> 눈에 띄는 덩어리진 각질이 관찰됨</p>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 2em;">
+            <div class="col-6 col-12-small">
+                <h3>정상 두피 대비 '탈모'</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/탈모_양호.jpg') }}" alt="탈모가 없는 양호한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 모발 밀도가 높고 모발 두께가 균일함</p>
+            </div>
+            <div class="col-6 col-12-small">
+                <h3>&nbsp;</h3>
+                <span class="image fit"><img src="{{ url_for('static', filename='images/탈모_양호X.jpg') }}" alt="탈모가 발생한 두피" /></span>
+                <p style="text-align: center; font-size: 1.1em;"><b>[탈모]</b> 모발 밀도가 낮고 두께가 가늘어짐</p>
+            </div>
+        </div>
+</section>
+{% endblock %}
