@@ -19,6 +19,37 @@
        margin-top: 1.5em;
        margin-bottom: 0.3em;
      }
+
+     /* --- ▼▼▼▼▼ 여기에 새 CSS 추가 ▼▼▼▼▼ --- */
+     .symptom-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* 기본적으로 4개의 열을 만듭니다 */
+        gap: 20px; /* 각 아이템 사이의 간격 */
+        margin-top: 1em;
+     }
+     .symptom-grid-item {
+        text-align: center;
+     }
+     .symptom-grid-item img {
+        width: 100%;
+        border-radius: 8px; /* 이미지 모서리를 부드럽게 */
+        border: 1px solid #ddd;
+     }
+     .symptom-grid-item p {
+        font-size: 1.1em;
+        margin-top: 0.8em;
+        font-weight: bold;
+     }
+
+     /* 화면이 980px보다 작아질 때 (태블릿 등) */
+     @media (max-width: 980px) {
+        .symptom-grid {
+            /* 화면이 작을 때는 한 줄에 2개씩 보이도록 변경 */
+            grid-template-columns: repeat(2, 1fr);
+        }
+     }
+     /* --- ▲▲▲▲▲ 여기까지 새 CSS 추가 ▲▲▲▲▲ --- */
+
     </style>
     <header class="major">
         <h1 class="title-gmarket">AI 두피 진단 모델 소개</h1>
@@ -77,84 +108,133 @@
 
         <h2>활용 및 기대효과</h2>
         <p>본 프로젝트를 통해 개발된 AI 진단 모델은 단순한 두피 분석을 넘어, 그 결과에 기반한 맞춤형 헤어케어 제품(샴푸, 세럼)을 추천하고 제공하는 서비스로 확장될 수 있습니다. 정확한 진단에 따른 맞춤 처방은 1천만 탈모 시장에서 두피 건강 수준을 실질적으로 개선하고, 나아가 세계 시장에서 K-Beauty의 위상을 높이는 시너지 효과를 창출할 것으로 기대합니다.</p>
-
     </div>
 
     <hr class="major" />
 
+    <div class="content">
         <h2>이미지로 보는 AI 진단 예시</h2>
-        <p>AI 모델은 정상 상태의 두피와 증상이 발현된 두피의 미세한 차이를 학습하여 진단합니다. 저희 프로젝트가 참고한 "유형별 두피 이미지 데이터 구축 가이드라인"에 명시된 기준처럼, 실제 진단 예시 이미지를 통해 그 차이를 확인해 보세요.</p>
-        <div class="row">
-            <div class="col-6 col-12-small">
-                <h3>정상 두피 대비 '미세각질'</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/미세각질_양호.jpg') }}" alt="미세각질이 없는 양호한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 깨끗하고 각질이 없는 두피</p>
+        <p>AI 모델은 정상 상태의 두피와 증상이 발현된 두피의 미세한 차이를 학습하여 진단합니다.</p>
+
+        <h3 style="margin-top: 2.5em;">'미세각질' 진단 예시</h3>
+        <div class="symptom-grid">
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/미세각질_양호.jpg') }}" alt="미세각질이 없는 양호한 두피" />
+                <p>[양호]</p>
             </div>
-            <div class="col-6 col-12-small">
-                <h3>&nbsp;</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/미세각질_양호X.jpg') }}" alt="미세각질이 발생한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[미세각질]</b> 작고 가루 같은 각질이 관찰됨</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/미세각질_경증.jpg') }}" alt="미세각질 경증 두피" />
+                <p>[경증]</p>
             </div>
-        </div>
-        <div class="row" style="margin-top: 2em;">
-            <div class="col-6 col-12-small">
-                <h3>정상 두피 대비 '피지과다'</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/피지과다_양호.jpg') }}" alt="피지과다가 없는 양호한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 유수분 밸런스가 맞는 두피</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/미세각질_중등도.jpg') }}" alt="미세각질 중등도 두피" />
+                <p>[중등도]</p>
             </div>
-            <div class="col-6 col-12-small">
-                <h3>&nbsp;</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/피지과다_양호X.jpg') }}" alt="피지과다가 발생한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[피지과다]</b> 모공에 피지가 고여 번들거림</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/미세각질_중증.jpg') }}" alt="미세각질 중증 두피" />
+                <p>[중증]</p>
             </div>
         </div>
-        <div class="row" style="margin-top: 2em;">
-            <div class="col-6 col-12-small">
-                <h3>정상 두피 대비 '모낭사이홍반'</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭사이홍반_양호.jpg') }}" alt="모낭사이홍반이 없는 양호한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 균일한 청백색의 건강한 두피</p>
+
+        <h3 style="margin-top: 2.5em;">'피지과다' 진단 예시</h3>
+        <div class="symptom-grid">
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/피지과다_양호.jpg') }}" alt="피지과다가 없는 양호한 두피" />
+                <p>[양호]</p>
             </div>
-            <div class="col-6 col-12-small">
-                <h3>&nbsp;</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭사이홍반_양호X.jpg') }}" alt="모낭사이홍반이 발생한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[모낭사이홍반]</b> 모세혈관 확장으로 붉은 기가 보임</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/피지과다_경증.jpg') }}" alt="피지과다 경증 두피" />
+                <p>[경증]</p>
             </div>
-        </div>
-        <div class="row" style="margin-top: 2em;">
-            <div class="col-6 col-12-small">
-                <h3>정상 두피 대비 '모낭홍반/농포'</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭홍반농포_양호.jpg') }}" alt="모낭홍반/농포가 없는 양호한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 염증 반응이 없는 두피</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/피지과다_중등도.jpg') }}" alt="피지과다 중등도 두피" />
+                <p>[중등도]</p>
             </div>
-            <div class="col-6 col-12-small">
-                <h3>&nbsp;</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/모낭홍반농포_양호X.jpg') }}" alt="모낭홍반/농포가 발생한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[모낭홍반/농포]</b> 모낭 주변 붉은 염증이나 농포 발생</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/피지과다_중증.jpg') }}" alt="피지과다 중증 두피" />
+                <p>[중증]</p>
             </div>
         </div>
-        <div class="row" style="margin-top: 2em;">
-            <div class="col-6 col-12-small">
-                <h3>정상 두피 대비 '비듬'</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/비듬_양호.jpg') }}" alt="비듬이 없는 양호한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 모공 주변이 깨끗한 두피</p>
+
+        <h3 style="margin-top: 2.5em;">'모낭사이홍반' 진단 예시</h3>
+        <div class="symptom-grid">
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭사이홍반_양호.jpg') }}" alt="모낭사이홍반이 없는 양호한 두피" />
+                <p>[양호]</p>
             </div>
-            <div class="col-6 col-12-small">
-                <h3>&nbsp;</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/비듬_양호X.jpg') }}" alt="비듬이 발생한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[비듬]</b> 눈에 띄는 덩어리진 각질이 관찰됨</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭사이홍반_경증.jpg') }}" alt="모낭사이홍반 경증 두피" />
+                <p>[경증]</p>
             </div>
-        </div>
-        <div class="row" style="margin-top: 2em;">
-            <div class="col-6 col-12-small">
-                <h3>정상 두피 대비 '탈모'</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/탈모_양호.jpg') }}" alt="탈모가 없는 양호한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[양호]</b> 모발 밀도가 높고 모발 두께가 균일함</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭사이홍반_중등도.jpg') }}" alt="모낭사이홍반 중등도 두피" />
+                <p>[중등도]</p>
             </div>
-            <div class="col-6 col-12-small">
-                <h3>&nbsp;</h3>
-                <span class="image fit"><img src="{{ url_for('static', filename='images/탈모_양호X.jpg') }}" alt="탈모가 발생한 두피" /></span>
-                <p style="text-align: center; font-size: 1.1em;"><b>[탈모]</b> 모발 밀도가 낮고 두께가 가늘어짐</p>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭사이홍반_중증.jpg') }}" alt="모낭사이홍반 중증 두피" />
+                <p>[중증]</p>
             </div>
         </div>
-</section>
+
+        <h3 style="margin-top: 2.5em;">'모낭홍반농포' 진단 예시</h3>
+        <div class="symptom-grid">
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭홍반농포_양호.jpg') }}" alt="모낭홍반/농포가 없는 양호한 두피" />
+                <p>[양호]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭홍반농포_경증.jpg') }}" alt="모낭홍반/농포 경증 두피" />
+                <p>[경증]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭홍반농포_중등도.jpg') }}" alt="모낭홍반/농포 중등도 두피" />
+                <p>[중등도]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/모낭홍반농포_중증.jpg') }}" alt="모낭홍반/농포 중증 두피" />
+                <p>[중증]</p>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 2.5em;">'비듬' 진단 예시</h3>
+        <div class="symptom-grid">
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/비듬_양호.jpg') }}" alt="비듬이 없는 양호한 두피" />
+                <p>[양호]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/비듬_경증.jpg') }}" alt="비듬 경증 두피" />
+                <p>[경증]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/비듬_중등도.jpg') }}" alt="비듬 중등도 두피" />
+                <p>[중등도]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/비듬_중증.jpg') }}" alt="비듬 중증 두피" />
+                <p>[중증]</p>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 2.5em;">'탈모' 진단 예시</h3>
+        <div class="symptom-grid">
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/탈모_양호.jpg') }}" alt="탈모가 없는 양호한 두피" />
+                <p>[양호]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/탈모_경증.jpg') }}" alt="탈모 경증 두피" />
+                <p>[경증]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/탈모_중등도.jpg') }}" alt="탈모 중등도 두피" />
+                <p>[중등도]</p>
+            </div>
+            <div class="symptom-grid-item">
+                <img src="{{ url_for('static', filename='images/model_intro/탈모_중증.jpg') }}" alt="탈모 중증 두피" />
+                <p>[중증]</p>
+            </div>
+        </div>
+    </div>
+    </section>
 {% endblock %}

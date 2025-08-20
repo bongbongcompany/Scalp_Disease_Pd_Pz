@@ -86,6 +86,32 @@ html {
     padding-top: 20px;
 }
 
+.brand-name {
+  font-family: 'GmarketSansMedium', 'Noto Sans KR', sans-serif;
+}
+
+/* model-page-grid 클래스가 있는 컨테이너에만 적용 */
+.model-page-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* model-page-grid 내부의 이미지에만 적용 */
+.model-page-grid img {
+  width: calc(25% - 11.25px); 
+  height: auto;
+  object-fit: cover;
+  box-sizing: border-box;
+}
+
+/* model-page-grid 내부의 반응형 스타일에도 적용 */
+@media (max-width: 768px) {
+  .model-page-grid img {
+    width: calc(50% - 7.5px);
+  }
+}
+
 .major {
     border-bottom: 1px solid #ddd;
 }
