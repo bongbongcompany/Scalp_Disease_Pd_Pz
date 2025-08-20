@@ -2,41 +2,57 @@
 
 from flask import Blueprint, render_template
 
+# 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
 
-# index.html은 경로 수정 필요 없음
+# --- 최상위 페이지 ---
 @bp.route('/')
 def index():
+    # templates/index.html 파일을 보여줍니다.
     return render_template('index.html')
 
-# --- ▼▼▼ 이 함수들의 경로를 수정합니다 ▼▼▼ ---
-
-@bp.route('/model/')
-def model_intro():
-    # 'ai_jd.html' -> 'pages/ai_jd.html'
-    return render_template('pages/ai_jd.html')
+# --- pages 폴더 내의 페이지들 ---
+@bp.route('/chatbot/')
+def chatbot():
+    return render_template('pages/chatbot.html')
 
 @bp.route('/diagnosis/')
-def ai_diagnosis():
-    # 'ai_jd.html' -> 'pages/ai_jd.html'
-    return render_template('pages/ai_jd.html')
-
-@bp.route('/chatbot/')
-def ai_chatbot():
-    # 'generic.html' -> 'pages/generic.html'
-    return render_template('pages/generic.html')
-
-@bp.route('/products/')
-def products():
-    # 'elements.html' -> 'pages/elements.html'
-    return render_template('pages/elements.html')
-
-@bp.route('/baldness/')
-def baldness():
-    # 'baldness.html' -> 'pages/baldness.html'
-    return render_template('pages/baldness.html')
+def diagnosis():
+    return render_template('pages/diagnosis.html')
 
 @bp.route('/map/')
 def care_map():
-    # 'map.html' -> 'pages/map.html'
     return render_template('pages/map.html')
+
+@bp.route('/model-intro/')
+def model_intro():
+    return render_template('pages/model_intro.html')
+
+@bp.route('/shopping/')
+def shopping():
+    return render_template('pages/shopping.html')
+
+# --- pages/diseases 폴더 내의 페이지들 ---
+@bp.route('/disease/baldness/')
+def baldness():
+    return render_template('pages/diseases/baldness.html')
+
+@bp.route('/disease/dandruff/')
+def disease_dandruff():
+    return render_template('pages/diseases/dandruff.html')
+
+@bp.route('/disease/erythema/')
+def disease_erythema():
+    return render_template('pages/diseases/erythema.html')
+
+@bp.route('/disease/pustules/')
+def disease_pustules():
+    return render_template('pages/diseases/pustules.html')
+
+@bp.route('/disease/scaling/')
+def disease_scaling():
+    return render_template('pages/diseases/scaling.html')
+
+@bp.route('/disease/sebum/')
+def disease_sebum():
+    return render_template('pages/diseases/sebum.html')
