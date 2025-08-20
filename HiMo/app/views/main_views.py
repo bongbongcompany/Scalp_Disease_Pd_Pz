@@ -32,7 +32,12 @@ def model_intro():
 def shopping():
     return render_template('pages/shopping.html')
 
-# --- pages/diseases 폴더 내의 페이지들 ---
+@bp.route('/login/')
+def login():
+    return render_template('pages/login.html')
+
+
+# --- pages/diseases 폴더 ---
 @bp.route('/disease/baldness/')
 def baldness():
     return render_template('pages/diseases/baldness.html')

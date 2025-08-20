@@ -9,14 +9,13 @@
 	</head>
 	<body class="is-preload">
 		<div id="wrapper">
-
 			<div id="main">
 				<div class="inner">
 					<header id="header">
 						<a href="{{ url_for('main.index') }}" class="logo">휴먼교육센터<strong>2TEAM</strong></a>
 						<ul class="icons">
 							<li>
-								<a href="#">
+								<a href="{{ url_for('main.login') }}">
 									<i class="icon solid fa-arrow-right-to-bracket fa-lg"></i><span style="font-size: 1em; margin-left: 0.5em; vertical-align: middle;">로그인</span>
 								</a>
 							</li>
@@ -31,24 +30,20 @@
                     {% block content %}{% endblock %}
 				</div>
 			</div>
-
 			<div id="sidebar">
-
 				<a href="#sidebar" class="toggle">Toggle</a>
-
 				<div class="inner">
 					<section id="search" class="alt">
 						<form method="post" action="#">
 							<input type="text" name="query" id="query" placeholder="Search" />
 						</form>
 					</section>
-
 					<nav id="menu">
 						<header class="major">
 							<h2>Menu</h2>
 						</header>
 						<ul>
-							<li><a href="{{ url_for('main.index') }}" class="nav-link">Homepage</a></li>
+							<!-- <li><a href="{{ url_for('main.index') }}" class="nav-link">Homepage</a></li> -->
 							<li><a href="{{ url_for('main.model_intro') }}" class="nav-link">모델 소개</a></li>
 							<li><a href="{{ url_for('main.diagnosis') }}" class="nav-link">AI 두피 정밀 진단</a></li>
 							<li><a href="{{ url_for('main.chatbot') }}" class="nav-link">AI 챗봇 솔루션</a></li>
@@ -67,7 +62,6 @@
 							<li><a href="{{ url_for('main.care_map') }}" class="nav-link">전문 케어맵</a></li>
 						</ul>
 					</nav>
-
 					<section>
 						<header class="major">
 							<h2>Ante interdum</h2>
@@ -90,7 +84,6 @@
 							<li><a href="#" class="button">More</a></li>
 						</ul>
 					</section>
-					
 					<section>
 						<header class="major">
 							<h2>Get in touch</h2>
@@ -103,19 +96,16 @@
 							Nashville, TN 00000-0000</li>
 						</ul>
 					</section>
-
 					<footer id="footer">
 						<p class="copyright">&copy; Untitled. All rights reserved. Design: <a href="https://html5up.net">HTML5 UP</a>.</p>
 					</footer>
 				</div>
 			</div>
 		</div>
-
 		<script src="{{ url_for('static', filename='assets/js/jquery.min.js') }}"></script>
 		<script src="{{ url_for('static', filename='assets/js/browser.min.js') }}"></script>
 		<script src="{{ url_for('static', filename='assets/js/breakpoints.min.js') }}"></script>
 		<script src="{{ url_for('static', filename='assets/js/util.js') }}"></script>
 		<script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
-
 	</body>
 </html>
