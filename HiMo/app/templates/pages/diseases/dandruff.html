@@ -1,19 +1,60 @@
-{% extends "base.html" %} {% block content %} <section>
+{% extends "base.html" %} 
+{% block content %}
+<style>
+    section p,
+    section ul li {
+        font-size: 1.1em; /* 현재보다 글자 크기를 10% 키웁니다. 더 키우려면 1.2em 등으로 조절하세요. */
+        color: #333333;   /* 글자 색상을 진한 회색으로 변경합니다. 완전한 검은색은 #000000 입니다. */
+        line-height: 1.7; /* 줄 간격을 넓혀서 읽기 편하게 만듭니다. */
+    }
+</style>
+
+<section>
     <header class="main">
-        <h1 class="title-gmarket">비듬</h1>
+        <h1 class="title-gmarket">비듬 (Dandruff)</h1>
     </header>
 
-    <span class="image main"><img src="{{ url_for('static', filename='images/pic05.jpg') }}" alt="" /></span>
+    <span class="image main"><img src="{{ url_for('static', filename='images/pic05.jpg') }}" alt="비듬 관련 메인 이미지" /></span>
 
-    <p>Donec eget ex magna. Interdum et malesuada fames ac ante ipsum primis in faucibus. Pellentesque venenatis dolor imperdiet dolor mattis sagittis. Praesent rutrum sem diam, vitae egestas enim auctor sit amet. Pellentesque leo mauris, consectetur id ipsum sit amet, fergiat. Pellentesque in mi eu massa lacinia malesuada et a elit. Donec urna ex, lacinia in purus ac, pretium pulvinar mauris. Curabitur sapien risus, commodo eget turpis at, elementum convallis elit. Pellentesque enim turpis, hendrerit.</p>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis dapibus rutrum facilisis. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Etiam tristique libero eu nibh porttitor fermentum. Nullam venenatis erat id vehicula viverra. Nunc ultrices eros ut ultricies condimentum. Mauris risus lacus, blandit sit amet venenatis non, bibendum vitae dolor. Nunc lorem mauris, fringilla in aliquam at, euismod in lectus. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. In non lorem sit amet elit placerat maximus. Pellentesque aliquam maximus risus, vel sed vehicula.</p>
-    <p>Interdum et malesuada fames ac ante ipsum primis in faucibus. Pellentesque venenatis dolor imperdiet dolor mattis sagittis. Praesent rutrum sem diam, vitae egestas enim auctor sit amet. Pellentesque leo mauris, consectetur id ipsum sit amet, fersapien risus, commodo eget turpis at, elementum convallis elit. Pellentesque enim turpis, hendrerit tristique lorem ipsum dolor.</p>
+    <p>비듬은 두피의 각질 세포가 비정상적으로 빠르게 탈락하여 눈에 보이는 하얀 각질 조각이 생기는 상태를 의미합니다. 일반적으로 가려움증을 동반하며, 머리카락이나 어깨 위에 흰 가루처럼 보이기도 합니다. 비듬은 전염성 질환은 아니지만, 지속될 경우 사회적 불편함이나 자존감 저하를 유발할 수 있습니다. 원인은 유전적 요인, 피지 과다, 그리고 말라세지아 곰팡이의 증식 등이 복합적으로 작용하는 것으로 알려져 있습니다. 완치는 어렵지만, 적절한 제품 사용을 통해 증상을 조절하고 재발을 방지하는 것이 가능합니다.</p>
 
     <hr class="major" />
 
-    <h2>Interdum sed dapibus</h2>
-    <p>Donec eget ex magna. Interdum et malesuada fames ac ante ipsum primis in faucibus. Pellentesque venenatis dolor imperdiet dolor mattis sagittis. Praesent rutrum sem diam, vitae egestas enim auctor sit amet. Pellentesque leo mauris, consectetur id ipsum sit amet, fergiat. Pellentesque in mi eu massa lacinia malesuada et a elit. Donec urna ex, lacinia in purus ac, pretium pulvinar mauris. Curabitur sapien risus, commodo eget turpis at, elementum convallis elit. Pellentesque enim turpis, hendrerit.</p>
+    <h2>비듬의 원인과 증상</h2>
+    
+    <h3>주요 원인</h3>
+    <ul>
+        <li>피지 분비가 많아지면 말라세지아균이 과도하게 증식하여 두피 각질을 자극합니다.</li>
+        <li>정상보다 각질 탈락 주기가 짧아지면서 죽은 피부 세포가 눈에 띄는 비듬 형태로 나타납니다.</li>
+        <li>건조한 날씨, 스트레스, 특정 헤어 제품의 사용 등이 증상을 악화시키는 요인이 될 수 있습니다.</li>
+    </ul>
 
-    </section>
+    <h3>대표적인 증상</h3>
+    <ul>
+        <li>머리카락이나 어깨 등에서 작고 흰색 또는 노란색의 비듬 조각이 발견됩니다.</li>
+        <li>두피에 가려움증이 느껴지거나, 두피가 약간 붉게 변하기도 합니다.</li>
+        <li>스트레스를 받거나 건조한 환경에 있을 때 증상이 더욱 심해질 수 있습니다.</li>
+    </ul>
+
+    <hr class="major" />
+
+    <h2>관리 및 주의사항</h2>
+
+    <h3>관리 방법</h3>
+    <ul>
+        <li><strong>피리티온 아연, 케토코나졸, 셀레늄 설파이드</strong> 등이 포함된 항진균 샴푸를 주기적으로 사용하는 것이 좋습니다.</li>
+        <li><strong>살리실산</strong>과 같이 가벼운 각질 제거 성분이 함유된 샴푸는 각질 축적을 방지하는 데 도움이 됩니다.</li>
+        <li>두피에 자극을 줄 수 있는 제품 사용은 피하고, 자극이 없는 천연 성분 위주의 제품을 사용하는 것이 바람직합니다.</li>
+        <li>증상이 심하거나 계속될 경우에는 피부과 전문의의 진료를 받는 것이 중요합니다.</li>
+    </ul>
+
+    <h3>주의사항</h3>
+    <ul>
+        <li>손톱으로 비듬을 긁거나 떼어내면 두피에 염증이 생기거나 피지선이 자극될 수 있습니다.</li>
+        <li>너무 자주 머리를 감거나 강한 스크럽 제품을 사용하는 것은 오히려 두피를 건조하게 만들어 증상을 악화시킬 수 있습니다.</li>
+        <li>단순 비듬을 습진이나 건선 등 다른 피부 질환과 혼동하지 않도록 주의해야 합니다.</li>
+    </ul>
+
+</section>
 
 {% endblock %}

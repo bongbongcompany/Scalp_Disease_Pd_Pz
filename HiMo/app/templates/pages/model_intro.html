@@ -20,11 +20,10 @@
        margin-bottom: 0.3em;
      }
 
-     /* --- ▼▼▼▼▼ 여기에 새 CSS 추가 ▼▼▼▼▼ --- */
      .symptom-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr); /* 기본적으로 4개의 열을 만듭니다 */
-        gap: 20px; /* 각 아이템 사이의 간격 */
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
         margin-top: 1em;
      }
      .symptom-grid-item {
@@ -32,7 +31,7 @@
      }
      .symptom-grid-item img {
         width: 100%;
-        border-radius: 8px; /* 이미지 모서리를 부드럽게 */
+        border-radius: 8px;
         border: 1px solid #ddd;
      }
      .symptom-grid-item p {
@@ -40,15 +39,6 @@
         margin-top: 0.8em;
         font-weight: bold;
      }
-
-     /* 화면이 980px보다 작아질 때 (태블릿 등) */
-     @media (max-width: 980px) {
-        .symptom-grid {
-            /* 화면이 작을 때는 한 줄에 2개씩 보이도록 변경 */
-            grid-template-columns: repeat(2, 1fr);
-        }
-     }
-     /* --- ▲▲▲▲▲ 여기까지 새 CSS 추가 ▲▲▲▲▲ --- */
 
     </style>
     <header class="major">
@@ -59,7 +49,7 @@
         <p>본 프로젝트는 한국인의 두피 상태 이미지를 기반으로 AI 학습용 데이터를 구축하고, 이를 활용하여 6가지 주요 두피 증상을 분석 및 진단하는 딥러닝 모델을 개발하는 것을 목표로 합니다. 이 모델은 사용자의 두피 건강 수준을 개선하고, 맞춤형 케어 솔루션을 제공하기 위해 설계되었습니다.</p>
         
         <ul class="actions">
-            <li><a style="font-family: 'Noto Sans KR', sans-serif; font-size: 13px;" href="{{ url_for('static', filename='pdf/유형별_두피_이미지_데이터_구축_가이드라인.pdf') }}" class="button primary icon solid fa-download" download>유형별_두피_이미지_데이터_구축_가이드라인.pdf</a></li>
+            <li><a style="font-family: 'Noto Sans KR', sans-serif; font-size: 13px;" href="{{ url_for('static', filename='pdf/유형별_두피_이미지_데이터_구축_가이드라인.pdf') }}" class="button primary icon solid fa-download" download>유형별 두피 이미지 데이터 구축 가이드라인pdf</a></li>
         </ul>
 
         <hr class="major" />
@@ -101,7 +91,7 @@
         <hr class="major" />
 
         <h2>AI 모델 기술과 성능</h2>
-        <p>AI 모델의 핵심은 수많은 데이터 속에서 패턴을 발견하여 컴퓨터가 인간처럼 데이터를 분류하는 딥러닝(Deep Learning) 기술입니다. 특히 이미지 분석에 특화된 합성곱 신경망(CNN: Convolutional Neural Network) 구조를 사용하며, 참고 자료에서 제시된 것처럼 성능이 검증된 구글의 **Inception V3 모델**을 기반으로 두피 이미지를 재학습(Retraining)하는 방식을 채택했습니다.</p>
+        <p>AI 모델의 핵심은 수많은 데이터 속에서 패턴을 발견하여 컴퓨터가 인간처럼 데이터를 분류하는 딥러닝(Deep Learning) 기술입니다. 특히 이미지 분석에 특화된 합성곱 신경망(CNN: Convolutional Neural Network) 구조를 사용하며, 참고 자료에서 제시된 것처럼 성능이 검증된 모델을 기반으로 두피 이미지를 재학습(Retraining)하는 방식을 채택했습니다.</p>
         <p>참고 자료의 연구는 10만 건의 대규모 데이터를 통해 6가지 각 증상별 진단 정확도를 85% 이상으로 높이는 것을 목표로 합니다. 저희 프로젝트 또한 이처럼 신뢰도 높은 데이터와 검증된 모델링 방식을 통해, 사용자가 신뢰할 수 있는 분석 결과를 제공하고자 합니다.</p>
         
         <hr class="major" />
@@ -234,7 +224,10 @@
                 <img src="{{ url_for('static', filename='images/model_intro/탈모_중증.jpg') }}" alt="탈모 중증 두피" />
                 <p>[중증]</p>
             </div>
-        </div>
     </div>
+
+    <p style="text-align: right; font-size: 0.9em; color: #524f4f; margin-top: 3em;">
+      출처: AI 허브 (AI-Hub)
+    </p>
     </section>
 {% endblock %}
