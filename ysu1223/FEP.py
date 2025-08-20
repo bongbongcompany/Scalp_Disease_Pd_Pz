@@ -236,3 +236,127 @@ if __name__ == '__main__':
     trained_model = train_model(model, train_dataloader, test_dataloader, criterion, optimizer, scheduler, num_epochs, patience)
     
     print("Model training finished.")
+
+    # ====================================================================
+    # 모델 저장하기
+    # ====================================================================
+    save_path = './best_scalp_model.pth'
+    torch.save(trained_model.state_dict(), save_path)
+    print(f"Model saved to {save_path}")
+
+
+import torch
+import torch.nn as nn
+from torchvision import transforms
+from efficientnet_pytorch import EfficientNet
+from PIL import Image
+
+# ====================================================================
+# 1. 학습 코드와 동일한 모델 클래스 정의
+# ====================================================================
+# 모델을 불러오려면, 모델의 구조(뼈대)를 먼저 알아야 함
+class MultiInputModel(nn.Module):
+    def __init__(self, num_classes, metadata_dim, model_name='efficientnet-b1'):
+        super(MultiInputModel, self).__init__()
+
+        self.image_model = EfficientNet.from_pretrained(model_name)
+        image_feature_dim = self.image_model._fc.in_features
+        self.image_model._fc = nn.Identity()
+
+        self.metadata_model = nn.Sequential(
+            nn.Linear(metadata_dim, 64),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+            nn.Linear(64, 32),
+            nn.ReLU()
+        )
+
+        self.classifier = nn.Sequential(
+            nn.Dropout(p=0.5),
+            nn.Linear(image_feature_dim + 32, num_classes)
+        )
+
+    def forward(self, image_input, metadata_input):
+        image_features = self.image_model(image_input)
+        metadata_features = self.metadata_model(metadata_input)
+        combined_features = torch.cat((image_features, metadata_features), dim=1)
+        output = self.classifier(combined_features)
+        return output
+
+# ====================================================================
+# 2. 설정 및 모델 불러오기
+# ====================================================================
+# 필요한 설정값들
+num_classes = 2
+metadata_dim = 5
+model_path = './best_scalp_model.pth'
+device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
+
+# 모델 뼈대 생성
+model = MultiInputModel(num_classes=num_classes, metadata_dim=metadata_dim)
+
+# 저장된 가중치(state_dict) 불러오기
+model.load_state_dict(torch.load(model_path, map_location=device))
+
+# 모델을 device로 보내고 평가 모드로 설정
+model.to(device)
+model.eval()
+
+print("Model loaded successfully!")
+
+# ====================================================================
+# 3. 예측 함수 정의
+# ====================================================================
+def predict_single_image(image_path, metadata, model_to_predict):
+    # 테스트셋과 동일한 변환을 적용해야 함
+    transform = transforms.Compose([
+        transforms.Resize(256),
+        transforms.CenterCrop(224),
+        transforms.ToTensor(),
+        transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+    ])
+
+    # 이미지 불러오기 및 변환
+    image = Image.open(image_path).convert('RGB')
+    image_tensor = transform(image).unsqueeze(0) # 배치 차원(1) 추가
+
+    # 메타데이터를 텐서로 변환
+    meta_tensor = torch.tensor([metadata], dtype=torch.float)
+
+    # 예측 (그래디언트 계산 비활성화)
+    with torch.no_grad():
+        inputs_image = image_tensor.to(device)
+        inputs_meta = meta_tensor.to(device)
+        
+        outputs = model_to_predict(inputs_image, inputs_meta)
+        _, preds = torch.max(outputs, 1)
+    
+    return preds.item()
+
+# ====================================================================
+# 4. 예측 실행
+# ====================================================================
+if __name__ == '__main__':
+    # 예측할 이미지 경로와 메타데이터를 직접 지정해야 함
+    # 1. 예측할 이미지 경로를 여기에 입력!
+    image_to_predict = './path/to/your/image.jpg' # <--- 여기에 실제 이미지 경로를 넣어줘
+
+    # 2. 예측할 이미지에 맞는 메타데이터를 리스트 형태로 입력!
+    # ['성별', '나이', '샴푸사용빈도', '펌주기', '염색주기'] 순서
+    example_metadata = [1.0, 30.0, 1.0, 0.0, 1.0] # <--- 예시 메타데이터
+
+    # 라벨 번호와 실제 의미 매핑
+    class_map = {0: '정상 (None)', 1: '비정상 (Abnormal)'}
+    
+    try:
+        # 예측 함수 호출
+        prediction_result = predict_single_image(image_to_predict, example_metadata, model)
+        
+        # 결과 출력
+        predicted_label = class_map[prediction_result]
+        print(f"Image: {image_to_predict}")
+        print(f"Prediction Result: {predicted_label}")
+
+    except FileNotFoundError:
+        print(f"Error: The file was not found at {image_to_predict}")
+        print("Please update the 'image_to_predict' variable with the correct path to your image.")
