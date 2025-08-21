@@ -1,3 +1,6 @@
+# pip install scikit-learn matplotlib seaborn
+# pip install tqdm
+
 import time
 import os
 import copy
@@ -10,7 +13,11 @@ from torch.utils.data import Dataset, DataLoader
 from efficientnet_pytorch import EfficientNet
 import pandas as pd
 from PIL import Image
-from tqdm import tqdm  # <--- 1. tqdm 라이브러리 가져오기
+from tqdm import tqdm
+# <--- 1. 평가에 필요한 라이브러리들 가져오기
+from sklearn.metrics import confusion_matrix, classification_report
+import seaborn as sns
+import matplotlib.pyplot as plt
 
 # ====================================================================
 # 1. 설정 (Configuration)
@@ -42,7 +49,6 @@ class ScalpDataset(Dataset):
         default_meta = [0.0] * metadata_dim
         expected_meta_cols = ['성별', '나이', '샴푸사용빈도', '펌주기', '염색주기']
 
-        # 실제 폴더 이름과 똑같이 키 값을 수정
         binary_class_map = {
             '01.none': 0,
             '02.Mild': 1,
@@ -126,7 +132,7 @@ class MultiInputModel(nn.Module):
         return output
 
 # ====================================================================
-# 4. 학습 및 평가 함수 (tqdm 적용)
+# 4. 학습 및 평가 함수
 # ====================================================================
 def train_model(model, train_loader, test_loader, criterion, optimizer, scheduler, num_epochs, patience):
     since = time.time()
@@ -147,8 +153,7 @@ def train_model(model, train_loader, test_loader, criterion, optimizer, schedule
 
             running_loss = 0.0
             running_corrects = 0
-
-            # <--- 2. dataloader를 tqdm으로 감싸서 진행률 바를 생성
+            
             dataloader_with_bar = tqdm(dataloader, desc=f"{phase.capitalize()} Phase", unit="batch")
 
             for inputs, metas, labels in dataloader_with_bar:
@@ -194,7 +199,41 @@ def train_model(model, train_loader, test_loader, criterion, optimizer, schedule
     return model
 
 # ====================================================================
-# 5. 메인 실행 블록
+# 5. 최종 평가 및 시각화 함수 (새로 추가!)
+# ====================================================================
+def evaluate_model(model, dataloader, device, class_names):
+    print("\n--- Final Model Evaluation ---")
+    model.eval()  # 모델을 평가 모드로 설정
+    all_labels = []
+    all_preds = []
+
+    with torch.no_grad(): # 그래디언트 계산 비활성화
+        for inputs, metas, labels in dataloader:
+            inputs, metas, labels = inputs.to(device), metas.to(device), labels.to(device)
+            outputs = model(inputs, metas)
+            _, preds = torch.max(outputs, 1)
+            
+            all_labels.extend(labels.cpu().numpy())
+            all_preds.extend(preds.cpu().numpy())
+
+    # 1. Classification Report 출력 (정밀도, 재현율, f1-score)
+    print("\n[Classification Report]")
+    report = classification_report(all_labels, all_preds, target_names=class_names, zero_division=0)
+    print(report)
+
+    # 2. Confusion Matrix 시각화
+    print("\n[Confusion Matrix]")
+    cm = confusion_matrix(all_labels, all_preds)
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=class_names, yticklabels=class_names)
+    plt.xlabel('Predicted Label')
+    plt.ylabel('True Label')
+    plt.title('Confusion Matrix')
+    plt.show()
+
+
+# ====================================================================
+# 6. 메인 실행 블록
 # ====================================================================
 if __name__ == '__main__':
     data_transforms = {
@@ -228,7 +267,17 @@ if __name__ == '__main__':
     test_dataloader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
 
     model = MultiInputModel(num_classes=num_classes, metadata_dim=metadata_dim).to(device)
-    criterion = nn.CrossEntropyLoss()
+
+    # 클래스 불균형을 해결하기 위한 가중치 계산
+    count_class_0 = 534
+    count_class_1 = 3216
+    weight_for_class_0 = 1.0 / count_class_0
+    weight_for_class_1 = 1.0 / count_class_1
+    weights = torch.tensor([weight_for_class_0, weight_for_class_1]).to(device)
+    
+    criterion = nn.CrossEntropyLoss(weight=weights)
+    print(f"Applying weighted loss. Weights: {weights.cpu().numpy()}")
+    
     optimizer = optim.Adam(model.parameters(), lr=1e-4, weight_decay=1e-4)
     
     scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=3)
@@ -236,15 +285,25 @@ if __name__ == '__main__':
     trained_model = train_model(model, train_dataloader, test_dataloader, criterion, optimizer, scheduler, num_epochs, patience)
     
     print("Model training finished.")
-
-    # ====================================================================
-    # 모델 저장하기
-    # ====================================================================
+    
     save_path = './best_scalp_model.pth'
     torch.save(trained_model.state_dict(), save_path)
     print(f"Model saved to {save_path}")
+    
+    # <--- 3. 학습이 끝난 최종 모델로 평가 함수 호출
+    class_names_for_eval = ['Normal (0)', 'Abnormal (1)']
+    evaluate_model(trained_model, test_dataloader, device, class_names_for_eval)
 
 
+
+
+
+
+
+
+# ====================================================================
+# 테스트 모델
+# ====================================================================
 import torch
 import torch.nn as nn
 from torchvision import transforms
