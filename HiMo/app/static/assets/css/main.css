@@ -249,10 +249,12 @@ sup {
   top: -0.5em; }
 
 blockquote {
-  border-left: solid 3px rgba(210, 215, 217, 0.75);
+  border-left: solid 3px rgb(210, 215, 217);
   font-style: italic;
   margin: 0 0 2em 0;
-  padding: 0.5em 0 0.5em 2em; }
+  padding: 0.5em 0 0.5em 2em;
+  font-size: 1.3em;
+  color: #555555;}
 
 code {
   background: rgba(230, 235, 237, 0.25);
@@ -1502,7 +1504,8 @@ ul.pagination {
 /* Table */
 .table-wrapper {
   -webkit-overflow-scrolling: touch;
-  overflow-x: auto; }
+  overflow-x: auto;
+  font-size:15px;}
 
 table {
   margin: 0 0 2em 0;
