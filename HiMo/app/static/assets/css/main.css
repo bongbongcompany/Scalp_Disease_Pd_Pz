@@ -104,7 +104,7 @@ html {
 } */
 
 .brand-name {
-  font-family: 'GmarketSansMedium', 'Noto Sans KR', sans-serif;
+  font-family: 'Noto Sans KR', 'GmarketSansMedium', sans-serif;
 }
 
 /* model-page-grid 클래스가 있는 컨테이너에만 적용 */
@@ -1563,7 +1563,7 @@ button,
   color: #f56a6a !important;
   cursor: pointer;
   display: inline-block;
-  font-family: "Roboto Slab", serif;
+  font-family: "Noto Sans KR", serif;
   font-size: 0.8em;
   font-weight: 700;
   height: 3.5em;

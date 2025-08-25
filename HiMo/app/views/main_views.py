@@ -36,6 +36,9 @@ def shopping():
 def login():
     return render_template('pages/login.html')
 
+@bp.route('/signin/')
+def signin():
+    return render_template('pages/signin.html')
 
 # --- pages/diseases 폴더 ---
 @bp.route('/disease/baldness/')
