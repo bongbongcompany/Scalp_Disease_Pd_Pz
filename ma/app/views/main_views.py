@@ -20,9 +20,9 @@ def chatbot():
 def diagnosis():
     return render_template('pages/diagnosis.html')
 
-@bp.route('/map/')
-def care_map():
-    return render_template('pages/map.html')
+# @bp.route('/map/')
+# def care_map():
+#     return render_template('pages/map.html')
 
 @bp.route('/model-intro/')
 def model_intro():
