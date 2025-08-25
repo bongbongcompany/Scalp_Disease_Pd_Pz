@@ -133,12 +133,6 @@ html {
     border-bottom: 1px solid #ddd;
 }
 
-.nav-link {
-    font-family: 'Noto Sans KR', sans-serif;
-    font-size: 25px;
-    color: #110f0f;
-}
-
 body {
   background: #ffffff; }
   body.is-preload *, body.is-preload *:before, body.is-preload *:after, body.is-resizing *, body.is-resizing *:before, body.is-resizing *:after {
