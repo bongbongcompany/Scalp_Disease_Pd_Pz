@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+    <header class="main">
+        <h1 class="title-gmarket">지도</h1>
+    </header>
+
+    <!-- 토글/검색 UI -->
+    <div style="margin-bottom:10px; display:flex; gap:5px; align-items:center;">
+        <select id="type-toggle" style="padding:5px;">
+            <option value="all">전체</option>
+            <option value="피부과">피부과</option>
+            <option value="두피">두피</option>
+        </select>
+        <input type="text" id="keyword" placeholder="검색어 입력" style="width:200px; padding:5px;">
+        <button id="search-btn" style="padding:5px 10px;">검색</button>
+        <button id="my-location-btn" style="padding:5px 10px;">내 위치</button>
+    </div>
+
+    <!-- 지도 -->
+    <div id="map" style="width:100%; height:500px;"></div>
+</section>
+
+<!-- 카카오 API -->
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=b7d42b40dc96f9b49f53eb6ac6ed8f96&libraries=services"></script>
+<script>
+kakao.maps.load(function() {
+    var map = new kakao.maps.Map(document.getElementById('map'), {
+        center: new kakao.maps.LatLng(37.5665, 126.9780),
+        level: 5
+    });
+
+    var markers = [];
+    var infowindow = new kakao.maps.InfoWindow({zIndex:1});
+    var myLocationMarker = null;
+    var allPlaces = []; // CSV에서 불러온 전체 데이터
+
+    // --- 내 위치 표시 함수 ---
+    function showMyLocation(callback) {
+        if (!navigator.geolocation) { callback && callback(null); return; }
+        navigator.geolocation.getCurrentPosition(function(pos){
+            var loc = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+            if (myLocationMarker) myLocationMarker.setMap(null);
+            myLocationMarker = new kakao.maps.Marker({ map: map, position: loc });
+            callback && callback(loc);
+        }, function(err){ callback && callback(null); }, {enableHighAccuracy:true});
+    }
+
+    // 초기 내 위치 표시
+    showMyLocation(function(loc){ if(loc) map.setCenter(loc); });
+
+    // --- CSV 데이터 로드 ---
+    fetch("/map/api/places")
+        .then(res => res.json())
+        .then(data => {
+            allPlaces = data;
+            renderMarkers(allPlaces); // 전체 표시
+        });
+
+    // --- 마커 렌더링 ---
+    function renderMarkers(data) {
+        // 기존 마커 제거
+        markers.forEach(m => m.setMap(null));
+        markers = [];
+
+        var bounds = new kakao.maps.LatLngBounds();
+
+        data.forEach(item => {
+            if (!item.위도 || !item.경도) return; // 좌표 없는 데이터 제외
+            var position = new kakao.maps.LatLng(item.위도, item.경도);
+            var marker = new kakao.maps.Marker({ map: map, position: position });
+            markers.push(marker);
+            bounds.extend(position);
+
+            kakao.maps.event.addListener(marker, 'click', function() {
+                var content = 
+                    '<div style="padding:10px; width:300px; border:1px solid #888; border-radius:5px;">' +
+                    '<b>' + (item.상호명 || '') + '</b><br>' +
+                    (item.주소 || '') + '<br>' +
+                    (item.전화번호 ? '전화: ' + item.전화번호 + '<br>' : '') +
+                    '</div>';
+                infowindow.setContent(content);
+                infowindow.open(map, marker);
+            });
+        });
+
+        if (data.length > 0) map.setBounds(bounds);
+    }
+
+    // --- 필터링 함수 ---
+    function filterData() {
+        var keyword = document.getElementById('keyword').value.trim();
+        var type = document.getElementById('type-toggle').value;
+
+        var filtered = allPlaces.filter(item => {
+            var matchType = (type === 'all') || (item.카테고리 && item.카테고리.includes(type));
+            var matchKeyword = !keyword || (item.상호명 && item.상호명.includes(keyword));
+            return matchType && matchKeyword;
+        });
+        renderMarkers(filtered);
+    }
+
+    // --- 이벤트 등록 ---
+    document.getElementById('search-btn').addEventListener('click', filterData);
+    document.getElementById('keyword').addEventListener('keydown', e => { if(e.key==='Enter') filterData(); });
+    document.getElementById('type-toggle').addEventListener('change', filterData);
+    document.getElementById('my-location-btn').addEventListener('click', () => {
+        showMyLocation(loc => { if(loc) map.setCenter(loc); });
+    });
+
+    kakao.maps.event.addListener(map, 'click', function(){ infowindow.close(); });
+});
+</script>
+{% endblock %}
