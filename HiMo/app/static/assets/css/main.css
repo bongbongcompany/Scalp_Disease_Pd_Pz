@@ -2334,3 +2334,84 @@ button,
   border-top: 0;
   margin-top: 0;
   padding-top: 0;}
+
+/* diagnosis.html 페이지의 폼 전용 스타일 */
+
+/* 진단 폼 전체 스타일 */
+.diagnosis-form {
+  max-width: 900px;
+  margin: 2em auto;
+  padding: 2.5em; /* 내부 여백 증가 */
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08); /* 그림자 효과 강화 */
+}
+
+/* 폼 내부 행 간격 */
+.form-row {
+  margin-bottom: 1.5em;
+}
+
+/* 폼 그리드 레이아웃 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5em;
+}
+
+/* 라벨 스타일 */
+.diagnosis-form label {
+  display: block;
+  margin-bottom: 0.7em; /* 라벨과 입력칸 사이 간격 증가 */
+  font-weight: bold;
+  font-size: 1.1em; /* 라벨 폰트 크기 증가 */
+  color: #333;
+}
+
+/* 입력 필드 (파일, 선택) 스타일 */
+.diagnosis-form input[type="file"],
+.diagnosis-form select {
+  width: 100%;
+  padding: 0.8em; /* 내부 여백 */
+  height: 3.5em; /* 칸 높이 증가 */
+  font-size: 1.1em; /* 내부 글자 크기 증가 */
+  color: #3d4449;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+/* 결과 표시 섹션 */
+.results-section {
+  margin-top: 3em;
+  text-align: center;
+}
+
+.results-section h2 {
+  font-size: 1.5em;
+  margin-bottom: 1em;
+}
+
+.preview-image {
+  max-width: 300px;
+  border-radius: 8px;
+  margin-bottom: 1.5em;
+  border: 1px solid #eee;
+}
+
+.results-table {
+  width: 100%;
+  max-width: 500px;
+  margin: 1em auto;
+  border-collapse: collapse;
+  font-size: 1.1em; /* 테이블 글자 크기 증가 */
+}
+
+.results-table th, .results-table td {
+  padding: 0.8em;
+  border: 1px solid #ddd;
+}
+
+.results-table th {
+  background-color: #f2f2f2;
+}

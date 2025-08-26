@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>이메일 인증</h2>
+    <p>{{ email }}으로 발송된 6자리 인증 코드를 입력해주세요.</p>
+    
+    <form action="{{ url_for('auth.verify_email') }}" method="POST">
+        <input type="hidden" name="email" value="{{ email }}">
+        
+        <div>
+            <label for="code">인증 코드</label>
+            <input type="text" id="code" name="code" required>
+        </div>
+        
+        <button type="submit">인증 확인</button>
+    </form>
+</div>
+{% endblock %}
