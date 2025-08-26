@@ -12,7 +12,7 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain.schema.output_parser import StrOutputParser
 
-os.environ['OPENAI_API_KEY'] = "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"
+os.environ['OPENAI_API_KEY'] = "키"
 
 # 🔐 OpenAI API 키 설정
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -85,7 +85,22 @@ def retrieve_context(query: str, k: int = 5):
     return "\n\n".join(context_parts), sorted(pages)
 
 # 🖼️ 전체 레이아웃
-st.set_page_config(page_title="PDF 자료를 참고한 챗봇", layout="centered")
+st.set_page_config(page_title="두피 질환 챗봇", layout="centered")
+
+# 상단 불필요한 그라데이션 선 숨기기
+st.markdown(
+    """
+    <style>
+    [data-testid="stDecoration"] {
+        display: none;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+# 제목 표시
+st.markdown("<h1 class='title'>PDF 자료를 참고한 챗봇</h1>", unsafe_allow_html=True)
 
 # ▣ 상단 좌측: PDF 다운로드 버튼
 with st.container():
@@ -136,7 +151,7 @@ if prompt:
     ]
 
     with st.chat_message("assistant"):
-        with st.spinner("AI가 답변을 작성 중입니다."):
+        with st.spinner("🧪답변을 작성 중입니다."):
             response = run_chain(history, context, prompt, pages)
             st.markdown(response)  # 화면에 실제 표시
 
