@@ -1,60 +1,51 @@
-from flask import Blueprint, render_template, redirect, url_for
-from flask import request, session
+from flask import Blueprint, render_template, request, redirect, url_for
+from ..utils import auth_util, email_util
 
-from werkzeug.security import generate_password_hash, check_password_hash
+auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
-from ..db import auth_util
+@auth_bp.route('/register', methods=['GET'])
+def register_template():
+    return render_template('auth/register.html')
 
-auth_bp = Blueprint('auth', __name__, url_prefix="/auth")
-
-@auth_bp.route('/signup/', methods=['GET', 'POST'])  # 회원가입
-def signup():    
-    if request.method.lower() == 'get':
-        return render_template("auth/signup.html")
-    else:
-        # 데이터 읽기
-        member_id = request.form.get('memberid') # <input ... name='memberid' 요소의 데이터 읽기
-        email = request.form.get('email') # <input ... name='email' 요소의 데이터 읽기
-        passwd = request.form.get('passwd') # <input ... name='passwd' 요소의 데이터 읽기
-        print(f"{member_id} / {email} / {passwd}")
-
-        # 처리 : 데이터베이스에 데이터 저장
-        passwd_hash = generate_password_hash(passwd) # 복원 불가능한 암호화
-        auth_util.insert_member([member_id, passwd_hash, email])
-
-        # 응답 : 로그인 화면으로 이동
-        return redirect(url_for('auth.signin'))
-
-@auth_bp.route('/signin/', methods=['GET', 'POST'])  # 로그인
-def signin():
-    if request.method.lower() == 'get':
-        return render_template("auth/signin.html")
-    else:
-        member_id = request.form.get('memberid') # <input ... name='memberid' 요소의 데이터 읽기
-        passwd = request.form.get('passwd') # <input ... name='passwd' 요소의 데이터 읽기
-        print(f"{member_id} / {passwd}")
-
-        # 1. member_id로 데이터베이스에서 member 조회 --> 있으면 2번으로, 없으면 로그인 실패
-        member = auth_util.select_member_by_id(member_id)        
-        print(member)
-        if not member: # member_id로 조회된 데이터가 없는 경우 (잘못된 아이디)
-            return render_template('auth/signin.html')
-        
-        # 2. passwd 비교 --> 같은면 로그인 성공, 다르면 로그인 실패
-        if not check_password_hash(member[1], passwd): # generate_password_hash로 생성된 암호는 check_password_hash로 비교해야 합니다.
-            return render_template('auth/signin.html')
-        
-        session['loginuser'] = member_id # 로그인 처리 : 세션에 로그인 관련 데이터 저장
-        
-        # return render_template("index.html")
-        return redirect( url_for('main.index') )
+@auth_bp.route('/register', methods=['POST'])
+def register():
+    user_id = request.form['user_id']
+    user_name = request.form['user_name']
+    password = request.form['password']
+    email = request.form['email']
     
+    # 이미 가입된 이메일인지 확인
+    if auth_util.find_user_by_email(email):
+        return "이미 가입된 이메일입니다."
 
-@auth_bp.route('/signout/', methods=['GET'])
-def signout():
-    # session['loginuser'] = None
-    # del session['loginuser']  # session에서 loginuser 제거
-    session.clear()             # session에서 모든 데이터 제거
+    hashed_password = auth_util.hash_password(password)
+    verification_code = email_util.generate_code()
+    
+    # 이메일 발송
+    email_util.send_verification_email(email, verification_code)
+    
+    # DB에 '인증 안 됨' 상태로 사용자 정보 저장
+    auth_util.insert_user(user_id, user_name, hashed_password, email, verification_code)
+    
+    # 인증 코드 입력 페이지로 이동
+    return redirect(url_for('auth.verify_email', email=email))
 
-    return redirect( url_for('main.index') )
+@auth_bp.route('/verify', methods=['GET', 'POST'])
+def verify_email():
+    if request.method == 'POST':
+        email = request.form['email']
+        code = request.form['code']
+        
+        user = auth_util.find_user_by_email(email)
+        
+        if user and user['verification_code'] == code:
+            # 인증 성공
+            auth_util.set_user_verified(email)
+            return redirect(url_for('main.index')) # 회원가입 완료 후 메인 페이지로
+        else:
+            # 인증 실패
+            return "인증 코드가 올바르지 않습니다."
 
+    # GET 요청: 인증 코드 입력 페이지 보여주기
+    email = request.args.get('email')
+    return render_template('auth/verify.html', email=email)

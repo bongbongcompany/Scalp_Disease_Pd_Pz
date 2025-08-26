@@ -1,64 +1,34 @@
-import pymysql
+import bcrypt
+# db_util.py 파일에서 필요한 함수들을 가져옵니다.
+from ..db.db_util import fetchone, execute
 
-def insert_member(member):
-    cursor = None   # 명령 처리기
-    conn = None     # 연결 객체
-    try:
-        # 1. 연결
-        conn = pymysql.connect(host='localhost',
-                               port=3306,
-                               database='demoweb2',
-                               user='demoweb2_user',
-                               password='demoweb2_user')
-        
-        # 2. 명령 객체 만들기
-        cursor = conn.cursor()
-        
-        # 3. 명령 실행 (SQL)
-        sql = "insert into member (memberid, passwd, email) values (%s, %s, %s)"
-        cursor.execute(sql, member) # 한 건의 데이터 처리 (여러 건 처리는 executemany 사용)
-        conn.commit() # 수정 내용을 원본 테이블에 일괄 적용
+def hash_password(password):
+    """비밀번호를 해싱합니다."""
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
 
-        # 4. 결과 처리 (SELECT 인 경우)
-        
-    except Exception as e:
-        print('회원 정보 데이터 저장 실패 : ', e)
-        if conn:
-            conn.rollback() # 수정 내용을 일괄 취소
-    finally:
-        # 5. 연결 종료
-        if cursor:
-            cursor.close()
-        if conn:
-            conn.close()
+def check_password(password, hashed_password):
+    """비밀번호가 일치하는지 확인합니다."""
+    # hashed_password가 bytes 타입이 아닐 경우를 대비해 인코딩합니다.
+    if isinstance(hashed_password, str):
+        hashed_password = hashed_password.encode('utf-8')
+    return bcrypt.checkpw(password.encode('utf-8'), hashed_password)
 
-def select_member_by_id(member_id):
-    row = None
-    cursor = None
-    conn = None
-    try:
-        conn = pymysql.connect(host='localhost',
-                               port=3306,
-                               database='demoweb2',
-                               user='demoweb2_user',
-                               password='demoweb2_user')
-        
-        cursor = conn.cursor()
+def insert_user(user_id, user_name, hashed_password, email, verification_code):
+    """사용자 정보와 인증 코드를 DB에 저장합니다."""
+    sql = """
+        INSERT INTO users (user_id, user_name, password, email, verification_code, is_verified)
+        VALUES (%s, %s, %s, %s, %s, FALSE)
+    """
+    execute(sql, (user_id, user_name, hashed_password, email, verification_code))
+    return True
 
-        sql = """select memberid, passwd, email, usertype, regdate, active
-                 from member 
-                 where memberid = %s"""
-        
-        cursor.execute(sql, [member_id])
+def find_user_by_email(email):
+    """이메일로 사용자를 찾습니다."""
+    sql = "SELECT * FROM users WHERE email = %s"
+    return fetchone(sql, (email,))
 
-        row = cursor.fetchone() # 조회 결과 중 첫 번째 행만 가져오기 ( 모두 가져오기는 fetchall )
-
-    except Exception as e:
-        print('데이터 조회 실패', e)
-    finally:
-        if cursor:
-            cursor.close()
-        if conn:
-            conn.close()
-
-    return row
+def set_user_verified(email):
+    """사용자의 is_verified 상태를 TRUE로 변경하고 인증 코드를 삭제합니다."""
+    sql = "UPDATE users SET is_verified = TRUE, verification_code = NULL WHERE email = %s"
+    execute(sql, (email,))
+    return True
