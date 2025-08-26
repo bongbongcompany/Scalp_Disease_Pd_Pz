@@ -1,9 +1,10 @@
-import base64, io, os, glob
+import base64, io, os, glob, threading
 from pathlib import Path
 import numpy as np
 from PIL import Image
 from tensorflow.keras.models import load_model
 from tensorflow.keras.applications.efficientnet import preprocess_input
+from functools import lru_cache
 
 # ====== 설정 ======
 IMG_SIZE = (244, 244)
@@ -11,18 +12,10 @@ AGE_MAX = 90.0
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "static", "models")
 
-def image_to_tensor_and_preview(file_storage):
-    raw = file_storage.read()
-    data_uri = f"data:{file_storage.mimetype or 'image/jpeg'};base64,{base64.b64encode(raw).decode()}"
+_predict_lock = threading.Lock()
 
-    # PIL 기본 보간은 NEAREST라서 학습시 tf.image.resize(BILINEAR)와 차이가 큼
-    img = Image.open(io.BytesIO(raw)).convert("RGB").resize(IMG_SIZE, Image.BILINEAR)
-    arr = np.asarray(img, dtype="float32")            # 0~255
-    arr = preprocess_input(arr)                       # EfficientNet 전처리(-1~1 등)
-    x = arr[None, ...]                                # (1, 244, 244, 3)
-    return x, data_uri
-
-def load_models_all():
+@lru_cache(maxsize=1) 
+def load_models():
     model_files = glob.glob(os.path.join(MODEL_PATH, "*.keras"))
     models = {}
     print(f"모델 파일 갯수: {len(model_files)}")
@@ -30,11 +23,21 @@ def load_models_all():
         name = os.path.splitext(os.path.basename(path))[0]
         try:
             m = load_model(path, compile=False)
-            print(f"{name}: 입력 채널 {m.input_shape}")
+            print(f"{name}: 로드 성공")
             models[name] = m
         except Exception as e:
-            print(f"[ERROR] {name}: {e}")
+            print(f"{name}: 로드 실패")
     return models
+
+def encode_img(file_storage):
+    raw = file_storage.read()
+    data_uri = f"data:{file_storage.mimetype or 'image/jpeg'};base64,{base64.b64encode(raw).decode()}"
+
+    img = Image.open(io.BytesIO(raw)).convert("RGB").resize(IMG_SIZE, Image.BILINEAR)
+    arr = np.asarray(img, dtype="float32")            # 0~255
+    arr = preprocess_input(arr)                       # EfficientNet 전처리(-1~1 등)
+    x = arr[None, ...]                                # (1, 244, 244, 3)
+    return x, data_uri
 
 def encode_meta(form):
     gender = 1.0 if form.get("gender", "male") in ("male", "남") else 0.0
@@ -46,8 +49,9 @@ def encode_meta(form):
     return np.array([[gender, age, q1, q2, q3]], dtype="float32")
 
 def predicts(models, img, meta):
-    pred = []
-    for name, model in models.items():
-        p = model.predict([img, meta])
-        pred.append({"name": name, "prob": float(p[0,0])})
-    return pred
+    preds = []
+    with _predict_lock:
+        for name, model in models.items():
+            p = model.predict((img, meta), verbose=0)
+            preds.append({"name": name, "prob": float(p[0, 0])})
+    return preds
