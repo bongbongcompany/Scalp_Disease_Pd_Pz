@@ -1,115 +1,217 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section style="height: 100%;">
+<section style="height: 100%; padding-bottom:20px;">
     <header class="main">
         <h1 class="title-gmarket">지도</h1>
     </header>
 
-    <!-- 토글/검색 UI -->
-    <div style="margin-bottom:10px; display:flex; gap:5px; align-items:center;">
-        <select id="type-toggle" style="padding:5px;">
-            <option value="all">전체</option>
-            <option value="피부과">피부과</option>
-            <option value="두피">두피</option>
-        </select>
-        <input type="text" id="keyword" placeholder="검색어 입력" style="width:200px; padding:5px;">
-        <button id="search-btn" style="padding:5px 10px;">검색</button>
-        <button id="my-location-btn" style="padding:5px 10px;">내 위치</button>
+    <!-- 카테고리 카드 -->
+    <div id="category-container" style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+        <div class="category-card active" data-cat="전체">전체</div>
+        <div class="category-card" data-cat="피부과">피부과</div>
+        <div class="category-card" data-cat="두피">두피</div>
     </div>
 
+    <!-- 내 위치 버튼 -->
+    <button id="my-location-btn" style="padding:5px 10px; margin-bottom:10px;">내 위치</button>
+
     <!-- 지도 -->
-    <div id="map" style="width:100%; height:500px;"></div>
+    <div id="map" style="width:100%; height:500px; margin-top:10px;"></div>
+
+    <!-- 장소 카드 컨테이너 -->
+    <div id="card-container" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;"></div>
 </section>
 
-<!-- 카카오 API -->
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=b7d42b40dc96f9b49f53eb6ac6ed8f96&libraries=services"></script>
+<style>
+.category-card {
+    border: 1px solid #888;
+    border-radius: 8px;
+    padding: 8px 15px;
+    background: #f5f5f5;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+.category-card.active, .category-card:hover {
+    background: #dcdcdc;
+    transform: scale(1.05);
+}
+
+.place-card {
+    border: 1px solid #888;
+    border-radius: 8px;
+    padding: 10px;
+    width: 300px;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.place-card.active {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.place-card a {
+    color: #0077ff;
+    text-decoration: underline;
+}
+</style>
+
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=b7d42b40dc96f9b49f53eb6ac6ed8f96&libraries=services,geometry"></script>
+
 <script>
-    kakao.maps.load(function() {
-        var mapContainer = document.getElementById('map');
-        var map = new kakao.maps.Map(mapContainer, {
-            center: new kakao.maps.LatLng(37.5665, 126.9780),
-            level: 5
-        });
+kakao.maps.load(function() {
+    const mapContainer = document.getElementById('map');
+    const map = new kakao.maps.Map(mapContainer, { center: new kakao.maps.LatLng(37.5665, 126.9780), level: 5 });
+    setTimeout(()=>map.relayout(),100);
 
-        // 지도 relayout
-        setTimeout(function(){ map.relayout(); }, 100);
+    let myLocationMarker = null;
+    const allPlaces = {{ places | safe }};
+    const cardContainer = document.getElementById('card-container');
+    const categoryCards = document.querySelectorAll('.category-card');
+    let infoOverlay = null;
+    let currentMarkers = [];
 
-        var markers = [];
-        var infowindow = new kakao.maps.InfoWindow({zIndex:1});
-        var myLocationMarker = null;
-
-        // 서버에서 전달받은 places 데이터
-        var allPlaces = {{ places | safe }};
-
-        // --- 내 위치 표시 ---
-        function showMyLocation(callback) {
-            if (!navigator.geolocation) { callback && callback(null); return; }
-            navigator.geolocation.getCurrentPosition(function(pos){
-                var loc = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
-                if (myLocationMarker) myLocationMarker.setMap(null);
-                myLocationMarker = new kakao.maps.Marker({ map: map, position: loc });
-                callback && callback(loc);
-            }, function(err){ callback && callback(null); }, {enableHighAccuracy:true});
+    // --------------------------
+    // 거리 계산 안전
+    function getDistance(lat1, lng1, lat2, lng2) {
+        if(!kakao.maps.geometry || !kakao.maps.geometry.spherical){
+            console.warn("Geometry library not loaded yet.");
+            return Number.MAX_SAFE_INTEGER; // 계산 못 하면 큰 값
         }
+        const pos1 = new kakao.maps.LatLng(Number(lat1), Number(lng1));
+        const pos2 = new kakao.maps.LatLng(Number(lat2), Number(lng2));
+        return kakao.maps.geometry.spherical.computeDistance(pos1, pos2);
+    }
 
-        showMyLocation(function(loc){ if(loc) map.setCenter(loc); });
-
-        ////////////////////////////////////////
-
-        		// --- 마커 렌더링 ---
-        function renderMarkers(data) {
-            markers.forEach(m => m.setMap(null));
-            markers = [];
-
-            var bounds = new kakao.maps.LatLngBounds();
-
-            data.forEach(item => {
-                if (!item.lat || !item.lng) return;
-                var position = new kakao.maps.LatLng(parseFloat(item.lat), parseFloat(item.lng));
-                var marker = new kakao.maps.Marker({ map: map, position: position });
-                markers.push(marker);
-                bounds.extend(position);
-
-                kakao.maps.event.addListener(marker, 'click', function() {
-                    var content = 
-                        '<div style="padding:10px; width:300px; border:1px solid #888; border-radius:5px;">' +
-                        '<b>' + (item.name || '') + '</b><br>' +
-                        (item.address || '') + '<br>' +
-                        (item.address ? '전화: ' + item.address + '<br>' : '') +
-                        '</div>';
-                    infowindow.setContent(content);
-                    infowindow.open(map, marker);
-                });
+    function getNearestPlaces(userLat, userLng, num=5){
+        const placesWithDistance = allPlaces
+            .filter(item => item.lat && item.lng)
+            .map(item => {
+                return {...item, distance: getDistance(userLat, userLng, Number(item.lat), Number(item.lng))};
             });
+        placesWithDistance.sort((a,b) => a.distance - b.distance);
+        return placesWithDistance.slice(0, num);
+    }
 
-            if (data.length > 0) map.setBounds(bounds);
-        }
+    // --------------------------
+    // 마커 생성
+    function createMarkers(placeList){
+        if(currentMarkers.length) currentMarkers.forEach(m=>m.setMap(null));
+        currentMarkers = [];
 
-        // --- 필터링 ---
-        function filterData() {
-            var keyword = document.getElementById('keyword').value.trim();
-            var type = document.getElementById('type-toggle').value;
+        placeList.forEach(item=>{
+            if(!item.lat || !item.lng) return;
+            const position = new kakao.maps.LatLng(Number(item.lat), Number(item.lng));
+            const marker = new kakao.maps.Marker({ map, position });
+            currentMarkers.push(marker);
 
-            var filtered = allPlaces.filter(item => {
-                var matchType = (type === 'all') || (item.category && item.category.includes(type));
-                var matchKeyword = !keyword || (item.address && item.address.includes(keyword));
-                return matchType && matchKeyword;
+            kakao.maps.event.addListener(marker, 'click', ()=>{
+                if(infoOverlay) infoOverlay.setMap(null);
+                const content = `<div style="padding:10px; border:1px solid #888; border-radius:8px; background:#fff; width:220px;">
+                    <b>${item.name || ''}</b><br>
+                    ${item.address || ''}<br>
+                    ${item.phone ? '전화: '+item.phone+'<br>' : ''}
+                    ${item.place_url ? '<a href="'+item.place_url+'" target="_blank">홈페이지</a>' : ''}
+                </div>`;
+                infoOverlay = new kakao.maps.CustomOverlay({position, content, yAnchor:1});
+                infoOverlay.setMap(map);
             });
-            renderMarkers(filtered);
-        }
-
-        document.getElementById('search-btn').addEventListener('click', filterData);
-        document.getElementById('keyword').addEventListener('keydown', e => { if(e.key==='Enter') filterData(); });
-        document.getElementById('type-toggle').addEventListener('change', filterData);
-        document.getElementById('my-location-btn').addEventListener('click', () => {
-            showMyLocation(loc => { if(loc) map.setCenter(loc); });
         });
-        
-        kakao.maps.event.addListener(map, 'click', function(){ infowindow.close(); });
+    }
 
-        // --- 초기 마커 표시 ---
-        renderMarkers(allPlaces);
+    // --------------------------
+    // 카드 생성
+    function createCard(item){
+        const phone = item.phone || '';
+        const url = item.place_url || '';
+        const card = document.createElement('div');
+        card.className = 'place-card';
+        card.innerHTML = `
+            <b>${item.name || ''}</b><br>
+            ${item.address || ''}<br>
+            ${phone ? '전화: '+phone+'<br>' : ''}
+            ${url ? '<a href="'+url+'" target="_blank">홈페이지</a>' : ''}
+        `;
+        card.addEventListener('click', ()=>{
+            if(item.lat && item.lng){
+                const loc = new kakao.maps.LatLng(Number(item.lat), Number(item.lng));
+                map.setCenter(loc);
+                map.setLevel(3);
+            }
+            document.querySelectorAll('.place-card').forEach(c=>c.classList.remove('active'));
+            card.classList.add('active');
+            card.scrollIntoView({behavior:'smooth', block:'center'});
+        });
+        return card;
+    }
+
+    // --------------------------
+    function showPlaces(placeList){
+        cardContainer.innerHTML = '';
+        createMarkers(placeList);
+
+        const bounds = new kakao.maps.LatLngBounds();
+        placeList.forEach(item=>{
+            cardContainer.appendChild(createCard(item));
+            bounds.extend(new kakao.maps.LatLng(Number(item.lat), Number(item.lng)));
+        });
+        if(!bounds.isEmpty()) map.setBounds(bounds);
+    }
+
+    // --------------------------
+    // 카테고리 선택
+    categoryCards.forEach(card=>{
+        card.addEventListener('click', ()=>{
+            categoryCards.forEach(c=>c.classList.remove('active'));
+            card.classList.add('active');
+
+            let cat = card.dataset.cat;
+            let filtered = allPlaces.filter(p => (cat==='전체' ? true : p.category===cat) && p.lat && p.lng);
+            showPlaces(filtered);
+        });
     });
+
+    // --------------------------
+    // 내 위치 버튼
+    document.getElementById('my-location-btn').addEventListener('click', ()=>{
+        if(!navigator.geolocation) {
+            alert("브라우저가 위치 정보를 지원하지 않습니다.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            pos=>{
+                const loc = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+                if(myLocationMarker) myLocationMarker.setMap(null);
+                myLocationMarker = new kakao.maps.Marker({map, position: loc});
+
+                map.setCenter(loc);
+
+                // Geometry 라이브러리가 준비된 경우에만 거리 계산
+                if(kakao.maps.geometry && kakao.maps.geometry.spherical){
+                    const nearest5 = getNearestPlaces(loc.getLat(), loc.getLng(), 5);
+                    showPlaces(nearest5);
+                } else {
+                    console.warn("Geometry library not ready, fallback 표시");
+                    showPlaces(allPlaces.slice(0,5));
+                }
+            },
+            err=>{
+                alert("위치 정보를 가져올 수 없습니다.\n권한을 허용하거나 HTTPS 환경에서 테스트하세요.");
+                console.error(err);
+                const fallback = map.getCenter();
+                const nearest5 = getNearestPlaces(fallback.getLat(), fallback.getLng(), 5);
+                showPlaces(nearest5);
+            },
+            {enableHighAccuracy:true}
+        );
+    });
+
+    // --------------------------
+    kakao.maps.event.addListener(map,'click',()=>{if(infoOverlay) infoOverlay.setMap(null);});
+
+    // 초기 전체 장소 표시
+    showPlaces(allPlaces.filter(p=>p.lat && p.lng));
+});
 </script>
 {% endblock %}
