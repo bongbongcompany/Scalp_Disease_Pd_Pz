@@ -64,26 +64,34 @@
         <button type="submit">예측하기</button>
     </form>
 
-  {% if results %}
+   {% if results %}
     <div class="preview">
       <img src="{{ image_url }}" alt="업로드 이미지" style="max-width:200px;">
     </div>
     <table class="results">
-      <thead>
-        <tr>
-          <th>질병</th>
-          <th>확률</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for r in results %}
-          <tr>
-            <td>{{ r.name }}</td>
-            <td>{{ r.prob }}%</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <thead>
+    <tr>
+      <th>질병</th>
+      <th>판정</th>
+      <th>확률</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in results %}
+      <tr {% if r.prob >= 0.5 %} style="background-color:#ffcccc;" {% endif %}>
+        <td>{{ r.name }}</td>
+        <td>
+          {% if r.prob < 0.5 %}
+            <span style="color:green;">정상</span>
+          {% else %}
+            <span style="color:red;">비정상</span>
+          {% endif %}
+        </td>
+        <td>{{ (r.prob*100)|round(1) }}%</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
   {% endif %}
 
 {% endblock %}
