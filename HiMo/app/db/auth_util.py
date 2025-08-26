@@ -1,6 +1,6 @@
 import bcrypt
-# db_util.py 파일에서 필요한 함수들을 가져옵니다.
-from ..db.db_util import fetchone, execute
+# 같은 폴더에 있는 db_util.py 파일에서 필요한 함수들을 가져옵니다.
+from .db_util import fetchone, execute # <--- 이 부분을 수정!
 
 def hash_password(password):
     """비밀번호를 해싱합니다."""
@@ -8,7 +8,6 @@ def hash_password(password):
 
 def check_password(password, hashed_password):
     """비밀번호가 일치하는지 확인합니다."""
-    # hashed_password가 bytes 타입이 아닐 경우를 대비해 인코딩합니다.
     if isinstance(hashed_password, str):
         hashed_password = hashed_password.encode('utf-8')
     return bcrypt.checkpw(password.encode('utf-8'), hashed_password)
