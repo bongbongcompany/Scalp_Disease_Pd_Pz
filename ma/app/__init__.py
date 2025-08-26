@@ -7,8 +7,7 @@ def create_app():
     app = Flask(__name__)
 
     # 위에서 만든 main_views.py 파일의 블루프린트(bp)를 앱에 등록합니다.
-    from .views import main_views, map_views
+    from .views import main_views
     app.register_blueprint(main_views.bp)
-    app.register_blueprint(map_views.bp)
     
     return app
