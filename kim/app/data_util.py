@@ -3,9 +3,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from tensorflow.keras.models import load_model
+from tensorflow.keras.applications.efficientnet import preprocess_input
 
 # ====== 설정 ======
-IMG_SIZE = (224, 224)
+IMG_SIZE = (244, 244)
 AGE_MAX = 90.0
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "static", "models")
@@ -13,8 +14,12 @@ MODEL_PATH = os.path.join(BASE_DIR, "static", "models")
 def image_to_tensor_and_preview(file_storage):
     raw = file_storage.read()
     data_uri = f"data:{file_storage.mimetype or 'image/jpeg'};base64,{base64.b64encode(raw).decode()}"
-    img = Image.open(io.BytesIO(raw)).convert("RGB").resize(IMG_SIZE)
-    x = (np.asarray(img, dtype="float32") / 255.0)[None, ...]
+
+    # PIL 기본 보간은 NEAREST라서 학습시 tf.image.resize(BILINEAR)와 차이가 큼
+    img = Image.open(io.BytesIO(raw)).convert("RGB").resize(IMG_SIZE, Image.BILINEAR)
+    arr = np.asarray(img, dtype="float32")            # 0~255
+    arr = preprocess_input(arr)                       # EfficientNet 전처리(-1~1 등)
+    x = arr[None, ...]                                # (1, 244, 244, 3)
     return x, data_uri
 
 def load_models_all():

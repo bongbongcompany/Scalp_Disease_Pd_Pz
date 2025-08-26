@@ -24,15 +24,17 @@ def chatbot():
 
 @bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
-    print("\n\n\n" + request.method + "\n\n\n")
+    print("\n\n\n")
+    print(request.method)
     if request.method == "POST":
         f = request.files.get("image")
         x_img, preview_uri = image_to_tensor_and_preview(f)
         models = load_models_all()
         x_meta = encode_meta(request.form)
         results = predicts(models, x_img, x_meta)
+        print("\n\n\n")
         return render_template("pages/diagnosis.html", results=results, image_url=preview_uri)
-    
+    print("\n\n\n")
     return render_template("pages/diagnosis.html", results=None)
 
 @bp.route('/map/')
