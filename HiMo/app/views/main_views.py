@@ -1,7 +1,20 @@
 # app/views/main_views.py
+<<<<<<< HEAD
 import csv 
 import os 
 from flask import Blueprint, render_template, current_app
+=======
+from flask import Blueprint, render_template, request, jsonify, url_for, redirect
+from ..data_util import (
+    load_models,
+    encode_img,
+    encode_meta,
+    predicts,
+)
+import os
+import pandas as pd
+import json
+>>>>>>> aaab3a9017ebc7970987606717d622cd43ec1602
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -41,13 +54,37 @@ def index():
 def chatbot():
     return render_template('pages/chatbot.html')
 
-@bp.route('/diagnosis/')
+@bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
-    return render_template('pages/diagnosis.html')
+    models = load_models()
+    if request.method == "POST":
+        x_img, preview_uri = encode_img(request.files.get("image"))
+        x_meta = encode_meta(request.form)
+        results = predicts(models, x_img, x_meta)
+        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri)
 
+    return render_template("pages/diagnosis.html", results=None)
+
+# CSV 파일 경로
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(BASE_DIR, '..','data_file', 'seoul_places.csv')
+
+# CSV 읽기
+places_df = pd.read_csv(csv_path)
+places_df = places_df.fillna('')  # 결측치 처리
+
+# --------------------------
+# 지도 페이지
 @bp.route('/map/')
 def care_map():
-    return render_template('pages/map.html')
+    places = places_df.to_dict(orient='records')
+    return render_template('pages/map.html', places=places)
+
+# --------------------------
+# API 제공
+@bp.route('/api/places/')
+def get_places():
+    return jsonify(places_df.to_dict(orient='records'))
 
 @bp.route('/model-intro/')
 def model_intro():
@@ -62,8 +99,18 @@ def shopping():
 def login():
     return render_template('pages/login.html')
 
-@bp.route('/signin/')
+@bp.route('/signin/', methods=['GET', 'POST']) # methods=['GET', 'POST'] 추가
 def signin():
+    if request.method == 'POST':
+        # --- 여기에 회원가입 처리 로직을 추가합니다 ---
+        # 예: email = request.form.get('email')
+        #     password = request.form.get('password')
+        #     ... (데이터베이스에 회원 정보 저장) ...
+        
+        # 회원가입이 성공하면 메인 페이지로 이동시킵니다.
+        return redirect(url_for('main.index'))
+    
+    # GET 요청일 때는 회원가입 폼 페이지만 보여줍니다.
     return render_template('pages/signin.html')
 
 # --- pages/diseases 폴더 ---

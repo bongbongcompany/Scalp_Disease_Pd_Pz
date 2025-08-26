@@ -1,6 +1,9 @@
 # app/views/main_views.py
+import os
+import pandas as pd
+import json
 
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, jsonify
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -20,9 +23,26 @@ def chatbot():
 def diagnosis():
     return render_template('pages/diagnosis.html')
 
-# @bp.route('/map/')
-# def care_map():
-#     return render_template('pages/map.html')
+# CSV 파일 경로
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(BASE_DIR, '..', '..', 'data_file', 'seoul_places.csv')
+
+# CSV 읽기
+places_df = pd.read_csv(csv_path)
+places_df = places_df.fillna('')  # 결측치 처리
+
+# --------------------------
+# 지도 페이지
+@bp.route('/map/')
+def care_map():
+    places = places_df.to_dict(orient='records')
+    return render_template('pages/map.html', places=places)
+
+# --------------------------
+# API 제공
+@bp.route('/api/places/')
+def get_places():
+    return jsonify(places_df.to_dict(orient='records'))
 
 @bp.route('/model-intro/')
 def model_intro():
