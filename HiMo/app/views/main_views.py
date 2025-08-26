@@ -1,6 +1,11 @@
 # app/views/main_views.py
-
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
+from ..data_util import (
+    load_models,
+    encode_img,
+    encode_meta,
+    predicts,
+)
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -16,9 +21,16 @@ def index():
 def chatbot():
     return render_template('pages/chatbot.html')
 
-@bp.route('/diagnosis/')
+@bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
-    return render_template('pages/diagnosis.html')
+    models = load_models()
+    if request.method == "POST":
+        x_img, preview_uri = encode_img(request.files.get("image"))
+        x_meta = encode_meta(request.form)
+        results = predicts(models, x_img, x_meta)
+        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri)
+
+    return render_template("pages/diagnosis.html", results=None)
 
 @bp.route('/map/')
 def care_map():
