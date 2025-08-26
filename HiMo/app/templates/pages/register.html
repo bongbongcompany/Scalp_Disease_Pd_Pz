@@ -17,7 +17,7 @@
             <h2>정보 입력</h2>
         </div>
 
-        <form method="post" action="{{ url_for('main.signin') }}" id="signup-form" novalidate>
+        <form method="post" action="{{ url_for('main.register') }}" id="signup-form" novalidate>
             <div style="margin-bottom: 15px; display: flex; align-items: center;">
                 <input type="text" name="username" id="username" placeholder="아이디" style="flex-grow: 1; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
                 <button type="button" id="check-username-btn" style="margin-left: 1em; border-radius: 6px;">중복 검사</button>

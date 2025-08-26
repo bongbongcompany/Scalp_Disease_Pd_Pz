@@ -124,9 +124,6 @@ def verify_email():
     email = request.args.get('email')
     return render_template('auth/verify.html', email=email)
 
-# --- ▲▲▲▲▲ 여기까지 통합 ▲▲▲▲▲ ---
-
-
 # --- pages/diseases 폴더 ---
 @bp.route('/disease/baldness/')
 def baldness():
