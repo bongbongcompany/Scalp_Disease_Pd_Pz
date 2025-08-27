@@ -2,7 +2,7 @@
 
 {% block content %}
 <section style="height: 100%; padding-bottom:20px;">
-    <header class="major">
+    <header class="main" style="display:flex; align-items:center; justify-content: space-between;">
         <h1 class="title-gmarket">지도</h1>
     </header>
 
@@ -21,7 +21,7 @@
     </div>
 
     <!-- 검색창 -->
-    <input type="text" id="search-input" placeholder="장소 이름으로 검색...">
+    <input type="text" id="search-input" placeholder="지역으로 검색" style="width:15%; padding:8px; margin-bottom:10px; border-radius:6px; border:1px solid #888;">
 
     <!-- 장소 카드 컨테이너 -->
     <div id="card-container" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
@@ -140,7 +140,7 @@ kakao.maps.load(function() {
             const marker = new kakao.maps.Marker({ map, position });
             currentMarkers.push(marker);
 
-            kakao.maps.event.addListener(marker, 'click', ()=>{
+            kakao.maps.event.addListener(marker, 'click', () => {
                 if(infoOverlay) infoOverlay.setMap(null);
                 const content = `<div style="padding:10px; border:1px solid #888; border-radius:8px; background:#fff; width:220px;">
                     <b>${item.name || ''}</b><br>
@@ -148,7 +148,7 @@ kakao.maps.load(function() {
                     ${item.phone ? '전화: '+item.phone+'<br>' : ''}
                     ${item.place_url ? '<a href="'+item.place_url+'" target="_blank">홈페이지</a>' : ''}
                 </div>`;
-                infoOverlay = new kakao.maps.CustomOverlay({position, content, yAnchor:1});
+                infoOverlay = new kakao.maps.CustomOverlay({ position, content, yAnchor:1 });
                 infoOverlay.setMap(map);
             });
         });
@@ -163,19 +163,22 @@ kakao.maps.load(function() {
             ${item.phone ? '전화: '+item.phone+'<br>' : ''}
             ${item.place_url ? '<a href="'+item.place_url+'" target="_blank">홈페이지</a>' : ''}
         `;
-        card.addEventListener('click', ()=>{
-            if(item.lat && item.lng){
-                const loc = new kakao.maps.LatLng(Number(item.lat), Number(item.lng));
-                map.setCenter(loc);
-                map.setLevel(3);
-                const marker = currentMarkers.find(m=>{
-                    const pos = m.getPosition();
-                    return pos.getLat() == Number(item.lat) && pos.getLng() == Number(item.lng);
-                });
-                if(marker) kakao.maps.event.trigger(marker, 'click');
-            }
-            document.querySelectorAll('.place-card').forEach(c=>c.classList.remove('active'));
+        card.addEventListener('click', () => {
+            const marker = currentMarkers.find(m=>{
+                const pos = m.getPosition();
+                return pos.getLat() == Number(item.lat) && pos.getLng() == Number(item.lng);
+            });
+
+            // 카드 클릭 시 지도 중심 이동 및 infoOverlay 표시
+            if(item.lat && item.lng) map.setCenter(new kakao.maps.LatLng(Number(item.lat), Number(item.lng)));
+            if(marker) kakao.maps.event.trigger(marker, 'click');
+
+            // 카드 활성화 표시
+            document.querySelectorAll('.place-card').forEach(c => c.classList.remove('active'));
             card.classList.add('active');
+
+            // 지도 영역 스크롤
+            mapContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         return card;
     }
@@ -184,22 +187,31 @@ kakao.maps.load(function() {
         cardContainer.innerHTML = '';
         createMarkers(placeList);
 
-        const bounds = new kakao.maps.LatLngBounds();
-        placeList.forEach(item=>{
+        placeList.forEach(item => {
             cardContainer.appendChild(createCard(item));
-            bounds.extend(new kakao.maps.LatLng(Number(item.lat), Number(item.lng)));
         });
-        if(!bounds.isEmpty()) map.setBounds(bounds);
     }
 
-    categoryCards.forEach(card=>{
-        card.addEventListener('click', ()=>{
-            categoryCards.forEach(c=>c.classList.remove('active'));
+    function filterAndShowPlaces(){
+        const keyword = searchInput.value.trim().toLowerCase();
+        const activeCat = Array.from(categoryCards).find(c => c.classList.contains('active')).dataset.cat;
+        const filtered = allPlaces.filter(p => {
+            const matchCat = (activeCat==='전체' ? true : p.category===activeCat);
+            const matchKeyword = !keyword || (p.name && p.name.toLowerCase().includes(keyword)) || (p.address && p.address.toLowerCase().includes(keyword));
+            return matchCat && matchKeyword && p.lat && p.lng;
+        });
+        showPlaces(filtered);
+    }
+
+    categoryCards.forEach(card => {
+        card.addEventListener('click', () => {
+            categoryCards.forEach(c => c.classList.remove('active'));
             card.classList.add('active');
             filterAndShowPlaces();
         });
     });
 
+    // 검색 디바운스
     let searchTimeout = null;
     searchInput.addEventListener('input', ()=>{
         if(searchTimeout) clearTimeout(searchTimeout);
@@ -227,24 +239,34 @@ kakao.maps.load(function() {
             return;
         }
         navigator.geolocation.getCurrentPosition(
-            pos=>{
+            pos => {
                 const loc = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
                 if(myLocationMarker) myLocationMarker.setMap(null);
-                myLocationMarker = new kakao.maps.Marker({map, position: loc});
+                const myLocationMarker = new kakao.maps.Marker({ map, position: loc });
                 map.setCenter(loc);
-                const nearest5 = getNearestPlaces(loc.getLat(), loc.getLng(), 5);
+
+                // 현재 위치 기준으로 5개 장소 표시
+                const nearest5 = allPlaces
+                    .filter(p => p.lat && p.lng)
+                    .map(p => ({...p, distance: kakao.maps.geometry.spherical.computeDistance(loc, new kakao.maps.LatLng(p.lat, p.lng))}))
+                    .sort((a,b) => a.distance - b.distance)
+                    .slice(0,5);
                 showPlaces(nearest5);
             },
-            err=>{
+            err => {
                 alert("위치 정보를 가져올 수 없습니다.\n권한을 허용하거나 HTTPS 환경에서 테스트하세요.");
                 console.error(err);
             },
-            {enableHighAccuracy:true}
+            { enableHighAccuracy: true }
         );
     });
 
-    kakao.maps.event.addListener(map,'click',()=>{ if(infoOverlay) infoOverlay.setMap(null); });
+    // 지도 클릭 시 오버레이 닫기
+    kakao.maps.event.addListener(map, 'click', () => {
+        if(infoOverlay) infoOverlay.setMap(null);
+    });
 
+    // 초기 전체 표시
     filterAndShowPlaces();
 });
 </script>
