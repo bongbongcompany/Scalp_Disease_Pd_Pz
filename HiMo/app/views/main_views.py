@@ -10,6 +10,7 @@ from ..utils import auth_util, email_util
 import os
 import pandas as pd
 import json
+import csv 
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -18,6 +19,14 @@ bp = Blueprint('main', __name__, url_prefix='/')
 # 앱 시작 시에는 경로만 정의하고, 실제 파일은 필요할 때 읽습니다.
 CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data_file', 'seoul_places.csv')
 places_df = None
+
+# CSV 파일 경로
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(BASE_DIR, '..', 'data_file', 'seoul_places.csv')
+
+# CSV 읽기
+places_df = pd.read_csv(csv_path)
+places_df = places_df.fillna('')  # 결측치 처리
 
 def load_places_data():
     """CSV 파일을 필요할 때만 읽어오는 함수"""
@@ -33,6 +42,21 @@ def load_places_data():
     return places_df
 
 # --- 라우트 함수들 ---
+def load_products():
+    products = {}
+    csv_path = os.path.join(current_app.root_path, 'data', 'products.csv')
+
+    with open(csv_path, newline='', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            pname = row['제품명']
+            products[pname] = {
+                'problem': row['질환'],
+                'ingredient': row['주요 성분'],
+                'price': row['가격(대략)'],
+                'url': row['링크']
+            }
+    return products
 
 @bp.route('/')
 def index():
@@ -71,7 +95,8 @@ def model_intro():
 
 @bp.route('/shopping/')
 def shopping():
-    return render_template('pages/shopping.html')
+    products = load_products()
+    return render_template('pages/shopping.html', products=products)
 
 # --- 인증 관련 라우트 ---
 
