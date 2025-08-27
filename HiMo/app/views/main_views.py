@@ -1,39 +1,23 @@
 # app/views/main_views.py
-import csv 
-import os 
-from flask import Blueprint, render_template, current_app
+from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app
+from ..data_util import (
+    load_models,
+    encode_img,
+    encode_meta,
+    predicts,
+)
+from ..utils import auth_util, email_util
+import os
+import pandas as pd
+import json
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
 
-def load_products():
-    products = {}
-    # CSV 파일 경로
-    csv_path = os.path.join(current_app.root_path, 'data', 'products.csv')
-
-    with open(csv_path, encoding='utf-8') as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            pname = row["제품명"]  # CSV 헤더 이름에 맞게 수정하세요
-            try:
-                price = int(row["가격(대략)"].replace("약 ₩", "").replace(",", ""))
-            except:
-                price = 0
-
-            products[pname] = {
-                "problem": row["질환"],  # "문제증상" 대신 "질환"으로 맞춤
-                "ingredients": row["주요 성분"],
-                "price": price,
-                "url": row["링크"],
-                "image_url": None  # 이미지 URL 없으면 None, 필요하면 나중에 추가 가능
-            }
-    return products
-
-
 # --- CSV 데이터 로딩 로직 (오류 해결) ---
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CSV_PATH = os.path.join(BASE_DIR, '..', '..', 'data_file', 'seoul_places.csv')
-places_df = None # 앱 시작 시에는 읽지 않음
+# 앱 시작 시에는 경로만 정의하고, 실제 파일은 필요할 때 읽습니다.
+CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data_file', 'seoul_places.csv')
+places_df = None
 
 def load_places_data():
     """CSV 파일을 필요할 때만 읽어오는 함수"""
@@ -55,6 +39,7 @@ def index():
     return render_template('index.html')
 
 # --- pages 폴더 내의 페이지들 ---
+
 @bp.route('/chatbot/')
 def chatbot():
     return render_template('pages/chatbot.html')
@@ -86,25 +71,26 @@ def model_intro():
 
 @bp.route('/shopping/')
 def shopping():
-    products = load_products()
-    return render_template('pages/shopping.html', products=products)
+    return render_template('pages/shopping.html')
 
-# --- ▼▼▼▼▼ 로그인 및 회원가입 기능 통합 ▼▼▼▼▼ ---
+# --- 인증 관련 라우트 ---
 
-# 로그인 페이지
 @bp.route('/login/', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        # --- 여기에 실제 로그인 처리 로직 추가 ---
-        user_id = request.form.get('user_id')
-        password = request.form.get('password')
-        #     ... (DB에서 사용자 정보 확인 및 세션 처리) ...
-        return redirect(url_for('main.index')) # 로그인 성공 시 메인 페이지로
+        # --- 여기에 실제 로그인 처리 로직(DB 확인 등) 추가 ---
+        # user_id = request.form.get('user_id')
+        # password = request.form.get('password')
+        # ...
+        
+        # 로그인이 성공했다고 가정하고 메인 페이지로 이동
+        return redirect(url_for('main.index'))
+    
+    # GET 요청 시 로그인 페이지 보여주기
     return render_template('pages/login.html')
 
-# 회원가입 페이지
-@bp.route('/signin/', methods=['GET', 'POST'])
-def signin():
+@bp.route('/register/', methods=['GET', 'POST'])
+def register():
     if request.method == 'POST':
         user_id = request.form['user_id']
         user_name = request.form['user_name']
@@ -124,16 +110,14 @@ def signin():
         # 인증 코드 입력 페이지로 이동
         return redirect(url_for('main.verify_email', email=email))
     
-    # GET 요청일 때는 회원가입 폼을 보여줌
-    return render_template('signin.html')
+    # GET 요청 시 회원가입 페이지 보여주기
+    return render_template('pages/register.html')
 
-# 이메일 인증 페이지
 @bp.route('/verify/', methods=['GET', 'POST'])
 def verify_email():
     if request.method == 'POST':
         email = request.form['email']
         code = request.form['code']
-        
         user = auth_util.find_user_by_email(email)
         
         if user and user['verification_code'] == code:
@@ -146,9 +130,8 @@ def verify_email():
     email = request.args.get('email')
     return render_template('auth/verify.html', email=email)
 
-# --- ▲▲▲▲▲ 여기까지 통합 ▲▲▲▲▲ ---
+# --- 질환 정보 페이지 라우트 ---
 
-# --- pages/diseases 폴더 ---
 @bp.route('/disease/baldness/')
 def baldness():
     return render_template('pages/diseases/baldness.html')
