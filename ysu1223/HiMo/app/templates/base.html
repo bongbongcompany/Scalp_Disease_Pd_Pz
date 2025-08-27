@@ -6,81 +6,129 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<link rel="stylesheet" href="{{ url_for('static', filename='assets/css/main.css') }}" />
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+		<style>
+			/* 기본 레이아웃 조정: Footer가 하단에 올 수 있도록 설정 */
+			#wrapper {
+				flex-wrap: wrap;
+			}
+
+			/* 특정 링크 밑줄 제거용 클래스 */
+			a.no-underline, a.no-underline:hover {
+        		border-bottom: none;
+    		}
+
+			/* 새로운 3단 Footer 스타일 */
+			.new-footer {
+				width: 100%;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 2em 3em;
+				border-top: 1px solid rgba(128, 128, 128, 0.2);
+				margin-top: 2em;
+			}
+
+			.footer-left img {
+				height: 40px;
+			}
+
+			.footer-middle {
+				text-align: left;
+				font-size: 0.8em;
+				color: #555;
+				line-height: 1.6;
+			}
+
+			.footer-middle p {
+				font-size: 1.3em;
+				margin: 0;
+			}
+
+			.footer-middle .copyright {
+				margin-top: 0.5em;
+				font-size: 0.9em;
+				color: #888;
+			}
+
+			.footer-right img {
+				height: 50px;
+			}
+		</style>
+
 	</head>
 	<body class="is-preload">
 		<div id="wrapper">
+
 			<div id="main">
 				<div class="inner">
 					<header id="header">
 						<a href="{{ url_for('main.index') }}" class="logo">
-							<span class="brand-name">휴먼교육센터 </span><strong> 2TEAM</strong></a>
+							<span class="brand-name" style="font-family: 'Noto Sans KR', sans-serif;" >휴먼교육센터 </span><strong> 2TEAM</strong>
+							<img src="{{ url_for('static', filename='images/Himo.png') }}" alt="Himo 로고" height="50em" />
+						</a>
 						<ul class="icons">
 							<li>
-								<a href="{{ url_for('main.login') }}">
-									<i class="icon solid fa-arrow-right-to-bracket fa-lg"></i><span style="font-size: 1.3em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">로그인</span>
+								<a href="{{ url_for('main.login') }}" class="no-underline">
+									<i class="icon solid fa-arrow-right-to-bracket fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">로그인</span>
 								</a>
 							</li>
-							<li>
-								<a href="https://github.com/bongbongcompany/teamprozect2/tree/main">
-									<img src="{{ url_for('static', filename='images/GitHub-Mark.png') }}" alt="GitHub" width="24" height="24">
-								</a>
-							</li>
+							<li><a href="https://github.com/bongbongcompany/teamprozect2/tree/main" class="icon brands fa-github fa-2x no-underline" target="_blank"><span class="label">Github</span></a></li>
 						</ul>
 					</header>
 
                     {% block content %}{% endblock %}
 				</div>
 			</div>
+
 			<div id="sidebar">
 				<a href="#sidebar" class="toggle">Toggle</a>
 				<div class="inner">
-					<!-- <section id="search" class="alt">
-						<form method="post" action="#">
-							<input type="text" name="query" id="query" placeholder="Search" />
-						</form>
-					</section> -->
 					<nav id="menu">
 						<header class="major">
 							<h2>Menu</h2>
 						</header>
 						<ul>
-							<!-- <li><a href="{{ url_for('main.index') }}" class="nav-link">Homepage</a></li> -->
-							<li><a href="{{ url_for('main.model_intro') }}" class="nav-link">모델 소개</a></li>
-							<li><a href="{{ url_for('main.diagnosis') }}" class="nav-link">AI 두피 정밀 진단</a></li>
-							<li><a href="{{ url_for('main.chatbot') }}" class="nav-link">AI 챗봇 솔루션</a></li>
+							<li><a href="{{ url_for('main.model_intro') }}">모델 소개</a></li>
+							<li><a href="{{ url_for('main.diagnosis') }}">AI 두피 정밀 진단</a></li>
+							<li><a href="{{ url_for('main.chatbot') }}">AI 챗봇 솔루션</a></li>
 							<li>
 								<span class="opener" style="font-family: 'Noto Sans KR', sans-serif;">두피 질환</span>
 								<ul>
-									<li><a href="{{ url_for('main.disease_scaling') }}" class="nav-link">미세각질</a></li>
-									<li><a href="{{ url_for('main.disease_sebum') }}" class="nav-link">피지과다</a></li>
-									<li><a href="{{ url_for('main.disease_erythema') }}" class="nav-link">모낭사이홍반</a></li>
-									<li><a href="{{ url_for('main.disease_pustules') }}" class="nav-link">모낭사이농포</a></li>
-									<li><a href="{{ url_for('main.disease_dandruff') }}" class="nav-link">비듬</a></li>
-									<li><a href="{{ url_for('main.baldness') }}" class="nav-link">탈모</a></li>
+									<li><a href="{{ url_for('main.disease_scaling') }}">미세각질</a></li>
+									<li><a href="{{ url_for('main.disease_sebum') }}">피지과다</a></li>
+									<li><a href="{{ url_for('main.disease_erythema') }}">모낭사이홍반</a></li>
+									<li><a href="{{ url_for('main.disease_pustules') }}">모낭홍반농포</a></li>
+									<li><a href="{{ url_for('main.disease_dandruff') }}">비듬</a></li>
+									<li><a href="{{ url_for('main.baldness') }}">탈모</a></li>
 								</ul>
 							</li>
 							<li><a href="{{ url_for('main.shopping') }}" class="nav-link">쇼핑</a></li>
 							<li><a href="{{ url_for('main.care_map') }}" class="nav-link">전문 케어맵</a></li>
 						</ul>
 					</nav>
-					<section>
-						<header class="major">
-							<h2>Get in touch</h2>
-						</header>
-						<p>Sed varius enim lorem ullamcorper dolore aliquam aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin sed aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
-						<ul class="contact">
-							<li class="icon solid fa-envelope"><a href="#">information@untitled.tld</a></li>
-							<li class="icon solid fa-phone">(000) 000-0000</li>
-							<li class="icon solid fa-home">1234 Somewhere Road #8254<br />
-							Nashville, TN 00000-0000</li>
-						</ul>
-					</section>
-					<footer id="footer">
-						<p class="copyright">&copy; Untitled. All rights reserved. Design: <a href="https://html5up.net">HTML5 UP</a>.</p>
-					</footer>
 				</div>
 			</div>
+
+			<footer class="new-footer">
+				<div class="footer-column footer-left">
+					<a href="{{ url_for('main.index') }}" class="no-underline">
+							<img src="{{ url_for('static', filename='images/Himo.png') }}" alt="Himo 로고" height="70em" />
+						</a>
+				</div>
+				<div class="footer-column footer-middle">
+					<p>데이터 출처: AI Hub (www.aihub.or.kr)</p>
+					<p>데이터셋: 한국인 두피 상태 이미지 AI 데이터</p>
+				</div>
+				<div class="footer-column footer-right">
+					<a href="https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&searchKeyword=%EC%9C%A0%ED%98%95%EB%B3%84%20%EB%91%90%ED%94%BC%20%EC%9D%B4%EB%AF%B8%EC%A7%80&aihubDataSe=data&dataSetSn=216" class="no-underline">
+						<img src="{{ url_for('static', filename='images/AiHub.png') }}" alt="AI Hub 로고" />
+					</a>
+				</div>
+			</footer>
+
 		</div>
+
 		<script src="{{ url_for('static', filename='assets/js/jquery.min.js') }}"></script>
 		<script src="{{ url_for('static', filename='assets/js/browser.min.js') }}"></script>
 		<script src="{{ url_for('static', filename='assets/js/breakpoints.min.js') }}"></script>

@@ -19,19 +19,18 @@ bp = Blueprint('main', __name__, url_prefix='/')
 
 # --- 라우트 함수들 ---
 def load_products():
-    products = {}
+    products = []
     csv_path = os.path.join(current_app.root_path, 'data', 'products.csv')
-
     with open(csv_path, newline='', encoding='utf-8') as f:
         reader = csv.DictReader(f)
         for row in reader:
-            pname = row['제품명']
-            products[pname] = {
+            products.append({
+                'name': row['제품명'],
                 'problem': row['질환'],
                 'ingredient': row['주요 성분'],
                 'price': row['가격(대략)'],
                 'url': row['링크']
-            }
+            })
     return products
 
 @bp.route('/')
