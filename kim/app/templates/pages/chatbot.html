@@ -1,6 +1,94 @@
-{% extends "base.html" %} {% block content %} <section>
-    <header class="main">
-        <h1 class="title-gmarket">챗봇</h1>
-    </header>
+{% extends "base.html" %}
+{% block content %}
+<section style="display: flex; flex-direction: column; min-height: 100vh;">
 
+  <!-- 제목 + PDF 버튼 -->
+  <header class="main" style="margin-bottom: 20px;">
+    <h1>두피 질환 챗봇</h1>
+    <a href="/static/data/두피질환250819.pdf" download
+      style="display: inline-block; margin-top: 10px; padding: 10px 20px;
+             background-color: #ff6868; color: white; text-decoration: none; border-radius: 5px;">
+      📄 참고자료 PDF 받기
+    </a>
+  </header>
+
+  <!-- GPT 응답 출력 영역 -->
+  <div id="response-container" style="flex-grow: 1; overflow-y: auto; padding: 10px;"></div>
+
+  <!-- 입력창 하단 고정 -->
+  <footer style="border-top: 1px solid #ccc; padding: 20px 10px; background-color: #f9f9f9;">
+    <form onsubmit="askGPT(); return false;" style="display: flex; gap: 10px;">
+      <input type="text" id="q" placeholder="질문을 입력하세요" style="flex: 1; padding: 10px;" />
+      <style>
+  .submit-button {
+    background-color: #f8c8c4;
+    color: #333;
+    border: 1px solid #f3a5a1;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .submit-button:hover {
+    background-color: #f5a9a4;
+  }
+</style>
+      <button type="submit" class="submit-button"><b>질문하기</b></button>
+    </form>
+  </footer>
+
+  <script>
+    const apiKey = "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"; // 💥 여기에 직접 입력
+
+    async function askGPT() {
+      const input = document.getElementById("q");
+      const question = input.value.trim();
+      if (!question) return;
+
+      const container = document.getElementById("response-container");
+
+      // 사용자 질문 추가
+      const userDiv = document.createElement("div");
+      userDiv.innerHTML = `<strong>🙋‍♀️ 질문:</strong> ${question}`;
+      userDiv.style.margin = "10px 0";
+      container.appendChild(userDiv);
+
+      // AI 답변 placeholder
+      const botDiv = document.createElement("div");
+      botDiv.innerHTML = "<strong>🤖 GPT:</strong> <span class='answer'>답변 생성 중...</span>";
+      botDiv.style.marginBottom = "20px";
+      container.appendChild(botDiv);
+
+      // 입력 초기화
+      input.value = "";
+      input.focus();
+
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "두피 질환 관련 정보를 제공하는 챗봇입니다. PDF 자료를 참고하여 정중하게 답변해 주세요." },
+            { role: "user", content: question }
+          ]
+        })
+      });
+
+      const data = await res.json();
+      const answer = data.choices?.[0]?.message?.content ?? "❗ 답변을 가져올 수 없습니다.";
+
+      // 답변 업데이트
+      botDiv.querySelector(".answer").innerText = answer;
+
+      // 스크롤 맨 아래 유지
+      container.scrollTop = container.scrollHeight;
+    }
+  </script>
+
+</section>
 {% endblock %}
