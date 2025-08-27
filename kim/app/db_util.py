@@ -1,24 +1,28 @@
+# app/db_util.py
 import pymysql
+import bcrypt
 
 loginData = {
-    'host': '192.168.0.36',
-    'user': 'himo',
-    'passwd': '235700',
+    'host': '192.168.0.13',
+    'port': 3306,
+    'user': 'HiMo',
+    'passwd': '1234',
     'database': 'himo_db',
 }
 
 def get_connection():
     return pymysql.connect(
         host=loginData['host'],
+        port=loginData['port'],
         user=loginData['user'],
         password=loginData['passwd'],
         db=loginData['database'],
         charset='utf8mb4',
-        cursorclass=pymysql.cursors.Cursor,
+        cursorclass=pymysql.cursors.DictCursor,
         autocommit=True
     )
 
-def validate_signup_form(form: dict) -> dict:
+def validate_form(form: dict) -> dict:
     errors = {}
     user_id = (form.get('user_id') or '').strip()
     user_pwd = form.get('user_pwd') or ''
@@ -29,24 +33,79 @@ def validate_signup_form(form: dict) -> dict:
         errors['user_id'] = '아이디는 필수입니다.'
     if not user_pwd:
         errors['user_pwd'] = '비밀번호는 필수입니다.'
-    elif user_pwd != user_pwd_confirm:
-        errors['user_pwd_confirm'] = '비밀번호가 일치하지 않습니다.'
-    if not user_email:
+    if 'user_pwd_confirm' in form:
+        if not user_pwd_confirm:
+            errors['user_pwd_confirm'] = '비밀번호 확인은 필수입니다.'
+        elif user_pwd != user_pwd_confirm:
+            errors['user_pwd_confirm'] = '비밀번호가 일치하지 않습니다.'
+    if 'user_email' in form and not user_email:
         errors['user_email'] = '이메일은 필수입니다.'
-
     return errors
 
+def check_id(user_id: str) -> bool:
+    sql = "SELECT 1 FROM users WHERE user_id=%s LIMIT 1"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+        return cur.fetchone() is not None
+
+def check_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
 def create_user(user_id: str, user_pwd: str, user_email: str) -> bool:
-    """회원가입 시도 → 성공(True), 실패(False)"""
-    sql = "INSERT INTO users (id, passwd, email) VALUES (%s, %s, %s)"
-    try:
-        with get_connection() as conn, conn.cursor() as cur:
-            cur.execute(sql, (user_id, user_pwd, user_email))
-        return True
-    except pymysql.err.IntegrityError:
-        # 보통 중복 아이디/이메일 등 유니크 제약 위반
+    if check_id(user_id):
         return False
-    except Exception as e:
-        # 기타 DB 에러
-        print("DB Error:", e)  # 개발 중 로그
-        return False
+    hashed = bcrypt.hashpw(user_pwd.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    sql = "INSERT INTO users (user_id, password, email) VALUES (%s, %s, %s)"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id, hashed, user_email))
+    return True
+
+def get_user_info(user_id: str):
+    sql = "SELECT * FROM users WHERE user_id=%s LIMIT 1"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+        return cur.fetchone()
+
+def set_user_info(user: dict):
+    if "user_id" not in user:
+        raise ValueError("user_id is required")
+
+    # users 테이블 컬럼에 맞춰 전부 허용(단, user_id는 WHERE로만 사용)
+    fields = [f"{k}=%s" for k in user if k != "user_id"]
+    vals = [v for k, v in user.items() if k != "user_id"]
+    if not fields:
+        return
+    sql = f"UPDATE users SET {', '.join(fields)} WHERE user_id=%s"
+    vals.append(user["user_id"])
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, vals)
+
+def get_favorite(user_id: str):
+    sql = """
+        SELECT p.*
+          FROM favorites f
+          JOIN products p ON p.product_id = f.product_id
+         WHERE f.user_id=%s
+         ORDER BY p.product_id DESC
+    """
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+        return cur.fetchall()
+
+def set_favorite(user_id: str, product_id: int, value: bool):
+    if value:
+        sql = "INSERT IGNORE INTO favorites (user_id, product_id) VALUES (%s, %s)"
+    else:
+        sql = "DELETE FROM favorites WHERE user_id=%s AND product_id=%s"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id, product_id))
+
+def get_all_products(limit: int = 100, offset: int = 0):
+    sql = """
+        SELECT * FROM products
+        ORDER BY product_id DESC
+        LIMIT %s OFFSET %s
+    """
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (limit, offset))
+        return cur.fetchall()
