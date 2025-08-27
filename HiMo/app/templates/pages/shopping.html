@@ -3,7 +3,6 @@
 {% block content %}
 <section>
 <style>
-/* 그리드 설정 */
 .symptom-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -11,13 +10,11 @@
     margin-top: 1em;
 }
 
-/* 각 제품 카드 */
 .symptom-grid-item {
     text-align: center;
     padding: 10px;
 }
 
-/* 이미지 + 하트 포함 wrapper */
 .image-wrapper {
     position: relative;
     width: 218.3px;
@@ -25,7 +22,6 @@
     margin: 0 auto;
 }
 
-/* 제품 이미지 */
 .image-wrapper img {
     width: 100%;
     height: 100%;
@@ -35,14 +31,12 @@
     transition: box-shadow 0.3s ease;
 }
 
-/* 제품 이름 */
 .product-name {
     color: #3d4449;
     font-weight: bold;
     transition: color 0.3s ease;
     margin-top: 0.8em;
     cursor: pointer;
-
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -50,7 +44,6 @@
     height: 2.8em;
 }
 
-/* Hover 효과 */
 .product-link:hover img {
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
@@ -59,14 +52,12 @@
     text-decoration: underline;
 }
 
-/* 질병 이름 & 가격 */
 .product-problem, .product-price {
     height: 1.5em;
     margin-top: 0.2em;
     color: #666;
 }
 
-/* 하트 아이콘 컨테이너 */
 .heart-container {
     position: absolute;
     top: 10px;
@@ -79,7 +70,6 @@
     align-items: center;
 }
 
-/* 하트 아이콘 */
 .heart-icon {
     font-size: 14px;
     color: #bbb;
@@ -92,7 +82,6 @@
     color: #ff6868;
 }
 
-/* 하트 메뉴 */
 .heart-menu {
     position: absolute;
     top: 30px;
@@ -105,13 +94,10 @@
     min-width: 140px;
     z-index: 10;
     display: none;
-
-    display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-/* 메뉴 버튼 (찜하기, 장바구니) */
 .heart-menu button {
     display: flex;
     justify-content: center;
@@ -132,7 +118,6 @@
     background-color: #fef0f0;
 }
 
-/* 기본 링크 스타일 초기화 */
 a {
     text-decoration: none;
     border: none;
@@ -160,16 +145,20 @@ a:visited {
         {% for product in products %}
         <div class="symptom-grid-item">
             <div class="image-wrapper">
-                <img src="{{ url_for('static', filename='images/sp' ~ loop.index ~ '.jpg') }}" alt="{{ product.name }}">
+                <a href="{{ product.url }}" target="_blank" rel="noopener noreferrer" class="product-link">
+                    <img src="{{ url_for('static', filename='images/sp' ~ loop.index ~ '.jpg') }}" alt="{{ product.name }}">
+                </a>
                 <div class="heart-container">
-                    <span class="heart-icon" onclick="toggleMenu(this)">♡</span>
+                    <span class="heart-icon" onclick="toggleMenu(event, this)">♡</span>
                     <div class="heart-menu">
-                        <button onclick="toggleFavorite(this)">찜하기</button>
+                        <button onclick="toggleFavorite(event, this)">찜하기</button>
                         <button onclick="addToCart('{{ product.name }}')">장바구니에 추가</button>
                     </div>
                 </div>
             </div>
-            <p class="product-name">{{ product.name }}</p>
+            <a href="{{ product.url }}" target="_blank" rel="noopener noreferrer" class="product-link">
+                <p class="product-name">{{ product.name }}</p>
+            </a>
             <p class="product-problem">{{ product.problem }}</p>
             <p class="product-price">{{ product.price }}</p>
         </div>
@@ -191,17 +180,21 @@ a:visited {
 </section>
 
 <script>
-function toggleMenu(heart) {
+function toggleMenu(event, heart) {
+    event.preventDefault();
+    event.stopPropagation();
+
     const menu = heart.nextElementSibling;
     menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
 
-    // 다른 메뉴 닫기
     document.querySelectorAll('.heart-menu').forEach(m => {
         if (m !== menu) m.style.display = 'none';
     });
 }
 
-function toggleFavorite(button) {
+function toggleFavorite(event, button) {
+    event.stopPropagation();
+
     const container = button.closest('.heart-container');
     const heart = container.querySelector('.heart-icon');
     const isFavorited = heart.classList.contains('favorited');
@@ -218,15 +211,13 @@ function toggleFavorite(button) {
         alert('찜 목록에 추가되었습니다.');
     }
 
-    const menu = container.querySelector('.heart-menu');
-    menu.style.display = 'none';
+    container.querySelector('.heart-menu').style.display = 'none';
 }
 
 function addToCart(productName) {
     alert(`'${productName}' 제품을 장바구니에 추가했습니다.`);
 }
 
-// 외부 클릭 시 메뉴 닫기
 document.addEventListener('click', function (event) {
     const isInside = event.target.closest('.heart-container');
     if (!isInside) {
