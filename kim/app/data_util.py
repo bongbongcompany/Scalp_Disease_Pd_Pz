@@ -1,6 +1,7 @@
 import base64, io, os, glob, threading
 from pathlib import Path
 import numpy as np
+import pandas as pd
 from PIL import Image
 from tensorflow.keras.models import load_model
 from tensorflow.keras.applications.efficientnet import preprocess_input
@@ -11,6 +12,7 @@ IMG_SIZE = (244, 244)
 AGE_MAX = 90.0
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "static", "models")
+MAP_PATH = os.path.join(BASE_DIR, "static", "map")
 
 _predict_lock = threading.Lock()
 
@@ -55,3 +57,8 @@ def predicts(models, img, meta):
             p = model.predict((img, meta), verbose=0)
             preds.append({"name": name, "prob": float(p[0, 0])})
     return preds
+
+def load_places_data(name):
+    csv_path = os.path.join(MAP_PATH, name)
+    df = pd.read_csv(csv_path)
+    return df.to_dict(orient='records')

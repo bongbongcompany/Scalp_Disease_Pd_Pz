@@ -1,12 +1,14 @@
 # app/views/main_views.py
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, redirect, url_for
 from ..data_util import (
     load_models,
     encode_img,
     encode_meta,
     predicts,
+    load_places_data
 )
+from ..db_util import validate_signup_form, create_user
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -35,7 +37,8 @@ def diagnosis():
 
 @bp.route('/map/')
 def care_map():
-    return render_template('pages/map.html')
+    places = load_places_data('seoul_places.csv')
+    return render_template('pages/map.html', places=places)
 
 @bp.route('/model-intro/')
 def model_intro():
@@ -45,9 +48,34 @@ def model_intro():
 def shopping():
     return render_template('pages/shopping.html')
 
-@bp.route('/login/')
+@bp.route('/login/', methods=['GET', 'POST'])
 def login():
+    if request.method == 'POST':
+        # --- 여기에 실제 로그인 처리 로직 추가 ---
+        # 예: user_id = request.form.get('user_id')
+        #     password = request.form.get('password')
+        #     ... (DB에서 사용자 정보 확인 및 세션 처리) ...
+        return redirect(url_for('main.index')) # 로그인 성공 시 메인 페이지로
     return render_template('pages/login.html')
+
+@bp.route('/signup/', methods=['GET', 'POST'])
+def signup():
+    if request.method == 'POST':
+        form = request.form
+        errors = validate_signup_form(form)
+
+        if errors:
+            return render_template('pages/signup.html', errors=errors, values=form)
+
+        if not create_user(form['user_id'], form['user_pwd'], form['user_email']):
+            # DB 중복 등 실패 처리
+            return render_template('pages/signup.html',
+                                   errors={'user_id': '이미 사용 중인 아이디입니다.'},
+                                   values=form)
+
+        return redirect(url_for('main.login'))
+
+    return render_template('pages/signup.html', errors={}, values={})
 
 
 # --- pages/diseases 폴더 ---
