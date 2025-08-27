@@ -5,41 +5,17 @@ from ..data_util import (
     encode_img,
     encode_meta,
     predicts,
+    load_places_data
 )
 from ..utils import auth_util, email_util
 import os
 import pandas as pd
 import json
-import csv 
+import csv
+
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
-
-# --- CSV 데이터 로딩 로직 (오류 해결) ---
-# 앱 시작 시에는 경로만 정의하고, 실제 파일은 필요할 때 읽습니다.
-CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data_file', 'seoul_places.csv')
-places_df = None
-
-# CSV 파일 경로
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-csv_path = os.path.join(BASE_DIR, '..', 'data_file', 'seoul_places.csv')
-
-# CSV 읽기
-places_df = pd.read_csv(csv_path)
-places_df = places_df.fillna('')  # 결측치 처리
-
-def load_places_data():
-    """CSV 파일을 필요할 때만 읽어오는 함수"""
-    global places_df
-    if places_df is None:
-        try:
-            places_df = pd.read_csv(CSV_PATH)
-            places_df = places_df.fillna('')
-            print(f"성공: {CSV_PATH} 에서 데이터를 불러왔습니다.")
-        except FileNotFoundError:
-            print(f"오류: {CSV_PATH} 에서 파일을 찾을 수 없습니다.")
-            places_df = pd.DataFrame()
-    return places_df
 
 # --- 라우트 함수들 ---
 def load_products():
@@ -80,8 +56,7 @@ def diagnosis():
 
 @bp.route('/map/')
 def care_map():
-    df = load_places_data() # 필요할 때 데이터 로드
-    places = df.to_dict(orient='records')
+    places = load_places_data('seoul_places.csv')
     return render_template('pages/map.html', places=places)
 
 @bp.route('/api/places/')
