@@ -100,12 +100,10 @@ def set_favorite(user_id: str, product_id: int, value: bool):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id, product_id))
 
-def get_all_products(limit: int = 100, offset: int = 0):
+def get_all_products():
     sql = """
         SELECT * FROM products
-        ORDER BY product_id DESC
-        LIMIT %s OFFSET %s
     """
     with get_connection() as conn, conn.cursor() as cur:
-        cur.execute(sql, (limit, offset))
+        cur.execute(sql)
         return cur.fetchall()

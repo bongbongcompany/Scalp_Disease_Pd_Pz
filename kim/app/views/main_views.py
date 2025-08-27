@@ -57,6 +57,9 @@ def login():
         user = get_user_info(username)
         if not user or not check_password(password, user['password']):
             errors['user_pwd'] = '아이디 또는 비밀번호가 올바르지 않습니다.'
+            return render_template('pages/login.html',
+                                   errors=errors,
+                                   values={'username': username})
 
         return redirect(url_for('main.index'))
 
