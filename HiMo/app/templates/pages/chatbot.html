@@ -1,94 +1,154 @@
 {% extends "base.html" %}
 {% block content %}
-<section style="display: flex; flex-direction: column; min-height: 100vh;">
 
-  <!-- 제목 + PDF 버튼 -->
-  <header class="main" style="margin-bottom: 20px;">
-    <h1>두피 질환 챗봇</h1>
-    <a href="/static/pdf/scalp250819.pdf" download
-      style="display: inline-block; margin-top: 10px; padding: 10px 20px;
-             background-color: #ff6868; color: white; text-decoration: none; border-radius: 5px;">
-      📄 참고자료 PDF 받기
-    </a>
-  </header>
+<section class="chatbot">
+  <style>
+    :root{
+      --clear: 52px;  /* 푸터+입력바 여유 */
+      --accent:#ff6868;
+    }
 
-  <!-- GPT 응답 출력 영역 -->
-  <div id="response-container" style="flex-grow: 1; overflow-y: auto; padding: 10px;"></div>
+    .chatbot{ font-size:12px; padding-bottom: calc(44px + var(--clear)); }
+    .wrap{ max-width:1000px; margin:0 auto; padding:24px 16px 0; }
 
-  <!-- 입력창 하단 고정 -->
-  <footer style="border-top: 1px solid #ccc; padding: 20px 10px; background-color: #f9f9f9;">
-    <form onsubmit="askGPT(); return false;" style="display: flex; gap: 10px;">
-      <input type="text" id="q" placeholder="질문을 입력하세요" style="flex: 1; padding: 10px;" />
-      <style>
-  .submit-button {
-    background-color: #f8c8c4;
-    color: #333;
-    border: 1px solid #f3a5a1;
-    padding: 10px 20px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
+    .pdf-btn{
+      display:inline-block; margin-top:8px; padding:8px 14px;
+      background:var(--accent); color:#fff; text-decoration:none;
+      border-radius:6px; font-weight:700; font-size:12px;
+    }
 
-  .submit-button:hover {
-    background-color: #f5a9a4;
-  }
-</style>
-      <button type="submit" class="submit-button"><b>질문하기</b></button>
+    #chat{ margin-top: 50px; padding: 0 12px; padding-bottom: 120px;}
+    .msg{ margin:10px 0; white-space:pre-wrap; text-align:left; background:transparent; }
+
+    .chatbar{
+      position: fixed; left: 0; right: 0; bottom: var(--clear);
+      background:#fff; padding:8px 12px; z-index:1000;
+    }
+    .chatbar form{ max-width:1000px; margin:0 auto; display:flex; gap:8px; }
+    .chatbar input[type="text"]{
+      flex:1; padding:10px; font-size:12px; border:1px solid var(--accent);
+      border-radius:6px; outline:none;
+    }
+    .submit-button{
+      width:36px; height:36px; display:inline-flex; justify-content:center; align-items:center;
+      font-size:14px; color:#fff; background:var(--accent); border:0; border-radius:8px; cursor:pointer;
+    }
+  </style>
+
+  <div class="wrap">
+    <header class="main" style="margin-bottom:16px;">
+      <h1 style="margin:0 0 8px; font-size:20px;">두피 질환 챗봇</h1>
+      <a class="pdf-btn" href="/static/pdf/scalp250819.pdf" download>📄 참고자료 PDF 받기</a>
+    </header>
+
+    <div id="chat">
+      <div class="msg">🤖 안녕하세요! 두피 관련 질문을 입력하면, 내부 JSON 근거로 답하고 문장 끝에 (p.페이지) 출처를 표기합니다.</div>
+    </div>
+  </div>
+
+  <div class="chatbar">
+    <form id="chat-form" onsubmit="askGPT(); return false;">
+      <input id="q" type="text" placeholder="두피 관련 질문을 입력하세요" autocomplete="off" />
+      <button type="submit" class="submit-button" title="전송">✈️</button>
     </form>
-  </footer>
+  </div>
 
   <script>
-    const apiKey = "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"; // 💥 여기에 직접 입력
+    /* ---------- JSON fetch 로드 ---------- */
+    let scalpData=[], dataReady=false;
+    fetch("/static/pdf/scalpData.json")
+      .then(res => res.json())
+      .then(data => { scalpData=data; dataReady=Array.isArray(data); })
+      .catch(err => console.error("JSON 불러오기 오류:", err));
 
-    async function askGPT() {
-      const input = document.getElementById("q");
-      const question = input.value.trim();
-      if (!question) return;
+    /* ---------- 메시지 ---------- */
+    const chatEl=document.getElementById("chat");
+    function appendMsg(role, text){
+      const div=document.createElement("div");
+      div.className="msg";
+      div.textContent=(role==="user"?"✈️ ":"🤖 ")+text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop=chatEl.scrollHeight;
+    }
 
-      const container = document.getElementById("response-container");
+    /* ---------- 간단 키워드 매칭 ---------- */
+    function findRelevantChunks(question){
+      if(!dataReady) return [];
+      const keywords=question.toLowerCase().split(/\s+/).filter(Boolean);
+      if(!keywords.length) return [];
+      const scored=scalpData.map(e=>{
+        const t=String(e.text||"").toLowerCase();
+        const score=keywords.reduce((s,kw)=>s+(t.includes(kw)?1:0),0);
+        return {...e,score};
+      });
+      return scored.filter(e=>e.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+    }
 
-      // 사용자 질문 추가
-      const userDiv = document.createElement("div");
-      userDiv.innerHTML = `<strong>🙋‍♀️ 질문:</strong> ${question}`;
-      userDiv.style.margin = "10px 0";
-      container.appendChild(userDiv);
+    /* ---------- 프롬프트 ---------- */
+    function buildPrompt(question, chunks){
+      const context=chunks.map(c=>`(p.${c.page}) ${c.text}`).join("\n\n");
+      return [
+        "다음은 PDF 요약에서 발췌한 관련 문단입니다. 반드시 이 근거만 사용해서 답하세요.",
+        "각 인용 문장 끝에는 (p.페이지번호) 형식으로 출처를 표기하세요.",
+        "문서에 없는 정보는 '문서에 근거가 부족합니다.'라고 답하세요.",
+        "", context||"(관련 근거를 찾지 못했습니다.)", "", `질문: ${question}`
+      ].join("\n");
+    }
 
-      // AI 답변 placeholder
-      const botDiv = document.createElement("div");
-      botDiv.innerHTML = "<strong>🤖 GPT:</strong> <span class='answer'>답변 생성 중...</span>";
-      botDiv.style.marginBottom = "20px";
-      container.appendChild(botDiv);
-
-      // 입력 초기화
-      input.value = "";
-      input.focus();
-
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + apiKey
-        },
-        body: JSON.stringify({
-          model: "gpt-4o",
-          messages: [
-            { role: "system", content: "두피 질환 관련 정보를 제공하는 챗봇입니다. PDF 자료를 참고해 정중하게 답변해주세요." },
-            { role: "user", content: question }
-          ]
+    /* ---------- OpenAI 호출 ---------- */
+    const OPENAI_API_KEY=""; // 필요시 입력
+    async function askOpenAI(prompt){
+      const r=await fetch("https://api.openai.com/v1/chat/completions",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json","Authorization":"Bearer "+OPENAI_API_KEY },
+        body:JSON.stringify({
+          model:"gpt-4o-mini",
+          messages:[
+            {role:"system",content:"너는 두피 질환 상담 챗봇이다. 답변은 한국어로 간결·친절하게 하며, 반드시 제공된 문단/페이지 근거만 이용하고 문장 끝에 (p.xx) 표기하라."},
+            {role:"user",content:prompt}
+          ],
+          temperature:0.3
         })
       });
+      if(!r.ok){ const t=await r.text().catch(()=> ""); throw new Error(`OpenAI 호출 실패 (${r.status}) ${t}`); }
+      const data=await r.json();
+      return data.choices?.[0]?.message?.content?.trim()||"";
+    }
 
-      const data = await res.json();
-      const answer = data.choices?.[0]?.message?.content ?? "❗ 답변을 가져올 수 없습니다.";
+    /* ---------- 폼 처리 ---------- */
+    function askGPT(){
+      const input=document.getElementById("q");
+      const question=input.value.trim();
+      if(!question) return;
 
-      // 답변 업데이트
-      botDiv.querySelector(".answer").innerText = answer;
+      appendMsg("user", question);
+      input.value=""; input.focus();
 
-      // 스크롤 맨 아래 유지
-      container.scrollTop = container.scrollHeight;
+      if(!dataReady){ appendMsg("ai","내부 데이터가 준비되지 않았습니다. 새로고침 후 다시 시도해주세요."); return; }
+
+      const chunks=findRelevantChunks(question);
+      const prompt=buildPrompt(question, chunks);
+      appendMsg("ai","답변 생성 중...");
+
+      (async()=>{
+        try{
+          let answer="";
+          if(OPENAI_API_KEY){
+            answer=await askOpenAI(prompt);
+          }else{
+            const summary=chunks.map(c=>`(p.${c.page}) ${c.text}`).join("\n\n");
+            answer=summary?`문서 근거 요약:\n\n${summary}`:"문서에 근거가 부족합니다.";
+          }
+          const pages = chunks.length ? `\n\n참고: ${[...new Set(chunks.map(c=>`p.${c.page}`))].join(", ")}` : "";
+          const last=[...document.querySelectorAll(".msg")].pop();
+          last.textContent="🤖 "+(answer||"문서에 근거가 부족합니다.")+pages;
+        }catch(err){
+          const last=[...document.querySelectorAll(".msg")].pop();
+          last.textContent="🤖 오류: "+err.message;
+        }
+      })();
     }
   </script>
-
 </section>
+
 {% endblock %}
