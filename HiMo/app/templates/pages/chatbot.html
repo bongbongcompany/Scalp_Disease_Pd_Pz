@@ -42,7 +42,7 @@
     </header>
 
     <div id="chat">
-      <div class="msg">🤖 안녕하세요! 두피 관련 질문을 입력하면, 내부 JSON 근거로 답하고 문장 끝에 (p.페이지) 출처를 표기합니다.</div>
+      <div class="msg">🤖 안녕하세요! 두피에 대해 궁금한 점이 있으신가요?</div>
     </div>
   </div>
 
@@ -96,7 +96,7 @@
     }
 
     /* ---------- OpenAI 호출 ---------- */
-    const OPENAI_API_KEY=""; // 필요시 입력
+    const OPENAI_API_KEY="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"; // 필요시 입력
     async function askOpenAI(prompt){
       const r=await fetch("https://api.openai.com/v1/chat/completions",{
         method:"POST",
