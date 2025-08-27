@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="signup-page-wrapper" style="max-width: 460px; margin: 40px auto 0 auto;">
+    <div class="logo-container" style="text-align: center; margin-bottom: 20px;">
+        <a href="/" style="text-decoration: none;">
+            <h1 style="font-size: 40px; font-weight: 800; letter-spacing: -2px;">회원가입</h1>
+        </a>
+    </div>
+
+    <hr class="major" />
+
+    <div class="signup-form-container" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 35px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+
+        <div class="signup-header" style="text-align: center; margin-bottom: 25px;">
+            <h2>정보 입력</h2>
+        </div>
+
+        <form method="post" action="{{ url_for('main.register') }}" id="signup-form" novalidate>
+            <div style="margin-bottom: 15px; display: flex; align-items: center;">
+                <input type="text" name="username" id="username" placeholder="아이디" style="flex-grow: 1; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+                <button type="button" id="check-username-btn" style="margin-left: 1em; border-radius: 6px;">중복 검사</button>
+            </div>
+            <p id="username-check-msg" style="display: none; margin: 5px 0;"></p>
+
+            <div style="margin-bottom: 15px;">
+                <input type="password" name="password" id="password" placeholder="비밀번호" style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+            </div>
+            <div style="margin-bottom: 15px;">
+                <input type="password" name="password_confirm" id="password_confirm" placeholder="비밀번호 확인" style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+            </div>
+            <div style="margin-bottom: 15px;">
+                <input type="text" name="name" id="name" placeholder="닉네임" style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+            </div>
+            <div style="margin-bottom: 15px;">
+                <input type="email" name="email" id="email" placeholder="이메일 주소" style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+            </div>
+
+            <div>
+                <input type="submit" value="회원가입" style="width: 100%; font-size: 1.1em;" />
+            </div>
+        </form>
+
+        <div id="error-messages" style="margin-top: 15px;">
+            <p id="username-error" style="color: red; display: none; margin: 5px 0;">• 아이디: 필수 정보입니다.</p>
+            <p id="username-space-error" style="color: red; display: none; margin: 5px 0;">• 아이디: 공백을 포함할 수 없습니다.</p>
+            <p id="username-char-error" style="color: red; display: none; margin: 5px 0;">• 아이디: 영문, 숫자, 특수문자만 사용 가능합니다.</p>
+            <p id="password-error" style="color: red; display: none; margin: 5px 0;">• 비밀번호: 필수 정보입니다.</p>
+            <p id="password-space-error" style="color: red; display: none; margin: 5px 0;">• 비밀번호: 공백을 포함할 수 없습니다.</p>
+            <p id="password-char-error" style="color: red; display: none; margin: 5px 0;">• 비밀번호: 영문, 숫자, 특수문자만 사용 가능합니다.</p>
+            <p id="password-confirm-error" style="color: red; display: none; margin: 5px 0;">• 비밀번호가 일치하지 않습니다.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('signup-form');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const passwordConfirmInput = document.getElementById('password_confirm');
+        const checkUsernameBtn = document.getElementById('check-username-btn');
+        
+        // 에러 메시지 요소들
+        const usernameError = document.getElementById('username-error');
+        const usernameSpaceError = document.getElementById('username-space-error');
+        const usernameCharError = document.getElementById('username-char-error');
+        const passwordError = document.getElementById('password-error');
+        const passwordSpaceError = document.getElementById('password-space-error');
+        const passwordCharError = document.getElementById('password-char-error');
+        const passwordConfirmError = document.getElementById('password-confirm-error');
+        const usernameCheckMsg = document.getElementById('username-check-msg');
+
+        const existingUsernames = ['admin', 'test', 'user123', 'gildong'];
+        let isUsernameCheckedAndValid = false;
+
+        function validateUsername() {
+            const username = usernameInput.value;
+            usernameError.style.display = 'none';
+            usernameSpaceError.style.display = 'none';
+            usernameCharError.style.display = 'none';
+            usernameInput.style.border = '1px solid #ccc';
+
+            if (username.trim() === '') {
+                usernameError.style.display = 'block';
+                usernameInput.style.border = '1px solid red';
+                return false;
+            }
+            if (/\s/.test(username)) {
+                usernameSpaceError.style.display = 'block';
+                usernameInput.style.border = '1px solid red';
+                return false;
+            }
+            if (/[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(username)) {
+                usernameCharError.style.display = 'block';
+                usernameInput.style.border = '1px solid red';
+                return false;
+            }
+            return true;
+        }
+
+        function validatePassword() {
+            const password = passwordInput.value;
+            passwordError.style.display = 'none';
+            passwordSpaceError.style.display = 'none';
+            passwordCharError.style.display = 'none';
+            passwordInput.style.border = '1px solid #ccc';
+            
+            if (password.trim() === '') {
+                passwordError.style.display = 'block';
+                passwordInput.style.border = '1px solid red';
+                return false;
+            }
+            if (/\s/.test(password)) {
+                passwordSpaceError.style.display = 'block';
+                passwordInput.style.border = '1px solid red';
+                return false;
+            }
+            if (/[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(password)) {
+                passwordCharError.style.display = 'block';
+                passwordInput.style.border = '1px solid red';
+                return false;
+            }
+            return true;
+        }
+
+        function validatePasswordConfirm() {
+            passwordConfirmError.style.display = 'none';
+            passwordConfirmInput.style.border = '1px solid #ccc';
+
+            if (passwordInput.value !== passwordConfirmInput.value) {
+                passwordConfirmError.style.display = 'block';
+                passwordConfirmInput.style.border = '1px solid red';
+                return false;
+            }
+            return true;
+        }
+
+        usernameInput.addEventListener('blur', validateUsername);
+        passwordInput.addEventListener('blur', validatePassword);
+        passwordConfirmInput.addEventListener('blur', validatePasswordConfirm);
+        passwordInput.addEventListener('input', validatePasswordConfirm);
+
+        usernameInput.addEventListener('input', function() {
+            isUsernameCheckedAndValid = false;
+            usernameCheckMsg.style.display = 'none';
+        });
+
+        checkUsernameBtn.addEventListener('click', function() {
+            if (!validateUsername()) return; // 아이디 기본 유효성 검사를 먼저 통과해야 함
+
+            const username = usernameInput.value.trim();
+            
+            if (existingUsernames.includes(username)) {
+                usernameCheckMsg.textContent = '이미 사용 중인 아이디입니다.';
+                usernameCheckMsg.style.color = 'red';
+                isUsernameCheckedAndValid = false;
+            } else {
+                usernameCheckMsg.textContent = '사용 가능한 아이디입니다.';
+                usernameCheckMsg.style.color = 'green';
+                isUsernameCheckedAndValid = true;
+            }
+            usernameCheckMsg.style.display = 'block';
+        });
+
+        form.addEventListener('submit', function(event) {
+            const isUsernameValid = validateUsername();
+            const isPasswordValid = validatePassword();
+            const isPasswordConfirmValid = validatePasswordConfirm();
+
+            if (!isUsernameValid || !isPasswordValid || !isPasswordConfirmValid) {
+                event.preventDefault();
+            } else if (!isUsernameCheckedAndValid) {
+                event.preventDefault();
+                alert('아이디 중복 확인을 해주세요.');
+            }
+        });
+    });
+</script>
+
+{% endblock %}

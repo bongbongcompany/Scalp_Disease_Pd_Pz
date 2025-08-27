@@ -5,7 +5,7 @@
     <h2>이메일 인증</h2>
     <p>{{ email }}으로 발송된 6자리 인증 코드를 입력해주세요.</p>
     
-    <form action="{{ url_for('auth.verify_email') }}" method="POST">
+    <form action="{{ url_for('main.verify_email') }}" method="POST">
         <input type="hidden" name="email" value="{{ email }}">
         
         <div>
@@ -15,5 +15,15 @@
         
         <button type="submit">인증 확인</button>
     </form>
+    
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert alert-danger" style="margin-top: 1em;">
+          {% for message in messages %}
+            {{ message }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
 </div>
 {% endblock %}
