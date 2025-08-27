@@ -20,6 +20,14 @@ bp = Blueprint('main', __name__, url_prefix='/')
 CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data_file', 'seoul_places.csv')
 places_df = None
 
+# CSV 파일 경로
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(BASE_DIR, '..', 'data_file', 'seoul_places.csv')
+
+# CSV 읽기
+places_df = pd.read_csv(csv_path)
+places_df = places_df.fillna('')  # 결측치 처리
+
 def load_places_data():
     """CSV 파일을 필요할 때만 읽어오는 함수"""
     global places_df
