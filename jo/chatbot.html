@@ -7,26 +7,34 @@
     <h1>두피 질환 챗봇</h1>
     <a href="scalp250819.pdf" download
       style="display: inline-block; margin-top: 10px; padding: 10px 20px;
-             background-color: #ff6868; color: white; text-decoration: none; border-radius: 5px;">
-      📄 참고자료 PDF 받기
-    </a>
+             background-color: #ff6868; color: white; text-decoration: none; border-radius: 5px;
+             font-family: 'Noto Sans KR', sans-serif; font-size: 15px; font-weight: bold;">         
+      📄 참고자료 PDF 받기</a>
   </header>
 
   <!-- GPT 응답 출력 영역 -->
   <div id="response-container" style="flex-grow: 1; overflow-y: auto; padding: 10px;"></div>
 
   <!-- 입력창 하단 고정 -->
-  <footer style="padding: 20px 10px;">
-    <form onsubmit="askGPT(); return false;" style="display: flex; gap: 10px;">
-      <input type="text" id="q" placeholder="질문을 입력하세요" style="flex: 1; padding: 10px;" />
-      <button type="submit" class="submit-button">질문하기</button>
-    </form>
-  </footer>
+  <!-- Font Awesome 불러오기 (반드시 <head>에 있어야 함) -->
+<footer style="position: sticky; bottom: 0; background-color: white; padding: 10px; border-top: 1px solid #ddd; z-index: 10;">
+  <form onsubmit="askGPT(); return false;" style="display: flex; gap: 10px;">
+    <input type="text" id="q" placeholder="질문을 입력하세요" style="flex: 1; padding: 10px; border-radius: 3px; border: 1px solid #ff6868;" />
+    <button type="submit" class="submit-button" title="전송">✈️</button>
+  </form>
+</footer>
 
   <style>
     .submit-button {
-      font-size: 20px;
+      align-items: center;
+      font-size: 18px;
+      color: white;
       font-family: 'Noto Sans KR', sans-serif;
+      border: none;
+      padding: 0 15px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background-color 0.3s;
     }
   </style>
 
