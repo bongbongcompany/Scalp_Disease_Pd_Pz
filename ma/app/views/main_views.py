@@ -23,6 +23,7 @@ def chatbot():
 def diagnosis():
     return render_template('pages/diagnosis.html')
 
+
 # CSV 파일 경로
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 csv_path = os.path.join(BASE_DIR, '..', '..', 'data_file', 'seoul_places.csv')
@@ -43,6 +44,7 @@ def care_map():
 @bp.route('/api/places/')
 def get_places():
     return jsonify(places_df.to_dict(orient='records'))
+
 
 @bp.route('/model-intro/')
 def model_intro():
