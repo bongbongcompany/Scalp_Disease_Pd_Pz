@@ -14,15 +14,8 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-<<<<<<< HEAD
 from ..db_util import validate_form, create_user, get_user_info, check_password
 from ..email_util import send_email_code, verify_email_code, clear_email_code
-
-=======
-
-from ..db_util import validate_form, create_user, get_user_info, check_password
-from ..email_util import send_email_code, verify_email_code, clear_email_code
->>>>>>> 305b92804c1b0d98ab12a6a3899ea6bd603ab1b6
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -215,23 +208,6 @@ def logout():
     session.pop('user_id', None)
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
-
-# @bp.route('/verify/', methods=['GET', 'POST'])
-# def verify_email():
-#     if request.method == 'POST':
-#         email = request.form['email']
-#         code = request.form['code']
-#         user = auth_util.find_user_by_email(email)
-        
-#         if user and user['verification_code'] == code:
-#             auth_util.set_user_verified(email)
-#             # 인증 성공 시 로그인 페이지로 이동
-#             return redirect(url_for('main.login'))
-#         else:
-#             return "인증 코드가 올바르지 않습니다."
-
-#     email = request.args.get('email')
-#     return render_template('auth/verify.html', email=email)
 
 @bp.route('/find_ID/')
 def find_ID():
