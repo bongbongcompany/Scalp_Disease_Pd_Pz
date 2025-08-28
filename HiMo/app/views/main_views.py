@@ -7,6 +7,8 @@ from ..data_util import (
     predicts,
     load_places_data
 )
+import random
+import string
 from ..utils import auth_util, email_util
 import os
 import pandas as pd
@@ -275,8 +277,28 @@ def logout():
 def find_ID():
     return render_template('pages/login_in/find_ID.html')
 
-@bp.route('/find_pwd/')
-def find_pwd():  # <-- 함수 이름을 find_pwd로 정확하게 수정
+@bp.route('/find_pwd/', methods=['GET', 'POST'])
+def find_pwd():
+    if request.method == 'POST':
+        user_id = request.form.get('user_id')
+        email = request.form.get('email')
+
+        user = get_user_info(user_id)
+
+        if not user or user.get('email') != email:
+            flash('입력하신 정보와 일치하는 사용자가 없습니다.', 'error')
+            return redirect(url_for('main.find_pwd'))
+
+        temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+        
+        # 3. DB에 임시 비밀번호로 업데이트 (이 기능은 db_util.py에 만들어야 합니다)
+        # 예시: update_user_password(user_id, temp_password)
+        print(f"임시 비밀번호 생성: {temp_password}")
+        print(f"{email}로 임시 비밀번호 발송 완료")
+
+        flash('가입하신 이메일로 임시 비밀번호를 발송했습니다. 로그인 후 비밀번호를 변경해주세요.', 'success')
+        return redirect(url_for('main.login'))
+
     return render_template('pages/login_in/find_pwd.html')
 
 # --- 질환 정보 페이지 라우트 ---

@@ -1,99 +1,97 @@
 {% extends "base.html" %} 
-{% block content %}
-<section>
-    <header class="major">
-        <h1 class="title-gmarket">🔍AI 두피 정밀 진단</h1>
-    </header>
-
-    <form action="{{ url_for('main.diagnosis') }}" method="post" enctype="multipart/form-data" class="diagnosis-form">
-        <div class="form-row">
-            <label for="image-upload">두피 이미지 업로드</label>
-            <input id="image-upload" type="file" name="image" accept="image/*" required>
+{% block content %} 
+    <h1 class="title-gmarket">🔍AI 두피 정밀 진단</h1>
+    <form action="{{ url_for('main.diagnosis') }}"method="post" enctype="multipart/form-data" class="card">
+        <div class="row">
+            <label>이미지</label>
+            <input type="file" name="image" accept="image/*" required>
         </div>
 
-        <div class="form-row form-grid">
+        <div class="row grid-3">
             <div>
-                <label for="gender-select">성별</label>
-                <select id="gender-select" name="gender" required>
-                    <option value="male">남성</option>
-                    <option value="female">여성</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="age-select">나이</label>
-                <select id="age-select" name="age_band" required>
-                    <option value="age0">0대</option>
-                    <option value="age10">10대</option>
-                    <option value="age20">20대</option>
-                    <option value="age30">30대</option>
-                    <option value="age40">40대</option>
-                    <option value="age50">50대</option>
-                    <option value="age60">60대</option>
-                    <option value="age70">70대</option>
-                    <option value="age80">80대</option>
-                    <option value="age90">90대</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="shampoo-select">샴푸 사용 빈도</label>
-                <select id="shampoo-select" name="shampoo_freq" required>
-                    <option value="s_2_1">2일 1회</option>
-                    <option value="s_1_1">1일 1회</option>
-                    <option value="s_1_2">1일 2회</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="perm-select">펌 주기</label>
-                <select id="perm-select" name="perm_cycle" required>
-                    <option value="p_0">연 0회</option>
-                    <option value="p_1_3">연 1~3회</option>
-                    <option value="p_4_6">연 4~6회</option>
-                    <option value="p_7">연 7회 이상</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="dye-select">염색 주기</label>
-                <select id="dye-select" name="dye_cycle" required>
-                    <option value="d_0">연 0회</option>
-                    <option value="d_1_3">연 1~3회</option>
-                    <option value="d_4_6">연 4~6회</option>
-                    <option value="d_7">연 7회 이상</option>
-                </select>
-            </div>
+            <label>성별</label>
+            <select name="gender" required>
+                <option value="male">남성</option>
+                <option value="female">여성</option>
+            </select>
         </div>
-        
-        <div class="form-row">
-            <button type="submit" class="button fit">진단하기</button>
+
+        <div>
+            <label>나이</label>
+            <select name="age_band" required>
+                <option value="age0">0대</option>
+                <option value="age10">10대</option>
+                <option value="age20">20대</option>
+                <option value="age30">30대</option>
+                <option value="age40">40대</option>
+                <option value="age50">50대</option>
+                <option value="age60">60대</option>
+                <option value="age70">70대</option>
+                <option value="age80">80대</option>
+                <option value="age90">90대</option>
+            </select>
         </div>
+
+        <div>
+            <label>샴푸 사용 빈도</label>
+            <select name="shampoo_freq" required>
+                <option value="s_2_1">2일 1회</option>
+                <option value="s_1_1">1일 1회</option>
+                <option value="s_1_2">1일 2회</option>
+            </select>
+        </div>
+
+        <div>
+            <label>펌 주기</label>
+            <select name="perm_cycle" required>
+                <option value="p_0">연 0회</option>
+                <option value="p_1_3">연 1~3회</option>
+                <option value="p_4_6">연 4~6회</option>
+                <option value="p_7">연 7회 이상</option>
+            </select>
+        </div>
+
+        <div>
+            <label>염색 주기</label>
+            <select name="dye_cycle" required>
+                <option value="d_0">연 0회</option>
+                <option value="d_1_3">연 1~3회</option>
+                <option value="d_4_6">연 4~6회</option>
+                <option value="d_7">연 7회 이상</option>
+            </select>
+        </div>
+
+        <button type="submit">예측하기</button>
     </form>
 
-    {% if results %}
-    <div class="results-section">
-        <h2>진단 결과</h2>
-        <div class="preview">
-            <img src="{{ image_url }}" alt="업로드 이미지" class="preview-image">
-        </div>
-        <table class="results-table">
-            <thead>
-                <tr>
-                    <th>두피 증상</th>
-                    <th>진단 정확도(Accuracy)</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for r in results %}
-                <tr>
-                    <td>{{ r.name }}</td>
-                    <td>{{ (r.prob * 100) | round(1) }}%</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+   {% if results %}
+    <div class="preview">
+      <img src="{{ image_url }}" alt="업로드 이미지" style="max-width:200px;">
     </div>
-    {% endif %}
-</section>
+    <table class="results" style="color:#000000;">
+  <thead>
+    <tr>
+      <th>질병</th>
+      <th>판정</th>
+      <th>확률</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in results %}
+      <tr {% if r.prob >= 0.5 %} style="background-color:#ffcccc;" {% endif %}>
+        <td>{{ r.name }}</td>
+        <td>
+          {% if r.prob < 0.5 %}
+            <span style="color:green;">양호</span>
+          {% else %}
+            <span style="color:red;">위험 !</span>
+          {% endif %}
+        </td>
+        <td>{{ (r.prob*100)|round(1) }}%</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+  {% endif %}
+
 {% endblock %}
