@@ -1,6 +1,7 @@
 import bcrypt
 # 같은 폴더에 있는 db_util.py 파일에서 필요한 함수들을 가져옵니다.
 from .db_util import fetchone, execute # <--- 이 부분을 수정!
+from flask_login import UserMixin
 
 def hash_password(password):
     """비밀번호를 해싱합니다."""
@@ -31,3 +32,16 @@ def set_user_verified(email):
     sql = "UPDATE users SET is_verified = TRUE, verification_code = NULL WHERE email = %s"
     execute(sql, (email,))
     return True
+
+class User(UserMixin):
+    def __init__(self, user_id, email):
+        self.id = user_id  # Flask-Login에서 사용되는 고유 ID
+        self.email = email
+
+def load_user(user_id):
+    """Flask-Login이 세션에서 사용자 ID를 통해 사용자 객체를 로드하는 함수"""
+    sql = "SELECT * FROM users WHERE user_id = %s"
+    user_data = fetchone(sql, (user_id,))
+    if user_data:
+        return User(user_data['user_id'], user_data['email'])
+    return None

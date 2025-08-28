@@ -109,6 +109,7 @@ kakao.maps.load(function() {
 
     function createMarkers(placeList){
         if(currentMarkers.length) currentMarkers.forEach(m=>m.setMap(null));
+
         currentMarkers = [];
         placeList.forEach(item=>{
             if(!item.lat || !item.lng) return;
@@ -128,7 +129,7 @@ kakao.maps.load(function() {
         });
     }
 
-    function createCard(item){
+    function createCard(item){        
         const card = document.createElement('div');
         card.className = 'place-card';
         card.innerHTML = `<b>${item.name}</b><br>${item.address || ''}<br>${item.phone ? '전화: '+item.phone+'<br>' : ''}${item.place_url ? '<a href="'+item.place_url+'" target="_blank">홈페이지</a>' : ''}`;

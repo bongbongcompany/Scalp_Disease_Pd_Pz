@@ -1,35 +1,71 @@
 {% extends "base.html" %}
-
 {% block content %}
+
+{% macro field_error(name) -%}
+  {% if errors and errors.get(name) %}
+    <p class="error" style="color:red; margin:5px 0;">• {{ errors[name] }}</p>
+  {% endif %}
+{%- endmacro %}
 
 <div class="login-page-wrapper" style="max-width: 460px; margin: 40px auto 0 auto;">
 
-    <div class="logo-container" style="text-align: center; margin-bottom: 20px;">
-        <a href="/" style="text-decoration: none;">
-            <h1 style="font-size: 40px; font-weight: 800; letter-spacing: -2px;">로그인</h1>
-        </a>
-    </div>
+  <div class="logo-container" style="text-align: center; margin-bottom: 20px;">
+    <a href="/" style="text-decoration: none;">
+      <h1 style="font-size: 40px; font-weight: 800; letter-spacing: -2px;">로그인</h1>
+    </a>
+  </div>
 
-    <hr class="major" />
+  <hr class="major" />
 
-    <div class="login-form-container" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 35px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-        <form method="post" action="{{ url_for('main.login') }}">
-            <div style="margin-bottom: 15px;">
-                <input type="text" name="username" id="username" placeholder="아이디" style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
-            </div>
-            <div style="margin-bottom: 15px;">
-                <input type="password" name="password" id="password" placeholder="비밀번호" style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
-            </div>
-            <div>
-                <input type="submit" value="로그인" style="width: 100%; padding: 15px; line-height: normal; font-size: 1.1em; font-weight: bold; color: rgb(255, 255, 255); border: none; border-radius: 6px; cursor: pointer;" />
-            </div>
-        </form>
-        <div class="helper-links" style="text-align: center; margin-top: 25px; font-size: 0.9em; color: #888;">
-            <a href="#" style="color: #888; text-decoration: none;">비밀번호 찾기</a>
-            <span style="margin: 0 10px;">|</span>
-            <a href="{{ url_for('main.register') }}" style="color: #888; text-decoration: none;">회원가입</a>
-        </div>
+  <div class="login-form-container" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 35px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+
+    <form method="post" action="{{ url_for('main.login') }}" autocomplete="on">
+      <!-- 아이디 -->
+      <div style="margin-bottom: 15px;">
+        <input
+          type="text"
+          name="user_id"
+          id="user_id"
+          placeholder="아이디"
+          value="{{ values.get('user_id','') }}"
+          autocomplete="username"
+          required
+          aria-required="true"
+          style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+        {{ field_error('user_id') }}
+      </div>
+
+      <!-- 비밀번호 -->
+      <div style="margin-bottom: 15px;">
+        <input
+          type="password"
+          name="user_pwd"
+          id="user_pwd"
+          placeholder="비밀번호"
+          autocomplete="current-password"
+          required
+          aria-required="true"
+          style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
+        {{ field_error('user_pwd') }}
+      </div>
+
+      <!-- 제출 버튼 -->
+      <div>
+        <input
+          type="submit"
+          value="로그인"
+          style="width: 100%; padding: 15px; line-height: normal; font-size: 1.3em; font-weight: bold; color: #fff; border: none; border-radius: 6px; cursor: pointer;" />
+      </div>
+    </form>
+
+    <div class="helper-links" style="text-align: center; margin-top: 25px; font-size: 0.9em; color: #888;">
+      <a href="{{ url_for('main.find_ID') }}" style="color: #888; text-decoration: none;">아이디 찾기</a>
+      <span style="margin: 0 10px;">|</span>
+      <a href="{{ url_for('main.find_pwd') }}" style="color: #888; text-decoration: none;">비밀번호 찾기</a>
+      <span style="margin: 0 10px;">|</span>
+      <a href="{{ url_for('main.signup') }}" style="color: #888; text-decoration: none;">회원가입</a>
     </div>
+  </div>
 
 </div>
 
