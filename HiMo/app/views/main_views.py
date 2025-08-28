@@ -72,6 +72,10 @@ def shopping():
     products = load_products()
     return render_template('pages/shopping.html', products=products)
 
+@bp.route('/Mypage/')
+def Mypage():
+    return render_template('pages/Mypage.html')
+
 # --- 인증 관련 라우트 ---
 
 @bp.route('/login/', methods=['GET', 'POST'])
