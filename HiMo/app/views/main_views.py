@@ -12,6 +12,8 @@ import os
 import pandas as pd
 import json
 import csv
+from flask import request, jsonify
+from flask_login import login_required, current_user
 
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -29,10 +31,22 @@ def load_products():
                 'problem': row['질환'],
                 'ingredient': row['주요 성분'],
                 'price': row['가격(대략)'],
-                'url': row['링크']
+                'url': row['링크'],
+                'likes': int(row.get('likes', 0)),
+                'recommended': False
             })
-    return products
 
+    # 찜 수가 하나도 없으면 → 처음 8개 추천
+    if all(p['likes'] == 0 for p in products):
+        for i in range(min(8, len(products))):
+            products[i]['recommended'] = True
+    else:
+        # 찜 수 기준으로 상위 8개 추천
+        sorted_by_likes = sorted(products, key=lambda p: p['likes'], reverse=True)
+        for i in range(min(8, len(sorted_by_likes))):
+            sorted_by_likes[i]['recommended'] = True
+
+    return products
 @bp.route('/')
 def index():
     return render_template('index.html')
@@ -72,6 +86,38 @@ def shopping():
     products = load_products()
     return render_template('pages/shopping.html', products=products)
 
+# 찜하기 추가/제거 API
+@bp.route('/favorite/', methods=['POST'])
+@login_required
+def favorite():
+    data = request.get_json()
+    product_name = data.get('product_name')
+    user_id = current_user.id
+
+    # DB 로직 예시 (auth_util 모듈 혹은 ORM을 쓰는 경우에 맞게 구현)
+    # user_favorites = get_user_favorites(user_id)
+    # if product_name in user_favorites:
+    #     remove_favorite(user_id, product_name)
+    #     status = 'removed'
+    # else:
+    #     add_favorite(user_id, product_name)
+    #     status = 'added'
+
+    # 임시 예시: 성공 응답
+    return jsonify({'status': 'added'})  # 혹은 removed
+
+# 장바구니 추가 API
+@bp.route('/cart/', methods=['POST'])
+@login_required
+def add_to_cart():
+    data = request.get_json()
+    product_name = data.get('product_name')
+    user_id = current_user.id
+
+    # DB 로직 예시
+    # add_to_cart(user_id, product_name)
+
+    return jsonify({'status': 'success'})
 # --- 인증 관련 라우트 ---
 
 @bp.route('/login/', methods=['GET', 'POST'])

@@ -1,18 +1,27 @@
-# app/__init__.py
-
 from flask import Flask
-from flask_login import LoginManager
+from flask_login import LoginManager,current_user
+
+from .views import main_views
+from app.db.auth_util import load_user
 
 login_manager = LoginManager()
 
 def create_app():
-    # Flask 앱 객체를 생성합니다.
     app = Flask(__name__)
+    app.secret_key = 'your-secret-key'  # 실제 배포 시 환경변수 등으로 관리 권장
 
-    # login_manager.init_app(app)
+    # 로그인 매니저 초기화
+    login_manager.init_app(app)
+    login_manager.login_view = 'main.login'  # 로그인 안 되어 있으면 이 페이지로 리디렉트
+    
+    # 사용자 로드 함수 등록
+    login_manager.user_loader(load_user)
 
-    # 위에서 만든 main_views.py 파일의 블루프린트(bp)를 앱에 등록합니다.
-    from .views import main_views
+    @app.context_processor
+    def inject_user():
+        return dict(current_user=current_user)
+    # 블루프린트 등록
     app.register_blueprint(main_views.bp)
+
 
     return app
