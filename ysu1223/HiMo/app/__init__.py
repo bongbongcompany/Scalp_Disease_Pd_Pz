@@ -33,5 +33,4 @@ def create_app():
     from .views import main_views
     app.register_blueprint(main_views.bp)
 
-    # 5. 완성된 앱을 반환
     return app
