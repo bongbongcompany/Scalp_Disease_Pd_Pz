@@ -11,7 +11,7 @@ def create_app():
     app.config['MAIL_PORT'] = 587
     app.config['MAIL_USE_TLS'] = True
     app.config['MAIL_USERNAME'] = 'himo20250@gmail.com'
-    app.config['MAIL_PASSWORD'] = 'humanda6'
+    app.config['MAIL_PASSWORD'] = 'xpmg orfp lqdm bguj'
 
     app.config['SECRET_KEY'] = 'human-da-6'
 

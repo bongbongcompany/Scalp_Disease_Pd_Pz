@@ -16,8 +16,8 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password
-from ..email_util import send_email_code, verify_email_code, clear_email_code
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -131,37 +131,34 @@ def Mypage():
 
     return render_template('pages/Mypage.html', user=user_info)
 
-# Mypage 함수 바로 아래에 추가하세요.
-# (이 기능을 위해 db_util.py에 update_user_password와 delete_user 함수가 필요합니다.)
-
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
+    # 1. 로그인 상태인지 확인
     if 'user_id' not in session:
         return redirect(url_for('main.login'))
 
-    # 폼 데이터 가져오기
+    # 2. 폼에서 데이터 가져오기
     form = request.form
     current_pwd = form.get('current_pwd')
     new_pwd = form.get('new_pwd')
     confirm_pwd = form.get('confirm_pwd')
 
-    # 유효성 검사
     if new_pwd != confirm_pwd:
-        flash('새 비밀번호가 일치하지 않습니다.')
+        flash('새 비밀번호가 일치하지 않습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
     user = get_user_info(session['user_id'])
     if not user or not check_password(current_pwd, user.get('password')):
-        flash('현재 비밀번호가 올바르지 않습니다.')
+        flash('현재 비밀번호가 올바르지 않습니다.', 'error')
         return redirect(url_for('main.Mypage'))
-    
-    # DB 업데이트 로직 (db_util.py에 구현 필요)
-    # 예: update_user_password(session['user_id'], new_pwd)
-    # print(f"{session['user_id']}의 비밀번호 변경 완료")
 
-    flash('비밀번호가 성공적으로 변경되었습니다.')
+    update_user_password(session['user_id'], new_pwd)
+
+    flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
     return redirect(url_for('main.Mypage'))
 
+
+# app/views/main_views.py
 
 @bp.route('/delete-account/', methods=['POST'])
 def delete_account():
@@ -172,20 +169,14 @@ def delete_account():
     user = get_user_info(session['user_id'])
 
     if not user or not check_password(password, user.get('password')):
-        flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.')
+        flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
-    # DB 사용자 삭제 로직 (db_util.py에 구현 필요)
-    # 예: delete_user(session['user_id'])
-    # print(f"{session['user_id']} 계정 삭제 완료")
+    delete_user(session['user_id'])
     
-    # 세션 정보 모두 삭제
     session.clear()
-    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.')
+    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.', 'success')
     return redirect(url_for('main.index'))
-
-
-
 # --- 인증 관련 라우트 ---
 
 @bp.route('/login/', methods=['GET', 'POST'])
@@ -273,16 +264,11 @@ def logout():
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
 
-@bp.route('/find_ID/')
-def find_ID():
-    return render_template('pages/login_in/find_ID.html')
-
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
     if request.method == 'POST':
         user_id = request.form.get('user_id')
         email = request.form.get('email')
-
         user = get_user_info(user_id)
 
         if not user or user.get('email') != email:
@@ -291,14 +277,18 @@ def find_pwd():
 
         temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
         
-        # 3. DB에 임시 비밀번호로 업데이트 (이 기능은 db_util.py에 만들어야 합니다)
-        # 예시: update_user_password(user_id, temp_password)
+        update_user_password(user_id, temp_password)
         print(f"임시 비밀번호 생성: {temp_password}")
-        print(f"{email}로 임시 비밀번호 발송 완료")
 
-        flash('가입하신 이메일로 임시 비밀번호를 발송했습니다. 로그인 후 비밀번호를 변경해주세요.', 'success')
-        return redirect(url_for('main.login'))
+        is_sent, message = send_temp_password_email(email, temp_password)
 
+        if is_sent:
+            flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
+            return redirect(url_for('main.login'))
+        else:
+            flash(message, 'error')
+            return redirect(url_for('main.find_pwd'))
+        
     return render_template('pages/login_in/find_pwd.html')
 
 # --- 질환 정보 페이지 라우트 ---
