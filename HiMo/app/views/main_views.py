@@ -11,6 +11,7 @@ from ..utils import auth_util, email_util
 import os
 import csv
 from ..db_util import validate_form, create_user, get_user_info, check_password
+from ..email_util import send_email_code, verify_email_code, clear_email_code
 
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -76,25 +77,77 @@ def shopping():
 @bp.route('/login/', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = (request.form.get('username') or '').strip()
-        password = request.form.get('password') or ''
-        errors = validate_form({'user_id': username, 'user_pwd': password})
-
-        # DB 인증 로직
+        form = request.form
+        errors = validate_form(form) # user_id / user_pwd를 검사
         if errors:
-            return render_template('pages/login.html',
-                                   errors=errors,
-                                   values={'username': username})
-        user = get_user_info(username)
-        if not user or not check_password(password, user['password']):
-            errors['user_pwd'] = '아이디 또는 비밀번호가 올바르지 않습니다.'
-            return render_template('pages/login.html',
-                                   errors=errors,
-                                   values={'username': username})
+            return render_template('pages/login.html', errors=errors, values=form)
+
+        user = get_user_info(request.form.get('user_id','').strip())
+        if not user:
+            errors={'user_id': '존재하지 않는 아이디입니다.'}
+            return render_template('pages/login.html', errors=errors, values=form)
+
+        if not check_password(request.form.get('user_pwd',''), user['password']):
+            errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
+            return render_template('pages/login.html', errors=errors, values=form)
 
         return redirect(url_for('main.index'))
 
     return render_template('pages/login.html', errors={}, values={})
+
+@bp.route('/signup/', methods=['GET', 'POST'])
+def signup():
+    if request.method == 'POST':
+        form = request.form
+
+        if form.get('action') == 'send_code':
+            print("이메일 인증코드 발송 요청")
+            email = (form.get('user_email') or '').strip()
+            email_errors = validate_form({'user_email': email})  # ✅ dict 확실히
+            print(email_errors)
+            if email_errors:
+                return render_template('pages/signup.html',
+                                        errors=email_errors,
+                                        values=form,
+                                        is_email_verified=False)
+            ok, msg = send_email_code(form.get('user_email'))
+            print(f"이메일 인증 전송({ok}): " + msg)
+            if not ok:
+                return render_template('pages/signup.html',
+                                        errors={'user_email': msg},
+                                        values=form,
+                                        is_email_verified=False)
+            return render_template('pages/signup.html',
+                                    errors={},
+                                    values=form,
+                                    is_email_verified=False)
+        if form.get('action') == 'signup':
+            print("회원가입 요청")
+            errors = validate_form(form)
+
+            # 실제 세션과의 대조 → 인증 성공 여부 bool
+            ok, msg = verify_email_code(form.get('user_email'), form.get('email_code'))
+            print(f"이메일 인증 전송({ok}): " + msg)
+            if not ok:
+                errors['email_code'] = msg
+
+            if errors:
+                return render_template('pages/signup.html',
+                                    errors=errors,
+                                    values=form,
+                                    is_email_verified=ok)
+
+            # DB 생성
+            if not create_user(form.get('user_id'), form.get('user_pwd'), form.get('user_email')):
+                return render_template('pages/signup.html',
+                                    errors={'user_id': '이미 사용 중인 아이디입니다.'},
+                                    values=form,
+                                    is_email_verified=ok)
+
+            clear_email_code()
+            return redirect(url_for('main.login'))
+
+    return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
 
 @bp.route('/logout/')
 def logout():
@@ -103,39 +156,39 @@ def logout():
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
 
-@bp.route('/register/', methods=['GET', 'POST'])
-def register():
-    if request.method == 'POST':
-        form = request.form
-        errors = validate_form(form)
+# @bp.route('/register/', methods=['GET', 'POST'])
+# def register():
+#     if request.method == 'POST':
+#         form = request.form
+#         errors = validate_form(form)
 
-        if errors:
-            return render_template('pages/register.html', errors=errors, values=form)
+#         if errors:
+#             return render_template('pages/register.html', errors=errors, values=form)
 
-        if not create_user(form['user_id'], form['user_pwd'], form['user_email']):
-            errors = {'user_id': '이미 사용 중인 아이디입니다.'}
-            return render_template('pages/register.html', errors=errors, values=form)
+#         if not create_user(form['user_id'], form['user_pwd'], form['user_email']):
+#             errors = {'user_id': '이미 사용 중인 아이디입니다.'}
+#             return render_template('pages/register.html', errors=errors, values=form)
 
-        return redirect(url_for('main.login'))
+#         return redirect(url_for('main.login'))
 
-    return render_template('pages/register.html', errors={}, values={})
+#     return render_template('pages/register.html', errors={}, values={})
 
-@bp.route('/verify/', methods=['GET', 'POST'])
-def verify_email():
-    if request.method == 'POST':
-        email = request.form['email']
-        code = request.form['code']
-        user = auth_util.find_user_by_email(email)
+# @bp.route('/verify/', methods=['GET', 'POST'])
+# def verify_email():
+#     if request.method == 'POST':
+#         email = request.form['email']
+#         code = request.form['code']
+#         user = auth_util.find_user_by_email(email)
         
-        if user and user['verification_code'] == code:
-            auth_util.set_user_verified(email)
-            # 인증 성공 시 로그인 페이지로 이동
-            return redirect(url_for('main.login'))
-        else:
-            return "인증 코드가 올바르지 않습니다."
+#         if user and user['verification_code'] == code:
+#             auth_util.set_user_verified(email)
+#             # 인증 성공 시 로그인 페이지로 이동
+#             return redirect(url_for('main.login'))
+#         else:
+#             return "인증 코드가 올바르지 않습니다."
 
-    email = request.args.get('email')
-    return render_template('auth/verify.html', email=email)
+#     email = request.args.get('email')
+#     return render_template('auth/verify.html', email=email)
 
 # --- 질환 정보 페이지 라우트 ---
 
