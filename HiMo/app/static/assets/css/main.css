@@ -74,7 +74,8 @@ body {
     min-width: 320px; } }
 
 html {
-  box-sizing: border-box; }
+  box-sizing: border-box;
+  scroll-padding-top: 5em; }
 
 *, *:before, *:after {
   box-sizing: inherit; }
@@ -1917,7 +1918,8 @@ button,
   -webkit-flex-shrink: 1;
   -ms-flex-shrink: 1;
   flex-shrink: 1;
-  width: 100%; }
+  width: 100%;
+  overflow-x: hidden;}
   #main > .inner {
     padding: 0 6em 0.1em 6em ;
     margin: 0 auto;
@@ -1944,10 +1946,12 @@ button,
         padding: 3em 0 1em 0 ; } }
 
 /* Sidebar */
-#search form {
-  text-decoration: none;
-  position: relative; }
-  #search form:before {
+
+/* #search form {
+    text-decoration: none;
+    position: relative; 
+}
+#search form:before {
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
     display: inline-block;
@@ -1957,8 +1961,9 @@ button,
     line-height: 1;
     text-transform: none !important;
     font-family: 'Font Awesome 5 Free';
-    font-weight: 900; }
-  #search form:before {
+    font-weight: 900; 
+}
+#search form:before {
     -moz-transform: scaleX(-1);
     -webkit-transform: scaleX(-1);
     -ms-transform: scaleX(-1);
@@ -1975,50 +1980,67 @@ button,
     right: 0;
     text-align: center;
     top: 0;
-    width: 2em; }
-  #search form input[type="text"] {
-    padding-right: 2.75em; }
+    width: 2em; 
+}
+#search form input[type="text"] {
+    padding-right: 2.75em; 
+} */
 
 #sidebar {
-  -moz-flex-grow: 0;
-  -webkit-flex-grow: 0;
-  -ms-flex-grow: 0;
-  flex-grow: 0;
-  -moz-flex-shrink: 0;
-  -webkit-flex-shrink: 0;
-  -ms-flex-shrink: 0;
-  flex-shrink: 0;
-  -moz-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  -webkit-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  -ms-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  background-color: #f5f6f7;
-  font-size: 0.9em;
-  position: relative;
-  width: 26em; }
-  #sidebar h2 {
-    font-size: 1.38889em; }
-  #sidebar > .inner {
+    -moz-flex-grow: 0;
+    -webkit-flex-grow: 0;
+    -ms-flex-grow: 0;
+    flex-grow: 0;
+    -moz-flex-shrink: 0;
+    -webkit-flex-shrink: 0;
+    -ms-flex-shrink: 0;
+    flex-shrink: 0;
+    -moz-transition: transform 0.5s ease, box-shadow 0.5s ease;
+    -webkit-transition: transform 0.5s ease, box-shadow 0.5s ease;
+    -ms-transition: transform 0.5s ease, box-shadow 0.5s ease;
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    transform: translateX(0);
+    background-color: #f5f6f7;
+    font-size: 0.9em;
+    position: relative;
+    width: 26em;
+    min-width: 300px; 
+
+    /* [추가] 레이아웃 안정성을 위한 속성 */
+    box-sizing: border-box;
+}
+
+#sidebar > .inner {
     padding: 2.22222em 2.22222em 2.44444em 2.22222em ;
     position: relative;
-    width: 26em; }
-    #sidebar > .inner > * {
-      border-bottom: solid 2px rgba(210, 215, 217, 0.75);
-      margin: 0 0 3.5em 0;
-      padding: 0 0 3.5em 0; }
-      #sidebar > .inner > * > :last-child {
-        margin-bottom: 0; }
-      #sidebar > .inner > *:last-child {
-        border-bottom: 0;
-        margin-bottom: 0;
-        padding-bottom: 0; }
-    #sidebar > .inner > .alt {
-      background-color: #eff1f2;
-      border-bottom: 0;
-      margin: -2.22222em 0 4.44444em -2.22222em;
-      padding: 2.22222em;
-      width: calc(100% + 4.44444em); }
-  #sidebar .toggle {
+    width: 26em; 
+}
+
+#sidebar > .inner > * {
+    border-bottom: solid 2px rgba(210, 215, 217, 0.75);
+    margin: 0 0 3.5em 0;
+    padding: 0 0 3.5em 0; 
+}
+
+#sidebar > .inner > * > :last-child {
+    margin-bottom: 0; 
+}
+
+#sidebar > .inner > *:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0; 
+}
+
+#sidebar > .inner > .alt {
+    background-color: #eff1f2;
+    border-bottom: 0;
+    margin: -2.22222em 0 4.44444em -2.22222em;
+    padding: 2.22222em;
+    width: calc(100% + 4.44444em); 
+}
+
+#sidebar .toggle {
     text-decoration: none;
     -moz-transition: left 0.5s ease;
     -webkit-transition: left 0.5s ease;
@@ -2028,7 +2050,8 @@ button,
     border: 0;
     display: block;
     height: 7.5em;
-    left: 26em;
+    /* [수정] left 값을 100%로 변경하여 항상 사이드바 오른쪽에 붙도록 함 */
+    left: 100%;
     line-height: 7.5em;
     outline: 0;
     overflow: hidden;
@@ -2038,92 +2061,129 @@ button,
     white-space: nowrap;
     top: 0;
     width: 6em;
-    z-index: 10000; }
-    #sidebar .toggle:before {
-      -moz-osx-font-smoothing: grayscale;
-      -webkit-font-smoothing: antialiased;
-      display: inline-block;
-      font-style: normal;
-      font-variant: normal;
-      text-rendering: auto;
-      line-height: 1;
-      text-transform: none !important;
-      font-family: 'Font Awesome 5 Free';
-      font-weight: 900; }
-    #sidebar .toggle:before {
-      content: '\f0c9';
-      font-size: 2rem;
-      height: inherit;
-      left: 0;
-      line-height: inherit;
-      position: absolute;
-      text-indent: 0;
-      top: 0;
-      width: inherit; }
-  #sidebar.inactive {
-    margin-left: -26em; }
-  @media screen and (max-width: 1680px) {
+    z-index: 10000; 
+}
+
+#sidebar .toggle:before {
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+    text-transform: none !important;
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900; 
+}
+
+#sidebar .toggle:before {
+    content: '\f0c9';
+    font-size: 2rem;
+    height: inherit;
+    left: 0;
+    line-height: inherit;
+    position: absolute;
+    text-indent: 0;
+    top: 0;
+    width: inherit; 
+}
+
+#sidebar.inactive {
+    margin-left: -26em; 
+}
+
+@media screen and (max-width: 1680px) {
     #sidebar {
-      width: 24em; }
-      #sidebar > .inner {
+        width: 24em; 
+    }
+    #sidebar > .inner {
         padding: 1.66667em 1.66667em 1.33333em 1.66667em ;
-        width: 24em; }
-        #sidebar > .inner > .alt {
-          margin: -1.66667em 0 3.33333em -1.66667em;
-          padding: 1.66667em;
-          width: calc(100% + 3.33333em); }
-      #sidebar .toggle {
+        width: 24em; 
+    }
+    #sidebar > .inner > .alt {
+        margin: -1.66667em 0 3.33333em -1.66667em;
+        padding: 1.66667em;
+        width: calc(100% + 3.33333em); 
+    }
+    #sidebar .toggle {
         height: 6.25em;
-        left: 24em;
+        /* [수정] left 값을 100%로 통일 */
+        left: 100%;
         line-height: 6.25em;
-        text-indent: 5em;
-        width: 5em; }
-        #sidebar .toggle:before {
-          font-size: 1.5rem; }
-      #sidebar.inactive {
-        margin-left: -24em; } }
-  @media screen and (max-width: 1280px) {
+        text-indent: 5em; /* text-indent는 유지 */
+        width: 5em; 
+    }
+    #sidebar .toggle:before {
+        font-size: 1.5rem; 
+    }
+    #sidebar.inactive {
+        margin-left: -24em; 
+    } 
+}
+
+@media screen and (max-width: 1280px) {
     #sidebar {
-      box-shadow: 0 0 5em 0 rgba(0, 0, 0, 0.175);
-      height: 100%;
-      left: 0;
-      position: fixed;
-      top: 0;
-      z-index: 10000; }
-      #sidebar.inactive {
-        box-shadow: none; }
-      #sidebar > .inner {
+        box-shadow: 0 0 5em 0 rgba(0, 0, 0, 0.175);
+        height: 100%;
+        left: 0;
+        position: fixed;
+        top: 0;
+        z-index: 10000; 
+    }
+    #sidebar.inactive {
+        box-shadow: none; 
+    }
+    #sidebar > .inner {
         -webkit-overflow-scrolling: touch;
         height: 100%;
         left: 0;
         overflow-x: hidden;
         overflow-y: auto;
         position: absolute;
-        top: 0; }
-        #sidebar > .inner:after {
-          content: '';
-          display: block;
-          height: 4em;
-          width: 100%; }
-      #sidebar .toggle {
-        text-indent: 6em;
-        width: 6em; }
-        #sidebar .toggle:before {
-          font-size: 1.5rem;
-          margin-left: -0.4375em; }
-      body.is-preload #sidebar {
-        display: none; } }
-  @media screen and (max-width: 736px) {
+        top: 0; 
+    }
+    #sidebar > .inner:after {
+        content: '';
+        display: block;
+        height: 4em;
+        width: 100%; 
+    }
     #sidebar .toggle {
-      text-indent: 7.25em;
-      width: 7.25em; }
-      #sidebar .toggle:before {
+        text-indent: 6em;
+        width: 6em; 
+    }
+    #sidebar .toggle:before {
+        font-size: 1.5rem;
+        margin-left: -0.4375em; 
+    }
+}
+
+@media screen and (max-width: 736px) {
+    /* [추가] 모바일 화면에서 너비를 %로 변경하여 깨짐 방지 */
+    #sidebar {
+        width: 80%;
+        min-width: 280px;
+    }
+    #sidebar.inactive {
+        margin-left: -80%;
+    }
+    #sidebar > .inner {
+        width: 100%; /* 부모 너비에 맞게 설정 */
+    }
+
+    #sidebar .toggle {
+        text-indent: 7.25em;
+        width: 7.25em; 
+    }
+    #sidebar .toggle:before {
         color: #7f888f;
         margin-left: -0.0625em;
         margin-top: -0.25em;
         font-size: 1.1rem;
-        z-index: 1; }
-      #sidebar .toggle:after {
+        z-index: 1; 
+    }
+    #sidebar .toggle:after {
         background: rgba(222, 225, 226, 0.75);
         border-radius: 0.375em;
         content: '';
@@ -2131,7 +2191,60 @@ button,
         left: 1em;
         position: absolute;
         top: 1em;
-        width: 5em; } }
+        width: 5em; 
+    } 
+}
+
+/* Header */
+#header {
+    display: -moz-flex;
+    display: -webkit-flex;
+    display: -ms-flex;
+    display: flex;
+    border-bottom: solid 5px #f56a6a;
+    padding: 6em 0 1em 0;
+    position: fixed;
+    z-index: 100
+}
+#header > * {
+    -moz-flex: 1;
+    -webkit-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    margin-bottom: 0; 
+}
+#header .logo {
+    border-bottom: 0;
+    color: inherit;
+    font-family: "Roboto Slab", serif;
+    font-size: 1.125em; 
+}
+#header .icons {
+    text-align: right; 
+}
+
+@media screen and (max-width: 1680px) {
+    #header {
+        padding-top: 5em; 
+    } 
+}
+
+@media screen and (max-width: 736px) {
+    #header {
+        padding-top: 6.5em; 
+    }
+    #header .logo {
+        font-size: 1.25em;
+        margin: 0; 
+    }
+    #header .icons {
+        height: 5em;
+        line-height: 5em;
+        position: absolute;
+        right: -0.5em;
+        top: 0; 
+    } 
+}
 
 /* Header */
 #header {
