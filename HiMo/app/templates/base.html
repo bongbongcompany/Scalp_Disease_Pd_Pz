@@ -70,8 +70,8 @@
 						<ul class="icons">
 							{% if session.user_id %}
 							<li>
-								<a href="#" class="no-underline">
-									<i class="icon solid fa-user fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">{{ session.user_name }}님</span>
+								<a href="{{ url_for('main.Mypage') }}" class="no-underline">
+									<i class="icon solid fa-id-card fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">내 정보</span>
 								</a>
 							</li>
 							<li>
@@ -102,6 +102,9 @@
 							<h2>Menu</h2>
 						</header>
 						<ul>
+							{% if session.user_id %}
+							<li><a href="{{ url_for('main.Mypage') }}">내 정보</a></li>
+							{% endif %}
 							<li><a href="{{ url_for('main.model_intro') }}">모델 소개</a></li>
 							<li><a href="{{ url_for('main.diagnosis') }}">AI 두피 정밀 진단</a></li>
 							<li><a href="{{ url_for('main.chatbot') }}">AI 챗봇 솔루션</a></li>
