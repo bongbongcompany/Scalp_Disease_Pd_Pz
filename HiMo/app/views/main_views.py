@@ -9,15 +9,14 @@ from ..data_util import (
 )
 from ..utils import auth_util, email_util
 import os
+import pandas as pd
+import json
 import csv
-<<<<<<< HEAD
 from flask import request, jsonify
 from flask_login import login_required, current_user
-=======
+
 from ..db_util import validate_form, create_user, get_user_info, check_password
 from ..email_util import send_email_code, verify_email_code, clear_email_code
->>>>>>> 5988a7a77300ad51fb5bc7820bcb6a6d089f10fb
-
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -50,6 +49,7 @@ def load_products():
             sorted_by_likes[i]['recommended'] = True
 
     return products
+
 @bp.route('/')
 def index():
     return render_template('index.html')
@@ -89,7 +89,6 @@ def shopping():
     products = load_products()
     return render_template('pages/shopping.html', products=products)
 
-<<<<<<< HEAD
 # 찜하기 추가/제거 API
 @bp.route('/favorite/', methods=['POST'])
 @login_required
@@ -122,12 +121,11 @@ def add_to_cart():
     # add_to_cart(user_id, product_name)
 
     return jsonify({'status': 'success'})
-=======
+
 @bp.route('/Mypage/')
 def Mypage():
     return render_template('pages/Mypage.html')
 
->>>>>>> 5988a7a77300ad51fb5bc7820bcb6a6d089f10fb
 # --- 인증 관련 라우트 ---
 
 @bp.route('/login/', methods=['GET', 'POST'])
