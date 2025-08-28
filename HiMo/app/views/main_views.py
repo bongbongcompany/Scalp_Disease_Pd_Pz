@@ -1,5 +1,5 @@
 # app/views/main_views.py
-from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session
+from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
 from ..data_util import (
     load_models,
     encode_img,
@@ -123,7 +123,66 @@ def add_to_cart():
 
 @bp.route('/Mypage/')
 def Mypage():
-    return render_template('pages/Mypage.html')
+    if 'user_id' not in session:
+        return redirect(url_for('main.login'))
+    user_info = get_user_info(session['user_id'])
+
+    return render_template('pages/Mypage.html', user=user_info)
+
+# Mypage 함수 바로 아래에 추가하세요.
+# (이 기능을 위해 db_util.py에 update_user_password와 delete_user 함수가 필요합니다.)
+
+@bp.route('/change-password/', methods=['POST'])
+def change_password():
+    if 'user_id' not in session:
+        return redirect(url_for('main.login'))
+
+    # 폼 데이터 가져오기
+    form = request.form
+    current_pwd = form.get('current_pwd')
+    new_pwd = form.get('new_pwd')
+    confirm_pwd = form.get('confirm_pwd')
+
+    # 유효성 검사
+    if new_pwd != confirm_pwd:
+        flash('새 비밀번호가 일치하지 않습니다.')
+        return redirect(url_for('main.Mypage'))
+
+    user = get_user_info(session['user_id'])
+    if not user or not check_password(current_pwd, user.get('password')):
+        flash('현재 비밀번호가 올바르지 않습니다.')
+        return redirect(url_for('main.Mypage'))
+    
+    # DB 업데이트 로직 (db_util.py에 구현 필요)
+    # 예: update_user_password(session['user_id'], new_pwd)
+    # print(f"{session['user_id']}의 비밀번호 변경 완료")
+
+    flash('비밀번호가 성공적으로 변경되었습니다.')
+    return redirect(url_for('main.Mypage'))
+
+
+@bp.route('/delete-account/', methods=['POST'])
+def delete_account():
+    if 'user_id' not in session:
+        return redirect(url_for('main.login'))
+
+    password = request.form.get('password')
+    user = get_user_info(session['user_id'])
+
+    if not user or not check_password(password, user.get('password')):
+        flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.')
+        return redirect(url_for('main.Mypage'))
+
+    # DB 사용자 삭제 로직 (db_util.py에 구현 필요)
+    # 예: delete_user(session['user_id'])
+    # print(f"{session['user_id']} 계정 삭제 완료")
+    
+    # 세션 정보 모두 삭제
+    session.clear()
+    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.')
+    return redirect(url_for('main.index'))
+
+
 
 # --- 인증 관련 라우트 ---
 
@@ -143,7 +202,7 @@ def login():
         if not check_password(request.form.get('user_pwd',''), user['password']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
-# 정보 저장
+        # 정보 저장 - 로그인 유지
         session['user_id'] = user['user_id']
         session['user_name'] = user['user_name']
 
