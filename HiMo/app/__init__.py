@@ -1,12 +1,5 @@
-<<<<<<< HEAD
-# app/__init__.py
-
-from flask import Flask
-=======
 from flask import Flask
 from flask_login import current_user
-
->>>>>>> 305b92804c1b0d98ab12a6a3899ea6bd603ab1b6
 from flask_mail import Mail
 
 mail = Mail()
@@ -14,11 +7,7 @@ mail = Mail()
 def create_app():
     # Flask 앱 객체를 생성합니다.
     app = Flask(__name__)
-<<<<<<< HEAD
 
-=======
-    
->>>>>>> 305b92804c1b0d98ab12a6a3899ea6bd603ab1b6
     app.config['SECRET_KEY'] = 'secret_key_dev'
 
     app.config.update(

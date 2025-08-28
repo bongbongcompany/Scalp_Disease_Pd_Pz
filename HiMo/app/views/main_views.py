@@ -14,15 +14,8 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-<<<<<<< HEAD
 from ..db_util import validate_form, create_user, get_user_info, check_password
 from ..email_util import send_email_code, verify_email_code, clear_email_code
-
-=======
-
-from ..db_util import validate_form, create_user, get_user_info, check_password
-from ..email_util import send_email_code, verify_email_code, clear_email_code
->>>>>>> 305b92804c1b0d98ab12a6a3899ea6bd603ab1b6
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
