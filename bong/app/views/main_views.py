@@ -8,13 +8,8 @@ from ..data_util import (
     load_places_data
 )
 from ..utils import auth_util, email_util
-import os
-import pandas as pd
-import json
-import csv
-from flask import request, jsonify
-from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password
+from flask_login import login_required
+from ..db_util import validate_form, create_user, get_user_info, check_password, get_all_products
 from ..email_util import send_email_code, verify_email_code, clear_email_code
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -22,32 +17,27 @@ bp = Blueprint('main', __name__, url_prefix='/')
 
 # --- 라우트 함수들 ---
 def load_products():
-    products = []
-    csv_path = os.path.join(current_app.root_path, 'data', 'products.csv')
-    with open(csv_path, newline='', encoding='utf-8') as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            products.append({
-                'name': row['제품명'],
-                'problem': row['질환'],
-                'ingredient': row['주요 성분'],
-                'price': row['가격(대략)'],
-                'url': row['링크'],
-                'likes': int(row.get('likes', 0)),
-                'recommended': False
-            })
+    rows = get_all_products()  # 딕셔너리 리스트라고 가정
 
-    # 찜 수가 하나도 없으면 → 처음 8개 추천
-    if all(p['likes'] == 0 for p in products):
-        for i in range(min(8, len(products))):
-            products[i]['recommended'] = True
-    else:
-        # 찜 수 기준으로 상위 8개 추천
-        sorted_by_likes = sorted(products, key=lambda p: p['likes'], reverse=True)
-        for i in range(min(8, len(sorted_by_likes))):
-            sorted_by_likes[i]['recommended'] = True
+    products = []
+    for row in rows:
+        product = {
+            'name': row['product_name'],
+            'problem': row['category'],
+            'ingredient': row['main_ingredients'],  # 수정된 컬럼명
+            'price': row['price'],
+            'url': row['link'],  # 수정된 컬럼명
+            'recommended': False,  # DB에 없으니 기본값 False
+            'likes': 0  # DB에 없으니 기본값 0
+        }
+        products.append(product)
+
+    # 상위 8개 추천 처리 (likes가 없으면 그냥 앞 8개)
+    for i, product in enumerate(products):
+        product['recommended'] = (i < 8)
 
     return products
+
 
 @bp.route('/')
 def index():
@@ -82,11 +72,44 @@ def get_places():
 @bp.route('/model-intro/')
 def model_intro():
     return render_template('pages/model_intro.html')
-
+ITEMS_PER_PAGE = 12
+# main_views.py (또는 shopping 라우트가 있는 곳)
 @bp.route('/shopping/')
 def shopping():
-    products = load_products()
-    return render_template('pages/shopping.html', products=products)
+    page = request.args.get('page', 1, type=int)
+    rows = get_all_products()
+
+    products = []
+    for idx, row in enumerate(rows):
+        products.append({
+            'name': row['product_name'],
+            'problem': row['category'],
+            'ingredient': row['main_ingredients'],
+            'price': row['price'],
+            'url': row['link'],
+            'recommended': False,
+            'likes': row.get('likes', 0)
+        })
+
+    total = len(products)
+    total_pages = (total + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE
+
+    start = (page - 1) * ITEMS_PER_PAGE
+    end = start + ITEMS_PER_PAGE
+    paginated = products[start:end]
+
+    for i, product in enumerate(paginated):
+        product['recommended'] = (start + i) < 8
+
+    #  ITEMS_PER_PAGE도 함께 넘겨줍니다!
+    return render_template(
+        'pages/shopping.html',
+        products=paginated,
+        page=page,
+        total_pages=total_pages,
+        ITEMS_PER_PAGE=ITEMS_PER_PAGE
+    )
+
 
 # 찜하기 추가/제거 API
 @bp.route('/favorite/', methods=['POST'])
