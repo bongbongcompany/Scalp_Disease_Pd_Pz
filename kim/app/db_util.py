@@ -1,6 +1,7 @@
 # app/db_util.py
 import pymysql
 import bcrypt
+import re
 
 loginData = {
     'host': '192.168.0.13',
@@ -28,18 +29,31 @@ def validate_form(form: dict) -> dict:
     user_pwd = form.get('user_pwd') or ''
     user_pwd_confirm = form.get('user_pwd_confirm') or ''
     user_email = (form.get('user_email') or '').strip()
+    email_code = (form.get('email_code') or '').strip()
 
-    if not user_id:
+    if 'user_id' in form and not user_id:
         errors['user_id'] = '아이디는 필수입니다.'
-    if not user_pwd:
+
+    if 'user_pwd' in form and not user_pwd:
         errors['user_pwd'] = '비밀번호는 필수입니다.'
+
     if 'user_pwd_confirm' in form:
         if not user_pwd_confirm:
             errors['user_pwd_confirm'] = '비밀번호 확인은 필수입니다.'
         elif user_pwd != user_pwd_confirm:
             errors['user_pwd_confirm'] = '비밀번호가 일치하지 않습니다.'
-    if 'user_email' in form and not user_email:
-        errors['user_email'] = '이메일은 필수입니다.'
+
+    if 'user_email' in form:
+        if not user_email:
+            errors['user_email'] = '이메일은 필수입니다.'
+        elif not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', user_email):
+                errors['user_email'] = '올바른 이메일 형식이 아닙니다.'
+                
+    if 'email_code' in form:
+        if not email_code:
+            errors['email_code'] = '인증코드는 필수입니다.'
+        elif not re.fullmatch(r'\d{6}', email_code):
+            errors['email_code'] = '인증코드는 6자리 숫자여야 합니다.'
     return errors
 
 def check_id(user_id: str) -> bool:
@@ -100,12 +114,10 @@ def set_favorite(user_id: str, product_id: int, value: bool):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id, product_id))
 
-def get_all_products(limit: int = 100, offset: int = 0):
+def get_all_products():
     sql = """
         SELECT * FROM products
-        ORDER BY product_id DESC
-        LIMIT %s OFFSET %s
     """
     with get_connection() as conn, conn.cursor() as cur:
-        cur.execute(sql, (limit, offset))
+        cur.execute(sql)
         return cur.fetchall()
