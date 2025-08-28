@@ -2,7 +2,7 @@
 {% block content %}
 <section>
     <header class="major">
-        <h1 class="title-gmarket">AI 두피 정밀 진단</h1>
+        <h1 class="title-gmarket">🔍AI 두피 정밀 진단</h1>
     </header>
 
     <form action="{{ url_for('main.diagnosis') }}" method="post" enctype="multipart/form-data" class="diagnosis-form">
@@ -67,7 +67,7 @@
         </div>
         
         <div class="form-row">
-            <button type="submit" class="button fit">예측하기</button>
+            <button type="submit" class="button fit">진단하기</button>
         </div>
     </form>
 
@@ -80,8 +80,8 @@
         <table class="results-table">
             <thead>
                 <tr>
-                    <th>질병</th>
-                    <th>확률</th>
+                    <th>두피 증상</th>
+                    <th>진단 정확도(Accuracy)</th>
                 </tr>
             </thead>
             <tbody>
