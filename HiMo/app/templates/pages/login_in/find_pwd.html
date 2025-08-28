@@ -3,23 +3,19 @@
 
 <div class="login-page-wrapper" style="max-width: 460px; margin: 40px auto 0 auto;">
 
-  <div class="logo-container" style="text-align: center; margin-bottom: 20px;">
-    <a href="/" style="text-decoration: none;">
-      <h1 style="font-size: 40px; font-weight: 800; letter-spacing: -2px;">비밀번호 찾기 / 변경</h1>
-    </a>
+  <div style="text-align: center;"><h1>비밀번호 찾기</h1>
   </div>
 
   <hr class="major" />
 
   <div class="login-form-container" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 35px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
 
-    <form method="post" action="{{ url_for('main.find_ID') }}">
+    <form method="post" action="{{ url_for('main.find_pwd') }}">
       <div style="margin-bottom: 15px;">
         <input
           type="text"
-          name="realname"
-          id="realname"
-          placeholder="이름"
+          name="user_id" id="user_id"
+          placeholder="아이디"
           required
           style="width: 100%; padding: 15px; font-size: 1.1em; border: 1px solid #ccc; border-radius: 6px;" />
       </div>
@@ -36,24 +32,17 @@
 
       <div>
         <input
-          type="submit"
-          value="비밀번호 찾기 / 변경"
-          style="width: 100%; padding: 15px; line-height: normal; font-size: 1.3em; font-weight: bold; color: #fff; border: none; border-radius: 6px; cursor: pointer;" />
+          type="submit" value="임시 비밀번호 발송" class="button" style="width: 100%; padding: 15px; line-height: normal; font-size: 1.3em; font-weight: bold; color: #fff; border: none; border-radius: 6px; cursor: pointer;" />
       </div>
     </form>
 
-    {% if found_id %}
-      <div style="margin-top: 20px; padding: 15px; background-color: #e9f7ef; border: 1px solid #b7e4c7; border-radius: 6px; text-align: center;">
-        회원님의 아이디는 <strong>{{ found_id }}</strong> 입니다.
-        <a href="{{ url_for('main.login') }}" style="display: block; margin-top: 10px;">로그인하기</a>
-      </div>
-    {% endif %}
-
-    {% with messages = get_flashed_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        <div style="margin-top: 20px; color: red; text-align: center;">
-          {{ messages[0] }}
-        </div>
+        {% for category, message in messages %}
+          <div style="margin-top: 20px; color: {% if category == 'error' %}red{% else %}blue{% endif %}; text-align: center; font-weight: bold;">
+            {{ message }}
+          </div>
+        {% endfor %}
       {% endif %}
     {% endwith %}
 

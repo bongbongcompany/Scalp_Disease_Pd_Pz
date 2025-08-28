@@ -71,9 +71,6 @@
             <label for="user-email">이메일</label>
             <input type="email" id="user-email" value="{{ user.email or '로그인 정보 없음' }}" readonly>
         </div>
-        <ul class="actions">
-                <li><button type="submit" class="button">비밀번호 변경</button></li>
-            </ul>
     </div>
 
     <div class="mypage-form">
@@ -81,7 +78,7 @@
         <p>아직 진단 기록이 없습니다. 'AI 두피 정밀 진단' 메뉴에서 진단을 시작해보세요!</p>
     </div>
 
-    <!-- <div class="mypage-form">
+    <div class="mypage-form">
         <h3>비밀번호 변경</h3>
         <form method="post" action="{{ url_for('main.change_password') }}">
             <div class="field">
@@ -97,10 +94,10 @@
                 <input type="password" name="confirm_pwd" id="confirm-pwd" required>
             </div>
             <ul class="actions">
-                <li><button type="submit" class="button primary">비밀번호 변경</button></li>
+                <li><button type="submit" class="button">비밀번호 변경</button></li>
             </ul>
         </form>
-    </div> -->
+    </div>
 
     <div class="mypage-form">
         <h3>장바구니</h3>
@@ -111,7 +108,9 @@
     <div class="mypage-form">
         <h3 class="text-danger">회원 탈퇴</h3>
         <p>계정을 삭제하면 모든 정보가 영구적으로 사라지며, 복구할 수 없습니다.</p>
-        <form method="post" action="{{ url_for('main.delete_account') }}" onsubmit="return confirm('정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.');">
+        
+        <form method="post" action="{{ url_for('main.delete_account') }}" 
+            onsubmit="return confirm('정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.');">
             <div class="field">
                 <label for="delete-confirm-pwd">계정 삭제를 위해 비밀번호를 입력하세요</label>
                 <input type="password" name="password" id="delete-confirm-pwd" required>
