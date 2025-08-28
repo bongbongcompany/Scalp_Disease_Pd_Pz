@@ -156,23 +156,6 @@ def logout():
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
 
-# @bp.route('/register/', methods=['GET', 'POST'])
-# def register():
-#     if request.method == 'POST':
-#         form = request.form
-#         errors = validate_form(form)
-
-#         if errors:
-#             return render_template('pages/register.html', errors=errors, values=form)
-
-#         if not create_user(form['user_id'], form['user_pwd'], form['user_email']):
-#             errors = {'user_id': '이미 사용 중인 아이디입니다.'}
-#             return render_template('pages/register.html', errors=errors, values=form)
-
-#         return redirect(url_for('main.login'))
-
-#     return render_template('pages/register.html', errors={}, values={})
-
 # @bp.route('/verify/', methods=['GET', 'POST'])
 # def verify_email():
 #     if request.method == 'POST':
@@ -189,6 +172,14 @@ def logout():
 
 #     email = request.args.get('email')
 #     return render_template('auth/verify.html', email=email)
+
+@bp.route('/find_ID/')
+def find_ID():
+    return render_template('pages/login_in/find_ID.html')
+
+@bp.route('/find_pwd/')
+def find_pwd():  # <-- 함수 이름을 find_pwd로 정확하게 수정
+    return render_template('pages/login_in/find_pwd.html')
 
 # --- 질환 정보 페이지 라우트 ---
 
