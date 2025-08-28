@@ -187,116 +187,6 @@
     }
   </style>
 
-<<<<<<< HEAD
-  <header class="major ">
-    <h1 class="title-gmarket">추천 제품</h1>
-  </header>
-
-  <div class="content">
-    <p>AI 기술을 통해 두피 상태 진단 및 두피상태에 가장 적합한 제품을 추천해주는 맞춤형 솔루션입니다.</p>
-=======
-.product-name {
-    color: #3d4449;
-    font-weight: bold;
-    transition: color 0.3s ease;
-    margin-top: 0.8em;
-    cursor: pointer;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    height: 2.8em;
-}
-
-.product-link:hover img {
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-}
-.product-link:hover .product-name {
-    color: #0077cc;
-    text-decoration: underline;
-}
-
-.product-problem, .product-price {
-    height: 1.5em;
-    margin-top: 0.2em;
-    color: #666;
-}
-
-.heart-container {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 3;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.heart-icon {
-    font-size: 14px;
-    color: #bbb;
-    transition: color 0.3s ease;
-    user-select: none;
-    cursor: pointer;
-}
-
-.heart-icon.favorited {
-    color: #ff6868;
-}
-
-.heart-menu {
-    position: absolute;
-    top: 30px;
-    right: 0;
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    padding: 8px;
-    min-width: 140px;
-    z-index: 10;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-}
-
-.heart-menu button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 38px;
-    margin: 4px 0;
-    border: 1px solid #ff6868;
-    border-radius: 6px;
-    background: #fff;
-    color: #ff6868;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-.heart-menu button:hover {
-    background-color: #fef0f0;
-}
-
-a {
-    text-decoration: none;
-    border: none;
-    color: inherit;
-}
-a:focus,
-a:active,
-a:hover,
-a:visited {
-    outline: none;
-    text-decoration: none;
-    border: none;
-    color: inherit;
-}
-</style>
 
 <header class="major">
     <h1 class="title-gmarket">🛒추천 제품</h1>
@@ -304,7 +194,6 @@ a:visited {
 
 <div class="content">
     <p>두피 질환에 대한 고민이 있으신가요? 질환별로 필요한 성분이 들어간 상품을 만나보세요.</p>
->>>>>>> 5988a7a77300ad51fb5bc7820bcb6a6d089f10fb
 
     <div class="symptom-grid">
     {% for product in products %}
