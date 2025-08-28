@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="map-section" style="display:flex; gap:10px; flex-wrap:wrap; height:auto; min-height:500px;">
+    <div id="map" style="width:500px; height:400px; min-width:300px; min-height:300px; border:2px solid black; border-radius:6px; position:relative; resize:both; overflow:auto;">
+        <div id="gps-btn" class="gps-btn" title="내 위치"></div>
+    </div>
+
+    <div id="cards-panel" style="min-width:280px; display:flex; flex-direction:column; gap:5px; flex-grow:1;">
+        <div id="category-container" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:5px;">
+            <div class="category-card active" data-cat="전체">전체</div>
+            <div class="category-card" data-cat="피부과">피부과</div>
+            <div class="category-card" data-cat="두피">두피·탈모</div>
+        </div>
+
+        <input type="text" id="search-input" placeholder="지역으로 검색"
+               style="padding:4px 6px; font-size:12px; width:180px; border-radius:4px; border:1px solid #888; margin-bottom:5px;">
+
+        <div id="card-wrapper" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div id="card-container" style="display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2, auto); gap:5px; overflow:visible; flex-grow:1; position:relative;"></div>
+            <div id="page-buttons" style="display:flex; justify-content:center; gap:5px; margin-top:10px; flex-wrap:wrap;"></div>
+        </div>
+    </div>
+</section>
+
+<style>
+.place-card {
+    border:1px solid #888;
+    border-radius:8px;
+    padding:8px;
+    background:#fff;
+    cursor:pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position:relative;
+    z-index:1;
+}
+.place-card.active {
+    transform: scale(1.08);
+    z-index:100;
+    box-shadow:0 6px 12px rgba(0,0,0,0.3);
+}
+.category-card {
+    border: 1px solid #888;
+    border-radius: 8px;
+    padding: 6px 12px;
+    background: #f5f5f5;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+.category-card.active, .category-card:hover {
+    background: #dcdcdc;
+    transform: scale(1.05);
+}
+.page-num {
+    padding: 4px 8px;
+    border: 1px solid #888;
+    border-radius:4px;
+    cursor:pointer;
+    transition: background 0.2s;
+}
+.page-num.active {
+    background:#888;
+    color:#fff;
+}
+.page-num.disabled {
+    cursor: default;
+    color:#aaa;
+    border-color:#ccc;
+}
+.gps-btn {
+    width:40px; height:40px;
+    background:url('https://cdn-icons-png.flaticon.com/512/252/252025.png') no-repeat center center;
+    background-size:50%;
+    border:1px solid #888;
+    border-radius:50%;
+    cursor:pointer;
+    box-shadow:0 2px 5px rgba(0,0,0,0.3);
+    position:absolute;
+    top:10px;
+    right:10px;
+    z-index:10;
+}
+.gps-btn:hover { transform:scale(1.1); }
+
+@media (max-width:900px) {
+    #map-section { flex-direction:column; height:auto; }
+    #map { width:100% !important; height:300px; }
+    #cards-panel { width:100% !important; }
+}
+</style>
+
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=b7d42b40dc96f9b49f53eb6ac6ed8f96&libraries=services"></script>
+<script>
+kakao.maps.load(function() {
+    const mapContainer = document.getElementById('map');
+    const map = new kakao.maps.Map(mapContainer, { center: new kakao.maps.LatLng(37.5665, 126.9780), level: 5 });
+    const allPlaces = {{ places | tojson | safe }};
+    const cardContainer = document.getElementById('card-container');
+    const categoryCards = document.querySelectorAll('.category-card');
+    const searchInput = document.getElementById('search-input');
+    const pageButtons = document.getElementById('page-buttons');
+
+    let currentMarkers = [];
+    let infoOverlay = null;
+    let page = 0;
+    const cardsPerPage = 6;
+    let userLocation = null;
+    let filteredPlaces = allPlaces.filter(p => p.lat && p.lng);
+
+    function createMarkers(placeList){
+        if(currentMarkers.length) currentMarkers.forEach(m=>m.setMap(null));
+
+        currentMarkers = [];
+        placeList.forEach(item=>{
+            if(!item.lat || !item.lng) return;
+            const position = new kakao.maps.LatLng(Number(item.lat), Number(item.lng));
+            const marker = new kakao.maps.Marker({ map, position });
+            currentMarkers.push(marker);
+            kakao.maps.event.addListener(marker,'click',()=>{
+                if(infoOverlay) infoOverlay.setMap(null);
+                const content = `<div style="padding:10px; border:1px solid #888; border-radius:8px; background:#fff; width:auto; max-width:220px;">
+                    <b>${item.name || ''}</b><br>
+                    ${item.address || ''}<br>
+                    ${item.phone ? '전화: '+item.phone+'<br>' : ''}
+                </div>`;
+                infoOverlay = new kakao.maps.CustomOverlay({ position, content, yAnchor:1 });
+                infoOverlay.setMap(map);
+            });
+        });
+    }
+
+    function createCard(item){        
+        const card = document.createElement('div');
+        card.className = 'place-card';
+        card.innerHTML = `<b>${item.name}</b><br>${item.address || ''}<br>${item.phone ? '전화: '+item.phone+'<br>' : ''}${item.place_url ? '<a href="'+item.place_url+'" target="_blank">홈페이지</a>' : ''}`;
+        card.addEventListener('click',()=>{
+            const itemPosition = new kakao.maps.LatLng(Number(item.lat), Number(item.lng));
+            const marker = currentMarkers.find(m=>{
+                const pos = m.getPosition();
+                return pos.getLat() == itemPosition.getLat() && pos.getLng() == itemPosition.getLng();
+            });
+            if(item.lat && item.lng) map.setCenter(new kakao.maps.LatLng(Number(item.lat), Number(item.lng)));
+            if(marker) kakao.maps.event.trigger(marker,'click');
+            document.querySelectorAll('.place-card').forEach(c=>c.classList.remove('active'));
+            card.classList.add('active');
+        });
+        return card;
+    }
+
+    function renderCards(){
+        cardContainer.innerHTML = '';
+        createMarkers(filteredPlaces);
+        const start = page*cardsPerPage;
+        const end = start+cardsPerPage;
+        filteredPlaces.slice(start,end).forEach(p=>cardContainer.appendChild(createCard(p)));
+        renderPageButtons();
+    }
+
+    function renderPageButtons(){
+        pageButtons.innerHTML = '';
+        const totalPages = Math.ceil(filteredPlaces.length/cardsPerPage);
+        const visiblePages = [];
+        let startPage = Math.max(0, page-2);
+        let endPage = Math.min(totalPages-1, page+2);
+
+        if(startPage > 0) visiblePages.push('0');
+        if(startPage > 1) visiblePages.push('...');
+        for(let i=startPage; i<=endPage; i++) visiblePages.push(i.toString());
+        if(endPage < totalPages-1) visiblePages.push('...');
+        if(endPage < totalPages-1) visiblePages.push((totalPages-1).toString());
+
+        visiblePages.forEach(pNum=>{
+            const btn = document.createElement('div');
+            btn.className = 'page-num';
+            if(pNum==='...') { btn.classList.add('disabled'); btn.innerText = '...'; }
+            else {
+                const idx = parseInt(pNum);
+                btn.innerText = idx+1;
+                if(idx===page) btn.classList.add('active');
+                btn.addEventListener('click',()=>{ page=idx; renderCards(); });
+            }
+            pageButtons.appendChild(btn);
+        });
+    }
+
+    function deg2rad(deg){ return deg*Math.PI/180; }
+    function getDistance(lat1,lng1,lat2,lng2){
+        const R = 6371000;
+        const dLat = deg2rad(lat2-lat1);
+        const dLng = deg2rad(lng2-lng1);
+        const a = Math.sin(dLat/2)**2 + Math.cos(deg2rad(lat1))*Math.cos(deg2rad(lat2))*Math.sin(dLng/2)**2;
+        const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R*c;
+    }
+
+    function filterPlaces(){
+        const keyword = searchInput.value.trim().toLowerCase();
+        const catActive = Array.from(categoryCards).find(c=>c.classList.contains('active')).dataset.cat;
+        const radius = 1000;
+
+        filteredPlaces = allPlaces.filter(p=>{
+            if(!p.lat || !p.lng) return false;
+            const matchCat = (catActive==='전체'?true:p.category===catActive);
+            const matchKeyword = !keyword || (p.name && p.name.toLowerCase().includes(keyword)) || (p.address && p.address.toLowerCase().includes(keyword));
+            if(userLocation){
+                const distance = getDistance(userLocation.lat,userLocation.lng,Number(p.lat),Number(p.lng));
+                return matchCat && matchKeyword && distance<=radius;
+            }
+            return matchCat && matchKeyword;
+        });
+        page=0;
+        renderCards();
+    }
+
+    searchInput.addEventListener('input', filterPlaces);
+    categoryCards.forEach(card=>{
+        card.addEventListener('click',()=>{
+            categoryCards.forEach(c=>c.classList.remove('active'));
+            card.classList.add('active');
+            if(card.dataset.cat==='전체') userLocation=null;
+            filterPlaces();
+        });
+    });
+    document.getElementById('gps-btn').addEventListener('click',()=>{
+        if(!navigator.geolocation){ alert("위치 정보 지원 안함"); return; }
+        navigator.geolocation.getCurrentPosition(pos=>{
+            userLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
+            map.setCenter(new kakao.maps.LatLng(userLocation.lat,userLocation.lng));
+            filterPlaces();
+        });
+    });
+
+    kakao.maps.event.addListener(map,'click',()=>{ if(infoOverlay) infoOverlay.setMap(null); });
+
+    renderCards();
+
+    const observer = new ResizeObserver(()=>{ map.relayout(); });
+    observer.observe(mapContainer);
+});
+</script>
+{% endblock %}
