@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section>
+<section class="main-gradient-section">
   <style>
+.main-gradient-section {
+  background: linear-gradient(to bottom, #ffe1e1, #ffffff); /* 원하는 색 조합 */
+  min-height: 100vh;
+  padding-top: 20px;
+}
+  
 .custom-header {
   background: linear-gradient(to right, #ffe1e1, #ffeaea);  /* 연한 분홍 그라데이션 */
   padding: 20px 30px;
