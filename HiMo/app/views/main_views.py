@@ -131,7 +131,7 @@ def Mypage():
 def login():
     if request.method == 'POST':
         form = request.form
-        errors = validate_form(form) # user_id / user_pwd를 검사
+        errors = validate_form(form)
         if errors:
             return render_template('pages/login.html', errors=errors, values=form)
 
@@ -143,6 +143,9 @@ def login():
         if not check_password(request.form.get('user_pwd',''), user['password']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
+# 정보 저장
+        session['user_id'] = user['user_id']
+        session['user_name'] = user['user_name']
 
         return redirect(url_for('main.index'))
 
