@@ -4,40 +4,12 @@
 <section class="main-gradient-section">
   <style>
 .main-gradient-section {
-  background: linear-gradient(to bottom, #ffe1e1, #ffffff); /* 원하는 색 조합 */
+  background: linear-gradient(to bottom, #ffffff, #fdf1f1); /* 원하는 색 조합 */
   min-height: 100vh;
   padding-top: 20px;
 }
   
-.custom-header {
-  background: linear-gradient(to right, #ffe1e1, #ffeaea);  /* 연한 분홍 그라데이션 */
-  padding: 20px 30px;
-  border-radius: 10px;
-  margin-bottom: 30px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-}
 
-.title-gmarket {
-  font-family: 'GmarketSans', sans-serif;
-  font-size: 2.2em;
-  font-weight: bold;
-  color: #ff3b3b;
-  display: inline-block;  /* 텍스트 크기만큼만 배경 적용되게 */
-  background: linear-gradient(to right, #ffe1e1, #ffcaca);  /* 분홍 그라데이션 */
-  padding: 8px 16px;
-  border-radius: 8px;
-}
-
-
-.title-gmarket::after {
-  content: '';
-  display: block;
-  width: 60px;
-  height: 4px;
-  background-color: #ff6666;
-  margin-top: 10px;
-  border-radius: 2px;
-}
 .badge-recommend {
   position: absolute;
   top: 10px;
@@ -194,7 +166,7 @@
   </style>
 
 
-<header class="major">
+<header class="recommend-header-wrapper">
     <h1 class="title-gmarket">🛒추천 제품</h1>
 </header>
 
@@ -244,18 +216,6 @@
     </div>
     {% endfor %}
   </div>
-
-  <ul class="pagination">
-    <li><span class="button disabled">Prev</span></li>
-    <li><a href="#" class="page active">1</a></li>
-    <li><a href="#" class="page">2</a></li>
-    <li><a href="#" class="page">3</a></li>
-    <li><span>&hellip;</span></li>
-    <li><a href="#" class="page">8</a></li>
-    <li><a href="#" class="page">9</a></li>
-    <li><a href="#" class="page">10</a></li>
-    <li><a href="#" class="button">Next</a></li>
-  </ul>
 
   <script>
     function handleHeartClick(event, isAuthenticated, loginUrl) {
