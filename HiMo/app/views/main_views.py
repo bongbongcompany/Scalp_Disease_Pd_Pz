@@ -198,7 +198,6 @@ def login():
             return render_template('pages/login.html', errors=errors, values=form)
         # 정보 저장 - 로그인 유지
         session['user_id'] = user['user_id']
-        session['user_name'] = user['user_name']
 
         return redirect(url_for('main.index'))
 
@@ -265,30 +264,6 @@ def logout():
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
 
-<<<<<<< HEAD
-=======
-# @bp.route('/verify/', methods=['GET', 'POST'])
-# def verify_email():
-#     if request.method == 'POST':
-#         email = request.form['email']
-#         code = request.form['code']
-#         user = auth_util.find_user_by_email(email)
-        
-#         if user and user['verification_code'] == code:
-#             auth_util.set_user_verified(email)
-#             # 인증 성공 시 로그인 페이지로 이동
-#             return redirect(url_for('main.login'))
-#         else:
-#             return "인증 코드가 올바르지 않습니다."
-
-#     email = request.args.get('email')
-#     return render_template('auth/verify.html', email=email)
-
-@bp.route('/find_ID/')
-def find_ID():
-    return render_template('pages/login_in/find_ID.html')
-
->>>>>>> 6a1c112314285547987e88024007fb88b672f4c7
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
     if request.method == 'POST':
