@@ -1898,15 +1898,17 @@ button,
 
 /* Wrapper */
 #wrapper {
-  display: -moz-flex;
-  display: -webkit-flex;
-  display: -ms-flex;
   display: flex;
-  -moz-flex-direction: row-reverse;
-  -webkit-flex-direction: row-reverse;
-  -ms-flex-direction: row-reverse;
-  flex-direction: row-reverse;
-  min-height: 100vh; }
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content-wrapper {
+  display: flex;
+  flex-direction: row-reverse; /* main과 sidebar를 '가로'로 배치 */
+  width: 100%;
+  flex-grow: 1; /* wrapper 안에서 남은 공간을 모두 차지 */
+}
 
 /* Main */
 #main {
@@ -1986,6 +1988,23 @@ button,
     padding-right: 2.75em; 
 } */
 
+/* 이 세 가지 규칙을 main.css에 적용하거나 확인해주세요. */
+
+#wrapper {
+  display: flex;
+  flex-direction: row-reverse;
+  min-height: 100vh;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.new-footer {
+  width: 100%;
+  display: flex;
+  position: relative;
+  z-index: 100;
+}
+
 #sidebar {
     -moz-flex-grow: 0;
     -webkit-flex-grow: 0;
@@ -2004,8 +2023,8 @@ button,
     font-size: 0.9em;
     position: relative;
     width: 26em;
-    min-width: 300px; 
-
+    min-width: 280px; 
+    z-index: 200;
     /* [추가] 레이아웃 안정성을 위한 속성 */
     box-sizing: border-box;
 }
