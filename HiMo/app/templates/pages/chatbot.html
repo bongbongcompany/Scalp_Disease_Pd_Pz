@@ -1,154 +1,273 @@
 {% extends "base.html" %}
 {% block content %}
-
-<section class="chatbot">
+<section class="scalp-chat">
   <style>
-    :root{
-      --clear: 52px;  /* 푸터+입력바 여유 */
-      --accent:#ff6868;
-    }
-
-    .chatbot{ font-size:12px; padding-bottom: calc(44px + var(--clear)); }
-    .wrap{ max-width:1000px; margin:0 auto; padding:24px 16px 0; }
-
-    .pdf-btn{
+    :root { --accent:#ff6868; --line:#e5e5e5; }
+    .scalp-chat { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
+    .scalp-head .pdf-btn{
       display:inline-block; margin-top:8px; padding:8px 14px;
       background:var(--accent); color:#fff; text-decoration:none;
-      border-radius:6px; font-weight:700; font-size:12px;
+      border-radius:6px; font-weight:700; font-size:14px;
     }
 
-    #chat{ margin-top: 50px; padding: 0 12px; padding-bottom: 120px;}
-    .msg{ margin:10px 0; white-space:pre-wrap; text-align:left; background:transparent; }
+    .quick-asks{
+      display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 4px;
+    }
+    .quick-btn{
+      padding:3px 12px;
+      border:1px solid var(--accent);
+      background:#fff;
+      font-size:14px;
+      cursor:pointer;
+      line-height:1.4;
+    }
+    .quick-btn:hover{ background:#ffecec; }
 
-    .chatbar{
-      position: fixed; left: 0; right: 0; bottom: var(--clear);
-      background:#fff; padding:8px 12px; z-index:1000;
+    /* 대화 영역 */
+    .scalp-chat__log{
+      background:#fff; border:1px solid var(--line); border-radius:10px;
+      min-height:250px; max-height:65vh; overflow:auto;
+      padding:16px; line-height:1.7;
     }
-    .chatbar form{ max-width:1000px; margin:0 auto; display:flex; gap:8px; }
-    .chatbar input[type="text"]{
-      flex:1; padding:10px; font-size:12px; border:1px solid var(--accent);
-      border-radius:6px; outline:none;
+    .msg{ padding:10px 12px; border-radius:8px; margin:6px 0; white-space:pre-wrap; }
+    .msg.user{ background:#f6f7f9; text-align:left; }   /* ← 좌측 정렬로 수정 */
+    .msg.ai{ background:#ffecec; }                   /* AI 답변 연핑크 */
+
+    /* 입력 바 */
+    .scalp-chat__bar{
+      display:flex; gap:10px; margin-top:10px;
     }
-    .submit-button{
-      width:36px; height:36px; display:inline-flex; justify-content:center; align-items:center;
-      font-size:14px; color:#fff; background:var(--accent); border:0; border-radius:8px; cursor:pointer;
+    .scalp-chat__bar input[type="text"]{
+      flex:1; padding:10px 14px; font-size:16px;
+      border:1px solid var(--accent); border-radius:6px; outline:none;
     }
+    .scalp-chat__bar button{
+      width:42px; height:45px; display:flex; align-items:center; justify-content:center;
+      font-size:18px; color:#fff; background:var(--accent);
+      border:0px solid #ffaaaa; border-radius:8px; cursor:pointer;
+    }
+    .hint{ font-size:12px; color:#666; margin-top:8px; }
   </style>
 
-  <div class="wrap">
-    <header class="main" style="margin-bottom:16px;">
-      <h1 style="margin:0 0 8px; font-size:20px;">🤖두피 질환 챗봇</h1>
-      <a class="pdf-btn" href="/static/pdf/scalp250819.pdf" download>📄 참고자료 PDF 받기</a>
-    </header>
+  <header class="scalp-head">
+    <h1>🤖두피 질환 챗봇</h1>
+    <a class="pdf-btn" href="/static/pdf/scalp250819.pdf" download>📄 참고자료 PDF 받기</a>
+  </header>
 
-    <div id="chat">
-      <div class="msg">🤖 안녕하세요! 두피에 대해 궁금한 점이 있으신가요?</div>
-    </div>
+  <div id="chat" class="scalp-chat__log">
+    <div class="msg ai">🤖안녕하세요! 두피에 대해 궁금한 점이 있으신가요?</div>
+
+    <div class="quick-asks" id="quick-asks">
+    <button type="button" class="quick-btn" data-q="두피 질환 종류는?">두피 질환 종류는?</button>
+    <button type="button" class="quick-btn" data-q="비듬 악화 요인은 무엇인가요?">비듬 악화 요인은 무엇인가요?</button>
+    <button type="button" class="quick-btn" data-q="탈모의 관리방법과 좋은 제품 알려주세요">탈모의 관리방법과 좋은 제품 알려주세요</button>
+    <button type="button" class="quick-btn" data-q="나이테 모양 각질층이란?">나이테 모양 각질층이란?</button>
   </div>
+</div>
 
-  <div class="chatbar">
-    <form id="chat-form" onsubmit="askGPT(); return false;">
-      <input id="q" type="text" placeholder="두피 관련 질문을 입력하세요" autocomplete="off" />
-      <button type="submit" class="submit-button" title="전송">✈️</button>
-    </form>
-  </div>
-
-  <script>
-    /* ---------- JSON fetch 로드 ---------- */
-    let scalpData=[], dataReady=false;
-    fetch("/static/pdf/scalpData.json")
-      .then(res => res.json())
-      .then(data => { scalpData=data; dataReady=Array.isArray(data); })
-      .catch(err => console.error("JSON 불러오기 오류:", err));
-
-    /* ---------- 메시지 ---------- */
-    const chatEl=document.getElementById("chat");
-    function appendMsg(role, text){
-      const div=document.createElement("div");
-      div.className="msg";
-      div.textContent=(role==="user"?"✈️ ":"🤖 ")+text;
-      chatEl.appendChild(div);
-      chatEl.scrollTop=chatEl.scrollHeight;
-    }
-
-    /* ---------- 간단 키워드 매칭 ---------- */
-    function findRelevantChunks(question){
-      if(!dataReady) return [];
-      const keywords=question.toLowerCase().split(/\s+/).filter(Boolean);
-      if(!keywords.length) return [];
-      const scored=scalpData.map(e=>{
-        const t=String(e.text||"").toLowerCase();
-        const score=keywords.reduce((s,kw)=>s+(t.includes(kw)?1:0),0);
-        return {...e,score};
-      });
-      return scored.filter(e=>e.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
-    }
-
-    /* ---------- 프롬프트 ---------- */
-    function buildPrompt(question, chunks){
-      const context=chunks.map(c=>`(p.${c.page}) ${c.text}`).join("\n\n");
-      return [
-        "다음은 PDF 요약에서 발췌한 관련 문단입니다. 반드시 이 근거만 사용해서 답하세요.",
-        "각 인용 문장 끝에는 (p.페이지번호) 형식으로 출처를 표기하세요.",
-        "문서에 없는 정보는 '문서에 근거가 부족합니다.'라고 답하세요.",
-        "", context||"(관련 근거를 찾지 못했습니다.)", "", `질문: ${question}`
-      ].join("\n");
-    }
-
-    /* ---------- OpenAI 호출 ---------- */
-    const OPENAI_API_KEY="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"; // 필요시 입력
-    async function askOpenAI(prompt){
-      const r=await fetch("https://api.openai.com/v1/chat/completions",{
-        method:"POST",
-        headers:{ "Content-Type":"application/json","Authorization":"Bearer "+OPENAI_API_KEY },
-        body:JSON.stringify({
-          model:"gpt-4o-mini",
-          messages:[
-            {role:"system",content:"너는 두피 질환 상담 챗봇이다. 답변은 한국어로 간결·친절하게 하며, 반드시 제공된 문단/페이지 근거만 이용하고 문장 끝에 (p.xx) 표기하라."},
-            {role:"user",content:prompt}
-          ],
-          temperature:0.3
-        })
-      });
-      if(!r.ok){ const t=await r.text().catch(()=> ""); throw new Error(`OpenAI 호출 실패 (${r.status}) ${t}`); }
-      const data=await r.json();
-      return data.choices?.[0]?.message?.content?.trim()||"";
-    }
-
-    /* ---------- 폼 처리 ---------- */
-    function askGPT(){
-      const input=document.getElementById("q");
-      const question=input.value.trim();
-      if(!question) return;
-
-      appendMsg("user", question);
-      input.value=""; input.focus();
-
-      if(!dataReady){ appendMsg("ai","내부 데이터가 준비되지 않았습니다. 새로고침 후 다시 시도해주세요."); return; }
-
-      const chunks=findRelevantChunks(question);
-      const prompt=buildPrompt(question, chunks);
-      appendMsg("ai","답변 생성 중...");
-
-      (async()=>{
-        try{
-          let answer="";
-          if(OPENAI_API_KEY){
-            answer=await askOpenAI(prompt);
-          }else{
-            const summary=chunks.map(c=>`(p.${c.page}) ${c.text}`).join("\n\n");
-            answer=summary?`문서 근거 요약:\n\n${summary}`:"문서에 근거가 부족합니다.";
-          }
-          const pages = chunks.length ? `\n\n참고: ${[...new Set(chunks.map(c=>`p.${c.page}`))].join(", ")}` : "";
-          const last=[...document.querySelectorAll(".msg")].pop();
-          last.textContent="🤖 "+(answer||"문서에 근거가 부족합니다.")+pages;
-        }catch(err){
-          const last=[...document.querySelectorAll(".msg")].pop();
-          last.textContent="🤖 오류: "+err.message;
-        }
-      })();
-    }
-  </script>
+  <!-- 대화 영역 아래 입력 바 -->
+  <form id="chat-form" class="scalp-chat__bar">
+    <input id="q" type="text" placeholder="두피 관련 질문을 입력하세요" autocomplete="off" />
+    <button type="submit" title="전송">✈️</button>
+  </form>
 </section>
 
+<script>
+  /* ===== 0) 설정 ===== */
+  // ⚠️ 절대 한글/이모지 넣지 마세요(브라우저 fetch 헤더 규격상 에러 발생)
+  const OPENAI_API_KEY = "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";
+  const canUseOpenAI = !!OPENAI_API_KEY && !(/[^\x00-\x7F]/.test(OPENAI_API_KEY));
+
+  /* ===== 1) JSON 로드 (/static/pdf/) ===== */
+  let scalpData = [];
+  let dataReady = false;
+  fetch("/static/pdf/scalpData.json")
+    .then(res => { if(!res.ok) throw new Error("scalpData.json 불러오기 실패"); return res.json(); })
+    .then(json => { scalpData = Array.isArray(json) ? json : []; dataReady = true; })
+    .catch(err => {
+      console.error(err);
+      appendMsg("ai","⚠️ scalpData.json을 불러오지 못했습니다. 파일 경로/권한을 확인해주세요.");
+    });
+
+  /* ===== 2) 유틸 ===== */
+  const chatEl = document.getElementById("chat");
+  function appendMsg(role, text){
+    const div = document.createElement("div");
+    div.className = "msg " + (role === "user" ? "user" : "ai");
+    div.textContent = text;
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function findRelevantChunks(question){
+    const keywords = question.toLowerCase().split(/\s+/).filter(Boolean);
+    if (keywords.length === 0) return [];
+    const scored = scalpData.map(entry=>{
+      const t = String(entry.text||"").toLowerCase();
+      const score = keywords.reduce((s,kw)=> s + (t.includes(kw)?1:0), 0);
+      return { ...entry, score };
+    });
+    return scored.filter(e=>e.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+  }
+
+  function buildPrompt(question, chunks){
+    const context = chunks.map(c=>`(p.${c.page}) ${c.text}`).join("\n\n");
+    return [
+      "다음은 PDF 요약에서 발췌한 관련 문단입니다. 반드시 이 근거만 사용해서 답하세요.",
+      "각 인용 문장 끝에는 (p.페이지번호) 형식으로 출처를 표기하세요.",
+      "문서에 없는 정보는 '문서에 근거가 부족합니다.'라고 답하세요.",
+      "",
+      context || "(관련 근거를 찾지 못했습니다.)",
+      "",
+      `질문: ${question}`
+    ].join("\n");
+  }
+
+  // 로컬(오프라인) 간단 답변: OpenAI 사용 불가 시 대체
+  function localAnswer(question, chunks){
+    if (chunks.length === 0) {
+      return "문서에서 직접적인 근거를 찾지 못했습니다. 질문을 조금 더 구체적으로 해주세요.";
+    }
+    const bullets = chunks.map(c => `- (p.${c.page}) ${String(c.text||"").slice(0,180)}${String(c.text||"").length>180?"…":""}`);
+    return [
+      "문서에서 관련된 내용이에요:",
+      bullets.join("\n"),
+      "",
+      "※ 위 인용은 제공된 PDF 요약 내 텍스트만을 근거로 했습니다."
+    ].join("\n");
+  }
+
+  /* ===== 3) OpenAI 호출 ===== */
+  async function askOpenAI(prompt){
+    const res = await fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + OPENAI_API_KEY.trim()
+      },
+      body: JSON.stringify({
+        model: "gpt-4o",
+        messages: [
+          { role:"system", content:"너는 두피 질환 상담 챗봇이다. 답변은 한국어로 간결·친절하게 하며, 반드시 제공된 문단/페이지 근거만 이용하고 문장 끝에 (p.xx) 표기하라." },
+          { role:"user", content: prompt }
+        ],
+        temperature: 0.3
+      })
+    });
+    if(!res.ok){
+      const t = await res.text().catch(()=> "");
+      throw new Error(`OpenAI 호출 실패 (${res.status}) ${t}`);
+    }
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content?.trim() || "";
+  }
+
+  // 안전한 텍스트 주입
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, m => (
+      {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]
+    ));
+  }
+
+  // 질문으로 '서울대병원 건강정보' site 검색 링크 생성
+  function externalSourceFor(question){
+    const query = 'site:snuh.org ' + String(question||'두피').trim();
+    return {
+      title: '서울대병원 건강정보 (검색 결과)',
+      url: 'https://www.google.com/search?q=' + encodeURIComponent(query)
+    };
+  }
+
+  // 외부자료 요약: OpenAI 키 있으면 2–3문장 생성, 없으면 폴백 문장
+  async function summarizeExternalToSentences(question){
+    if (typeof canUseOpenAI !== 'undefined' && canUseOpenAI){
+      const prompt = [
+        "아래 건강/두피 관련 질문 주제를, 진단이 아닌 일반 정보로 한국어 2~3문장으로 간결 요약하세요.",
+        "문장형 요약만 반환하세요. 불릿, 링크, 면책문구 금지.",
+        `질문: ${question}`
+      ].join("\n");
+      try{
+        const txt = await askOpenAI(prompt);
+        if (txt && txt.trim()) {
+          // 한 줄로 너무 길면 최대 3문장만 남김
+          const sentences = txt.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).slice(0,3).join(' ');
+          return sentences.trim();
+        }
+      }catch(_){}
+    }
+    // 폴백
+    return "정확한 원인 평가는 전문의 상담이 필요합니다. 증상 양상과 범위를 관찰·기록하고, 수면·영양·스트레스 관리 및 자극 최소화를 병행하세요.";
+  }
+
+  /* ===== 4) 이벤트 ===== */
+  const form = document.getElementById("chat-form");
+  const input = document.getElementById("q");
+
+  form.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const question = input.value.trim();
+    if(!question) return;
+    appendMsg("user", "✈️ " + question);
+    input.value = "";
+
+    if(!dataReady){
+      appendMsg("ai","⚠️ 내부 데이터가 아직 로드되지 않았습니다. 잠시 후 다시 시도해주세요.");
+      return;
+    }
+
+    const chunks = findRelevantChunks(question);
+    const prompt = buildPrompt(question, chunks);
+
+    appendMsg("ai","답변 생성 중...");
+
+    try{
+      const answer = await askOpenAI(prompt);
+
+      const aiNodes = [...document.querySelectorAll(".msg.ai")];
+      const lastAINode = aiNodes[aiNodes.length - 1];
+
+      const noEvidence = !answer || answer.includes("근거가 부족");
+
+      if (noEvidence) {
+        const src = externalSourceFor(question);                 // 출처 링크(질문 기반 검색)
+        const summary = await summarizeExternalToSentences(question); // 2~3문장 요약
+
+        const html =
+          '문서에 근거가 부족합니다.' + '<br><br>' +
+          '외부자료' + '<br>' +
+          '• (요약) : ' + escapeHTML(summary) + '<br>' +
+          '출처: ' + `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener">${escapeHTML(src.title)}</a>`;
+
+        lastAINode.innerHTML = html;   // 링크가 있으므로 innerHTML 사용
+      } else {
+        lastAINode.textContent = answer.trim();
+      }
+
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }catch(err){
+      console.error(err);
+      const aiNodes = [...document.querySelectorAll(".msg.ai")];
+      const lastAINode = aiNodes[aiNodes.length - 1];
+      lastAINode.textContent = "⚠️ 오류: " + err.message;
+    }
+  });
+
+  // 🔹추천 질문 버튼 핸들러 추가
+  function wireQuickAskButtons(){
+    const qa = document.getElementById("quick-asks");
+    if(!qa) return;
+    qa.querySelectorAll(".quick-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const q = btn.getAttribute("data-q") || btn.textContent.trim();
+        if(!q) return;
+        input.value = q;           // 질문을 입력창에 넣고
+        form.requestSubmit();      // 즉시 전송
+        qa.remove();               // 버튼 영역은 전송 후 숨김
+      });
+    });
+  }
+
+  // 🔹 스크립트가 이미 맨 아래 있으니, 함수 바로 실행
+  wireQuickAskButtons();
+</script>
 {% endblock %}
