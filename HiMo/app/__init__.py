@@ -1,33 +1,24 @@
 # app/__init__.py
 
 from flask import Flask
-from flask import Flask
-from flask_login import current_user
 from flask_mail import Mail
 
-mail = Mail()
+mail = Mail() # mail 객체 생성
 
 def create_app():
-    # Flask 앱 객체를 생성합니다.
     app = Flask(__name__)
-    
-    app.config['SECRET_KEY'] = 'secret_key_dev'
+    app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+    app.config['MAIL_PORT'] = 587
+    app.config['MAIL_USE_TLS'] = True
+    app.config['MAIL_USERNAME'] = 'himo20250@gmail.com'
+    app.config['MAIL_PASSWORD'] = 'humanda6'
 
-    app.config.update(
-        MAIL_SERVER='smtp.gmail.com',
-        MAIL_PORT=465,
-        MAIL_USE_SSL=True,
-        MAIL_USERNAME='kus06089@gmail.com', 
-        MAIL_PASSWORD='cgmcyucvhmncvabu'     
-    )
+    app.config['SECRET_KEY'] = 'human-da-6'
 
+    # mail 객체를 app과 연결
     mail.init_app(app)
 
-    @app.context_processor
-    def inject_user():
-        return dict(current_user=current_user)
-
-    # 🔁 순환 임포트 방지: mail 초기화 후에 뷰를 임포트/등록
+    # 블루프린트 등록
     from .views import main_views
     app.register_blueprint(main_views.bp)
 
