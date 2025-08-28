@@ -1,5 +1,5 @@
 # app/views/main_views.py
-from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app
+from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session
 from ..data_util import (
     load_models,
     encode_img,
@@ -9,9 +9,8 @@ from ..data_util import (
 )
 from ..utils import auth_util, email_util
 import os
-import pandas as pd
-import json
 import csv
+from ..db_util import validate_form, create_user, get_user_info, check_password
 
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -77,40 +76,49 @@ def shopping():
 @bp.route('/login/', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        # --- 여기에 실제 로그인 처리 로직(DB 확인 등) 추가 ---
-        # user_id = request.form.get('user_id')
-        # password = request.form.get('password')
-        # ...
-        
-        # 로그인이 성공했다고 가정하고 메인 페이지로 이동
+        username = (request.form.get('username') or '').strip()
+        password = request.form.get('password') or ''
+        errors = validate_form({'user_id': username, 'user_pwd': password})
+
+        # DB 인증 로직
+        if errors:
+            return render_template('pages/login.html',
+                                   errors=errors,
+                                   values={'username': username})
+        user = get_user_info(username)
+        if not user or not check_password(password, user['password']):
+            errors['user_pwd'] = '아이디 또는 비밀번호가 올바르지 않습니다.'
+            return render_template('pages/login.html',
+                                   errors=errors,
+                                   values={'username': username})
+
         return redirect(url_for('main.index'))
-    
-    # GET 요청 시 로그인 페이지 보여주기
-    return render_template('pages/login.html')
+
+    return render_template('pages/login.html', errors={}, values={})
+
+@bp.route('/logout/')
+def logout():
+    # 세션에서 사용자 정보 삭제
+    session.pop('user_id', None)
+    session.pop('user_name', None)
+    return redirect(url_for('main.index'))
 
 @bp.route('/register/', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        user_id = request.form['user_id']
-        user_name = request.form['user_name']
-        password = request.form['password']
-        email = request.form['email']
-        
-        if auth_util.find_user_by_email(email):
-            return "이미 가입된 이메일입니다."
+        form = request.form
+        errors = validate_form(form)
 
-        hashed_password = auth_util.hash_password(password)
-        verification_code = email_util.generate_code()
-        
-        email_util.send_verification_email(email, verification_code)
-        
-        auth_util.insert_user(user_id, user_name, hashed_password, email, verification_code)
-        
-        # 인증 코드 입력 페이지로 이동
-        return redirect(url_for('main.verify_email', email=email))
-    
-    # GET 요청 시 회원가입 페이지 보여주기
-    return render_template('pages/register.html')
+        if errors:
+            return render_template('pages/register.html', errors=errors, values=form)
+
+        if not create_user(form['user_id'], form['user_pwd'], form['user_email']):
+            errors = {'user_id': '이미 사용 중인 아이디입니다.'}
+            return render_template('pages/register.html', errors=errors, values=form)
+
+        return redirect(url_for('main.login'))
+
+    return render_template('pages/register.html', errors={}, values={})
 
 @bp.route('/verify/', methods=['GET', 'POST'])
 def verify_email():
