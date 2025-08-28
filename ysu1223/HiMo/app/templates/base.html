@@ -68,11 +68,24 @@
 							<img src="{{ url_for('static', filename='images/Himo.png') }}" alt="Himo 로고" height="50em" />
 						</a>
 						<ul class="icons">
+							{% if session.user_id %}
+							<li>
+								<a href="#" class="no-underline">
+									<i class="icon solid fa-user fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">{{ session.user_name }}님</span>
+								</a>
+							</li>
+							<li>
+								<a href="{{ url_for('main.logout') }}" class="no-underline">
+									<i class="icon solid fa-arrow-right-from-bracket fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">로그아웃</span>
+								</a>
+							</li>
+							{% else %}
 							<li>
 								<a href="{{ url_for('main.login') }}" class="no-underline">
 									<i class="icon solid fa-arrow-right-to-bracket fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">로그인</span>
 								</a>
 							</li>
+							{% endif %}
 							<li><a href="https://github.com/bongbongcompany/teamprozect2/tree/main" class="icon brands fa-github fa-2x no-underline" target="_blank"><span class="label">Github</span></a></li>
 						</ul>
 					</header>
@@ -121,7 +134,7 @@
 					<p>데이터셋: 한국인 두피 상태 이미지 AI 데이터</p>
 				</div>
 				<div class="footer-column footer-right">
-					<a href="https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&searchKeyword=%EC%9C%A0%ED%98%95%EB%B3%84%20%EB%91%90%ED%94%BC%20%EC%9D%B4%EB%AF%B8%EC%A7%80&aihubDataSe=data&dataSetSn=216" class="no-underline">
+					<a href="https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&searchKeyword=%EC%9C%A0%ED%98%95%EB%B3%84%20%EB%91%90%ED%94%BC%20%EC%9D%B4%EB%AF%B8%EC%A7%80&aihubDataSe=data&dataSetSn=216" class="no-underline" target="_blank">
 						<img src="{{ url_for('static', filename='images/AiHub.png') }}" alt="AI Hub 로고" />
 					</a>
 				</div>
