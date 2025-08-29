@@ -197,7 +197,8 @@ def login():
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
         # 정보 저장 - 로그인 유지
-        session['user_id'] = user['user_id']
+        session.clear()
+        session['user'] = user
 
         return redirect(url_for('main.index'))
 
