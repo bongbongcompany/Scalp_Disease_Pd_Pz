@@ -19,6 +19,7 @@ from flask_login import login_required, current_user
 from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products, get_favorite, get_cart
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
+from PIL import Image, UnidentifiedImageError
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -64,14 +65,27 @@ def chatbot():
 
 @bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
-    models = load_models()
     if request.method == "POST":
-        x_img, preview_uri = encode_img(request.files.get("image"))
+        file = request.files.get("image")
+
+        if not file or file.filename == "":
+            return render_template("pages/diagnosis.html", results=None, error="이미지를 업로드해주세요.", values=request.form)
+
+        try:
+            img = Image.open(file.stream)
+            img.verify()
+        except UnidentifiedImageError:
+            return render_template("pages/diagnosis.html", results=None, error="유효하지 않은 이미지입니다.", values=request.form)
+
+        models = load_models()
+        x_img, preview_uri = encode_img(file)
         x_meta = encode_meta(request.form)
         results = predicts(models, x_img, x_meta)
-        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri)
-    return render_template("pages/diagnosis.html", results=None)
 
+        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri, values=request.form)
+
+    # GET 요청일 때도 values 넘겨줘야 템플릿에서 오류 안 남
+    return render_template("pages/diagnosis.html", results=None, values={})
 @bp.route('/map/')
 def care_map():
     places = load_places_data('seoul_places.csv')
