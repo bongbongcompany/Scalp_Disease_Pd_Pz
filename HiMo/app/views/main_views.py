@@ -1,24 +1,27 @@
-# app/views/main_views.py
-from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
-from ..data_util import (
-    load_models,
-    encode_img,
-    encode_meta,
-    predicts,
-    load_places_data
-)
-import random
-import string
-from ..utils import auth_util, email_util
+# 1. 표준 라이브러리
 import os
-import pandas as pd
 import json
+<<<<<<< HEAD
+
+# 2. 외부 라이브러리 (pip install)
+import pandas as pd
+from flask import (Blueprint, render_template, request, jsonify, url_for,
+                   redirect, session, flash, current_app)
+from flask_login import login_required, current_user
+
+# 3. 내부 프로젝트 파일
+from ..data_util import (load_models, encode_img, encode_meta,
+                         predicts, load_places_data)
+from ..db import auth_util
+from ..utils.email_util import send_email_code, send_temp_password_email
+=======
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
 from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products,get_favorite, get_cart,set_user_info
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
+>>>>>>> fef4306f99992df561d829393285ab0ce362cb63
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -387,6 +390,21 @@ def find_pwd():
             return redirect(url_for('main.find_pwd'))
         
     return render_template('pages/login_in/find_pwd.html')
+
+@bp.route('/api/send-code', methods=['POST'])
+def send_code_api():
+    data = request.get_json()
+    email = data.get('email')
+
+    if not email:
+        return jsonify({'status': 'error', 'message': '이메일 주소를 입력하세요.'}), 400
+
+    ok, msg = send_email_code(email) 
+    
+    if ok:
+        return jsonify({'status': 'success', 'message': msg})
+    else:
+        return jsonify({'status': 'error', 'message': msg}), 500
 
 # --- 질환 정보 페이지 라우트 ---
 
