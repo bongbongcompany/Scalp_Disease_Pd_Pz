@@ -10,17 +10,12 @@ from ..data_util import (
 import random
 import string
 from ..utils import auth_util, email_util
-import os
-import pandas as pd
-import json
-import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products,get_favorite, get_cart,set_user_info
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products, get_favorite, get_cart
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
 
-# 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
 
 # --- 라우트 함수들 ---
@@ -206,19 +201,20 @@ def add_cart():
 
 @bp.route('/Mypage/')
 def Mypage():
-    if 'user_id' not in session:
+    if 'user' not in session:
         return redirect(url_for('main.login'))
 
-    user_id = session['user_id']
+    user_id = session['user']['user_id']
+    
     user_info = get_user_info(user_id)
     favorites = get_favorite(user_id)
-    cart = get_cart(user_id)
+    # cart = get_cart(user_id)  <-- 이 줄을 삭제하거나 주석 처리합니다.
 
     return render_template(
         'pages/Mypage.html',
         user=user_info,
         favorites=favorites,
-        cart=cart
+        cart=[]  # <-- cart에 빈 리스트를 전달합니다.
     )
 
 @bp.route('/change-password/', methods=['POST'])
@@ -382,6 +378,21 @@ def find_pwd():
             return redirect(url_for('main.find_pwd'))
         
     return render_template('pages/login_in/find_pwd.html')
+
+@bp.route('/api/send-code', methods=['POST'])
+def send_code_api():
+    data = request.get_json()
+    email = data.get('email')
+
+    if not email:
+        return jsonify({'status': 'error', 'message': '이메일 주소를 입력하세요.'}), 400
+
+    ok, msg = send_email_code(email) 
+    
+    if ok:
+        return jsonify({'status': 'success', 'message': msg})
+    else:
+        return jsonify({'status': 'error', 'message': msg}), 500
 
 # --- 질환 정보 페이지 라우트 ---
 

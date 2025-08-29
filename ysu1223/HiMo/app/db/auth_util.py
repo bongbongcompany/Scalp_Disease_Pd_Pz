@@ -1,7 +1,8 @@
 import bcrypt
 # 같은 폴더에 있는 db_util.py 파일에서 필요한 함수들을 가져옵니다.
-from .db_util import fetchone, execute # <--- 이 부분을 수정!
+from .db_util import fetchone, execute, get_connection # <--- 이 부분을 수정!
 from flask_login import UserMixin
+import re
 
 def hash_password(password):
     """비밀번호를 해싱합니다."""
@@ -21,6 +22,36 @@ def insert_user(user_id, user_name, hashed_password, email, verification_code):
     """
     execute(sql, (user_id, user_name, hashed_password, email, verification_code))
     return True
+
+def create_user(form):
+    """폼 데이터로 새 사용자를 생성하고 성공 여부를 반환합니다."""
+    user_id = form.get('user_id')
+    user_pwd = form.get('user_pwd')
+    user_email = form.get('user_email')
+
+    # 모든 필드가 있는지 다시 한번 확인
+    if not all([user_id, user_pwd, user_email]):
+        return False
+
+    # 비밀번호 해싱
+    hashed_password = hash_password(user_pwd)
+
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cursor:
+                # users 테이블에 새로운 사용자 정보를 삽입
+                sql = """
+                    INSERT INTO users (user_id, user_pwd, email) 
+                    VALUES (%s, %s, %s) 
+                """
+                # user_id가 이미 존재하면 DB 제약 조건에 의해 예외가 발생함
+                cursor.execute(sql, (user_id, hashed_password, user_email))
+            conn.commit()
+        return True  # 성공적으로 추가되면 True 반환
+    except Exception as e:
+        # DB 오류 (예: user_id 중복) 발생 시
+        print(f"Error in create_user: {e}")
+        return False # 실패 시 False 반환
 
 def find_user_by_email(email):
     """이메일로 사용자를 찾습니다."""
