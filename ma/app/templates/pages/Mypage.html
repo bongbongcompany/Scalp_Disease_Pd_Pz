@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* 폼 스타일링 */
+    .mypage-form {
+        margin-top: 2em;
+        padding: 2em;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        background-color: #f9f9f9;
+    }
+    .mypage-form h3 {
+        border-bottom: 2px solid #ef8376;
+        padding-bottom: 0.5em;
+        margin-bottom: 1em;
+    }
+    .mypage-form .field {
+        margin-bottom: 1.5em;
+    }
+    .mypage-form label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 0.5em;
+    }
+    .mypage-form input[type="text"],
+    .mypage-form input[type="email"],
+    .mypage-form input[type="password"] {
+        width: 100%;
+        padding: 0.8em;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+    }
+    .mypage-form .button-group {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+    }
+    .mypage-form .button-group input {
+        flex-grow: 1; /* 입력 필드가 남은 공간을 채우도록 */
+    }
+    .button.primary {
+        background-color: #ef8376;
+    }
+    .button.primary:hover {
+        background-color: #e66a5e;
+    }
+    .button.small {
+        padding: 0 1.5em;
+        height: 44px; /* 입력 필드와 높이를 맞춤 */
+        line-height: 44px;
+    }
+    .text-danger {
+        color: #e54747;
+        font-weight: bold;
+    }
+</style>
+
+<section>
+    <header class="major">
+        <h1 class="title-gmarket">내 정보</h1>
+    </header>
+
+    <div class="mypage-form">
+        <h3>기본 정보</h3>
+        <div class="field">
+            <label for="user-id">아이디</label>
+            <input type="text" id="user-id" value="{{ user.user_id or '로그인 정보 없음' }}" readonly>
+        </div>
+        <div class="field">
+            <label for="user-email">이메일</label>
+            <input type="email" id="user-email" value="{{ user.email or '로그인 정보 없음' }}" readonly>
+        </div>
+    </div>
+
+    <div class="mypage-form">
+        <h3>최근 진단 정보</h3>
+        <p>아직 진단 기록이 없습니다. 'AI 두피 정밀 진단' 메뉴에서 진단을 시작해보세요!</p>
+    </div>
+
+    <div class="mypage-form">
+        <h3>비밀번호 변경</h3>
+        <form method="post" action="{{ url_for('main.change_password') }}">
+            <div class="field">
+                <label for="current-pwd">현재 비밀번호</label>
+                <input type="password" name="current_pwd" id="current-pwd" required>
+            </div>
+            <div class="field">
+                <label for="new-pwd">새 비밀번호</label>
+                <input type="password" name="new_pwd" id="new-pwd" required>
+            </div>
+            <div class="field">
+                <label for="confirm-pwd">새 비밀번호 확인</label>
+                <input type="password" name="confirm_pwd" id="confirm-pwd" required>
+            </div>
+            <ul class="actions">
+                <li><button type="submit" class="button">비밀번호 변경</button></li>
+            </ul>
+        </form>
+    </div>
+
+    <div class="mypage-form">
+        <h3>장바구니</h3>
+        <p>장바구니가 비어있습니다.</p>
+        <a href="{{ url_for('main.shopping') }}" class="button">쇼핑 계속하기</a>
+    </div>
+
+    <div class="mypage-form">
+        <h3 class="text-danger">회원 탈퇴</h3>
+        <p>계정을 삭제하면 모든 정보가 영구적으로 사라지며, 복구할 수 없습니다.</p>
+        
+        <form method="post" action="{{ url_for('main.delete_account') }}" 
+            onsubmit="return confirm('정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.');">
+            <div class="field">
+                <label for="delete-confirm-pwd">계정 삭제를 위해 비밀번호를 입력하세요</label>
+                <input type="password" name="password" id="delete-confirm-pwd" required>
+            </div>
+            <ul class="actions">
+                <li><button type="submit" class="button">계정 삭제</button></li>
+            </ul>
+        </form>
+    </div>
+</section>
+{% endblock %}

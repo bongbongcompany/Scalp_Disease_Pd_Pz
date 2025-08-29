@@ -1,6 +1,7 @@
 @import url(fontawesome-all.min.css);
 @import url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansTTF.css');
 @import url("https://fonts.googleapis.com/css?family=Open+Sans:400,600,400italic,600italic|Roboto+Slab:400,700");
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
 /*
 	Editorial by HTML5 UP
 	html5up.net | @ajlkn
@@ -73,7 +74,8 @@ body {
     min-width: 320px; } }
 
 html {
-  box-sizing: border-box; }
+  box-sizing: border-box;
+  scroll-padding-top: 5em; }
 
 *, *:before, *:after {
   box-sizing: inherit; }
@@ -103,7 +105,7 @@ html {
 } */
 
 .brand-name {
-  font-family: 'GmarketSansMedium', 'Noto Sans KR', sans-serif;
+  font-family: 'Noto Sans KR', 'GmarketSansMedium', sans-serif;
 }
 
 /* model-page-grid 클래스가 있는 컨테이너에만 적용 */
@@ -130,12 +132,6 @@ html {
 
 .major {
     border-bottom: 1px solid #ddd;
-}
-
-.nav-link {
-    font-family: 'Noto Sans KR', sans-serif;
-    font-size: 25px;
-    color: #110f0f;
 }
 
 body {
@@ -249,10 +245,12 @@ sup {
   top: -0.5em; }
 
 blockquote {
-  border-left: solid 3px rgba(210, 215, 217, 0.75);
+  border-left: solid 3px rgb(210, 215, 217);
   font-style: italic;
   margin: 0 0 2em 0;
-  padding: 0.5em 0 0.5em 2em; }
+  padding: 0.5em 0 0.5em 2em;
+  font-size: 1.3em;
+  color: #555555;}
 
 code {
   background: rgba(230, 235, 237, 0.25);
@@ -1361,45 +1359,49 @@ ul.actions {
   cursor: default;
   list-style: none;
   margin-left: -1em;
-  padding-left: 0; }
+  padding-left: 0;
+  font-family: 'Noto Sans KR', sans-serif;}
+  ul.actions li input[type="submit"],
+  ul.actions li a.button {
+    font-family: 'Noto Sans KR', sans-serif;}
   ul.actions li {
     padding: 0 0 0 1em;
-    vertical-align: middle; }
+    vertical-align: middle;}
   ul.actions.special {
     -moz-justify-content: center;
     -webkit-justify-content: center;
     -ms-justify-content: center;
     justify-content: center;
     width: 100%;
-    margin-left: 0; }
-    ul.actions.special li:first-child {
-      padding-left: 0; }
+    margin-left: 0;}
+  ul.actions.special li:first-child {
+    padding-left: 0;}
   ul.actions.stacked {
     -moz-flex-direction: column;
     -webkit-flex-direction: column;
     -ms-flex-direction: column;
     flex-direction: column;
-    margin-left: 0; }
-    ul.actions.stacked li {
-      padding: 1.3em 0 0 0; }
-      ul.actions.stacked li:first-child {
-        padding-top: 0; }
+    margin-left: 0;}
+  ul.actions.stacked li {
+    padding: 1.3em 0 0 0;}
+  ul.actions.stacked li:first-child {
+        padding-top: 0;}
   ul.actions.fit {
-    width: calc(100% + 1em); }
-    ul.actions.fit li {
-      -moz-flex-grow: 1;
-      -webkit-flex-grow: 1;
-      -ms-flex-grow: 1;
-      flex-grow: 1;
-      -moz-flex-shrink: 1;
-      -webkit-flex-shrink: 1;
-      -ms-flex-shrink: 1;
-      flex-shrink: 1;
-      width: 100%; }
-      ul.actions.fit li > * {
-        width: 100%; }
-    ul.actions.fit.stacked {
-      width: 100%; }
+    width: calc(100% + 1em);}
+  ul.actions.fit li {
+    -moz-flex-grow: 1;
+    -webkit-flex-grow: 1;
+    -ms-flex-grow: 1;
+    flex-grow: 1;
+    -moz-flex-shrink: 1;
+    -webkit-flex-shrink: 1;
+    -ms-flex-shrink: 1;
+    flex-shrink: 1;
+    width: 100%;}
+  ul.actions.fit li > * {
+    width: 100%;}
+  ul.actions.fit.stacked {
+    width: 100%;}
 
 /* Icons */
 ul.icons {
@@ -1502,7 +1504,8 @@ ul.pagination {
 /* Table */
 .table-wrapper {
   -webkit-overflow-scrolling: touch;
-  overflow-x: auto; }
+  overflow-x: auto;
+  font-size:15px;}
 
 table {
   margin: 0 0 2em 0;
@@ -1561,7 +1564,7 @@ button,
   color: #f56a6a !important;
   cursor: pointer;
   display: inline-block;
-  font-family: "Roboto Slab", serif;
+  font-family: "Noto Sans KR", serif;
   font-size: 0.8em;
   font-weight: 700;
   height: 3.5em;
@@ -1895,15 +1898,17 @@ button,
 
 /* Wrapper */
 #wrapper {
-  display: -moz-flex;
-  display: -webkit-flex;
-  display: -ms-flex;
   display: flex;
-  -moz-flex-direction: row-reverse;
-  -webkit-flex-direction: row-reverse;
-  -ms-flex-direction: row-reverse;
-  flex-direction: row-reverse;
-  min-height: 100vh; }
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content-wrapper {
+  display: flex;
+  flex-direction: row-reverse; /* main과 sidebar를 '가로'로 배치 */
+  width: 100%;
+  flex-grow: 1; /* wrapper 안에서 남은 공간을 모두 차지 */
+}
 
 /* Main */
 #main {
@@ -1915,7 +1920,8 @@ button,
   -webkit-flex-shrink: 1;
   -ms-flex-shrink: 1;
   flex-shrink: 1;
-  width: 100%; }
+  width: 100%;
+  overflow-x: hidden;}
   #main > .inner {
     padding: 0 6em 0.1em 6em ;
     margin: 0 auto;
@@ -1942,10 +1948,12 @@ button,
         padding: 3em 0 1em 0 ; } }
 
 /* Sidebar */
-#search form {
-  text-decoration: none;
-  position: relative; }
-  #search form:before {
+
+/* #search form {
+    text-decoration: none;
+    position: relative; 
+}
+#search form:before {
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
     display: inline-block;
@@ -1955,8 +1963,9 @@ button,
     line-height: 1;
     text-transform: none !important;
     font-family: 'Font Awesome 5 Free';
-    font-weight: 900; }
-  #search form:before {
+    font-weight: 900; 
+}
+#search form:before {
     -moz-transform: scaleX(-1);
     -webkit-transform: scaleX(-1);
     -ms-transform: scaleX(-1);
@@ -1973,50 +1982,84 @@ button,
     right: 0;
     text-align: center;
     top: 0;
-    width: 2em; }
-  #search form input[type="text"] {
-    padding-right: 2.75em; }
+    width: 2em; 
+}
+#search form input[type="text"] {
+    padding-right: 2.75em; 
+} */
+
+/* 이 세 가지 규칙을 main.css에 적용하거나 확인해주세요. */
+
+#wrapper {
+  display: flex;
+  flex-direction: row-reverse;
+  min-height: 100vh;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.new-footer {
+  width: 100%;
+  display: flex;
+  position: relative;
+  z-index: 100;
+}
 
 #sidebar {
-  -moz-flex-grow: 0;
-  -webkit-flex-grow: 0;
-  -ms-flex-grow: 0;
-  flex-grow: 0;
-  -moz-flex-shrink: 0;
-  -webkit-flex-shrink: 0;
-  -ms-flex-shrink: 0;
-  flex-shrink: 0;
-  -moz-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  -webkit-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  -ms-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  background-color: #f5f6f7;
-  font-size: 0.9em;
-  position: relative;
-  width: 26em; }
-  #sidebar h2 {
-    font-size: 1.38889em; }
-  #sidebar > .inner {
+    -moz-flex-grow: 0;
+    -webkit-flex-grow: 0;
+    -ms-flex-grow: 0;
+    flex-grow: 0;
+    -moz-flex-shrink: 0;
+    -webkit-flex-shrink: 0;
+    -ms-flex-shrink: 0;
+    flex-shrink: 0;
+    -moz-transition: transform 0.5s ease, box-shadow 0.5s ease;
+    -webkit-transition: transform 0.5s ease, box-shadow 0.5s ease;
+    -ms-transition: transform 0.5s ease, box-shadow 0.5s ease;
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    transform: translateX(0);
+    background-color: #f5f6f7;
+    font-size: 0.9em;
+    position: relative;
+    width: 26em;
+    min-width: 280px; 
+    z-index: 200;
+    /* [추가] 레이아웃 안정성을 위한 속성 */
+    box-sizing: border-box;
+}
+
+#sidebar > .inner {
     padding: 2.22222em 2.22222em 2.44444em 2.22222em ;
     position: relative;
-    width: 26em; }
-    #sidebar > .inner > * {
-      border-bottom: solid 2px rgba(210, 215, 217, 0.75);
-      margin: 0 0 3.5em 0;
-      padding: 0 0 3.5em 0; }
-      #sidebar > .inner > * > :last-child {
-        margin-bottom: 0; }
-      #sidebar > .inner > *:last-child {
-        border-bottom: 0;
-        margin-bottom: 0;
-        padding-bottom: 0; }
-    #sidebar > .inner > .alt {
-      background-color: #eff1f2;
-      border-bottom: 0;
-      margin: -2.22222em 0 4.44444em -2.22222em;
-      padding: 2.22222em;
-      width: calc(100% + 4.44444em); }
-  #sidebar .toggle {
+    width: 26em; 
+}
+
+#sidebar > .inner > * {
+    border-bottom: solid 2px rgba(210, 215, 217, 0.75);
+    margin: 0 0 3.5em 0;
+    padding: 0 0 3.5em 0; 
+}
+
+#sidebar > .inner > * > :last-child {
+    margin-bottom: 0; 
+}
+
+#sidebar > .inner > *:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0; 
+}
+
+#sidebar > .inner > .alt {
+    background-color: #eff1f2;
+    border-bottom: 0;
+    margin: -2.22222em 0 4.44444em -2.22222em;
+    padding: 2.22222em;
+    width: calc(100% + 4.44444em); 
+}
+
+#sidebar .toggle {
     text-decoration: none;
     -moz-transition: left 0.5s ease;
     -webkit-transition: left 0.5s ease;
@@ -2026,7 +2069,8 @@ button,
     border: 0;
     display: block;
     height: 7.5em;
-    left: 26em;
+    /* [수정] left 값을 100%로 변경하여 항상 사이드바 오른쪽에 붙도록 함 */
+    left: 100%;
     line-height: 7.5em;
     outline: 0;
     overflow: hidden;
@@ -2036,92 +2080,129 @@ button,
     white-space: nowrap;
     top: 0;
     width: 6em;
-    z-index: 10000; }
-    #sidebar .toggle:before {
-      -moz-osx-font-smoothing: grayscale;
-      -webkit-font-smoothing: antialiased;
-      display: inline-block;
-      font-style: normal;
-      font-variant: normal;
-      text-rendering: auto;
-      line-height: 1;
-      text-transform: none !important;
-      font-family: 'Font Awesome 5 Free';
-      font-weight: 900; }
-    #sidebar .toggle:before {
-      content: '\f0c9';
-      font-size: 2rem;
-      height: inherit;
-      left: 0;
-      line-height: inherit;
-      position: absolute;
-      text-indent: 0;
-      top: 0;
-      width: inherit; }
-  #sidebar.inactive {
-    margin-left: -26em; }
-  @media screen and (max-width: 1680px) {
+    z-index: 10000; 
+}
+
+#sidebar .toggle:before {
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+    text-transform: none !important;
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900; 
+}
+
+#sidebar .toggle:before {
+    content: '\f0c9';
+    font-size: 2rem;
+    height: inherit;
+    left: 0;
+    line-height: inherit;
+    position: absolute;
+    text-indent: 0;
+    top: 0;
+    width: inherit; 
+}
+
+#sidebar.inactive {
+    margin-left: -26em; 
+}
+
+@media screen and (max-width: 1680px) {
     #sidebar {
-      width: 24em; }
-      #sidebar > .inner {
+        width: 24em; 
+    }
+    #sidebar > .inner {
         padding: 1.66667em 1.66667em 1.33333em 1.66667em ;
-        width: 24em; }
-        #sidebar > .inner > .alt {
-          margin: -1.66667em 0 3.33333em -1.66667em;
-          padding: 1.66667em;
-          width: calc(100% + 3.33333em); }
-      #sidebar .toggle {
+        width: 24em; 
+    }
+    #sidebar > .inner > .alt {
+        margin: -1.66667em 0 3.33333em -1.66667em;
+        padding: 1.66667em;
+        width: calc(100% + 3.33333em); 
+    }
+    #sidebar .toggle {
         height: 6.25em;
-        left: 24em;
+        /* [수정] left 값을 100%로 통일 */
+        left: 100%;
         line-height: 6.25em;
-        text-indent: 5em;
-        width: 5em; }
-        #sidebar .toggle:before {
-          font-size: 1.5rem; }
-      #sidebar.inactive {
-        margin-left: -24em; } }
-  @media screen and (max-width: 1280px) {
+        text-indent: 5em; /* text-indent는 유지 */
+        width: 5em; 
+    }
+    #sidebar .toggle:before {
+        font-size: 1.5rem; 
+    }
+    #sidebar.inactive {
+        margin-left: -24em; 
+    } 
+}
+
+@media screen and (max-width: 1280px) {
     #sidebar {
-      box-shadow: 0 0 5em 0 rgba(0, 0, 0, 0.175);
-      height: 100%;
-      left: 0;
-      position: fixed;
-      top: 0;
-      z-index: 10000; }
-      #sidebar.inactive {
-        box-shadow: none; }
-      #sidebar > .inner {
+        box-shadow: 0 0 5em 0 rgba(0, 0, 0, 0.175);
+        height: 100%;
+        left: 0;
+        position: fixed;
+        top: 0;
+        z-index: 10000; 
+    }
+    #sidebar.inactive {
+        box-shadow: none; 
+    }
+    #sidebar > .inner {
         -webkit-overflow-scrolling: touch;
         height: 100%;
         left: 0;
         overflow-x: hidden;
         overflow-y: auto;
         position: absolute;
-        top: 0; }
-        #sidebar > .inner:after {
-          content: '';
-          display: block;
-          height: 4em;
-          width: 100%; }
-      #sidebar .toggle {
-        text-indent: 6em;
-        width: 6em; }
-        #sidebar .toggle:before {
-          font-size: 1.5rem;
-          margin-left: -0.4375em; }
-      body.is-preload #sidebar {
-        display: none; } }
-  @media screen and (max-width: 736px) {
+        top: 0; 
+    }
+    #sidebar > .inner:after {
+        content: '';
+        display: block;
+        height: 4em;
+        width: 100%; 
+    }
     #sidebar .toggle {
-      text-indent: 7.25em;
-      width: 7.25em; }
-      #sidebar .toggle:before {
+        text-indent: 6em;
+        width: 6em; 
+    }
+    #sidebar .toggle:before {
+        font-size: 1.5rem;
+        margin-left: -0.4375em; 
+    }
+}
+
+@media screen and (max-width: 736px) {
+    /* [추가] 모바일 화면에서 너비를 %로 변경하여 깨짐 방지 */
+    #sidebar {
+        width: 80%;
+        min-width: 280px;
+    }
+    #sidebar.inactive {
+        margin-left: -80%;
+    }
+    #sidebar > .inner {
+        width: 100%; /* 부모 너비에 맞게 설정 */
+    }
+
+    #sidebar .toggle {
+        text-indent: 7.25em;
+        width: 7.25em; 
+    }
+    #sidebar .toggle:before {
         color: #7f888f;
         margin-left: -0.0625em;
         margin-top: -0.25em;
         font-size: 1.1rem;
-        z-index: 1; }
-      #sidebar .toggle:after {
+        z-index: 1; 
+    }
+    #sidebar .toggle:after {
         background: rgba(222, 225, 226, 0.75);
         border-radius: 0.375em;
         content: '';
@@ -2129,7 +2210,60 @@ button,
         left: 1em;
         position: absolute;
         top: 1em;
-        width: 5em; } }
+        width: 5em; 
+    } 
+}
+
+/* Header */
+#header {
+    display: -moz-flex;
+    display: -webkit-flex;
+    display: -ms-flex;
+    display: flex;
+    border-bottom: solid 5px #f56a6a;
+    padding: 6em 0 1em 0;
+    position: fixed;
+    z-index: 100
+}
+#header > * {
+    -moz-flex: 1;
+    -webkit-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    margin-bottom: 0; 
+}
+#header .logo {
+    border-bottom: 0;
+    color: inherit;
+    font-family: "Roboto Slab", serif;
+    font-size: 1.125em; 
+}
+#header .icons {
+    text-align: right; 
+}
+
+@media screen and (max-width: 1680px) {
+    #header {
+        padding-top: 5em; 
+    } 
+}
+
+@media screen and (max-width: 736px) {
+    #header {
+        padding-top: 6.5em; 
+    }
+    #header .logo {
+        font-size: 1.25em;
+        margin: 0; 
+    }
+    #header .icons {
+        height: 5em;
+        line-height: 5em;
+        position: absolute;
+        right: -0.5em;
+        top: 0; 
+    } 
+}
 
 /* Header */
 #header {
@@ -2260,76 +2394,156 @@ button,
   -webkit-user-select: none;
   -ms-user-select: none;
   user-select: none;
-  color: #3d4449;
-  font-family: "Roboto Slab", serif;
-  font-weight: 400;
-  letter-spacing: 0.075em;
+  color: #555555; /* 글자색 진하게 */
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500; /*  폰트 굵기 */
+  letter-spacing: 0.025em; /*자간 조정 */
   list-style: none;
   margin-bottom: 0;
   padding: 0;
-  text-transform: uppercase; }
-  #menu ul a, #menu ul span {
-    border-bottom: 0;
-    color: inherit;
-    cursor: pointer;
-    display: block;
-    font-size: 0.9em;
-    padding: 0.625em 0; }
-    #menu ul a:hover, #menu ul span:hover {
-      color: #f56a6a; }
-    #menu ul a.opener, #menu ul span.opener {
-      -moz-transition: color 0.2s ease-in-out;
-      -webkit-transition: color 0.2s ease-in-out;
-      -ms-transition: color 0.2s ease-in-out;
-      transition: color 0.2s ease-in-out;
-      text-decoration: none;
-      -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
-      position: relative; }
-      #menu ul a.opener:before, #menu ul span.opener:before {
-        -moz-osx-font-smoothing: grayscale;
-        -webkit-font-smoothing: antialiased;
-        display: inline-block;
-        font-style: normal;
-        font-variant: normal;
-        text-rendering: auto;
-        line-height: 1;
-        text-transform: none !important;
-        font-family: 'Font Awesome 5 Free';
-        font-weight: 900; }
-      #menu ul a.opener:before, #menu ul span.opener:before {
-        -moz-transition: color 0.2s ease-in-out, -moz-transform 0.2s ease-in-out;
-        -webkit-transition: color 0.2s ease-in-out, -webkit-transform 0.2s ease-in-out;
-        -ms-transition: color 0.2s ease-in-out, -ms-transform 0.2s ease-in-out;
-        transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
-        color: #9fa3a6;
-        content: '\f078';
-        position: absolute;
-        right: 0; }
-      #menu ul a.opener:hover:before, #menu ul span.opener:hover:before {
-        color: #f56a6a; }
-      #menu ul a.opener.active + ul, #menu ul span.opener.active + ul {
-        display: block; }
-      #menu ul a.opener.active:before, #menu ul span.opener.active:before {
-        -moz-transform: rotate(-180deg);
-        -webkit-transform: rotate(-180deg);
-        -ms-transform: rotate(-180deg);
-        transform: rotate(-180deg); }
-
+  text-transform: none; /*영문 대문자화 제거 */}
+/* 메인 메뉴 항목 */
+#menu ul a, #menu ul span {
+  border-bottom: 0;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font-size: 1.15em; /* 글자 크기*/
+  padding: 0.75em 0;}
+#menu ul a:hover, #menu ul span:hover {
+  color: #f56a6a;}
+#menu ul a.opener, #menu ul span.opener {
+  -moz-transition: color 0.2s ease-in-out;
+  -webkit-transition: color 0.2s ease-in-out;
+  -ms-transition: color 0.2s ease-in-out;
+  transition: color 0.2s ease-in-out;
+  text-decoration: none;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
+  position: relative;}
+#menu ul a.opener:before, #menu ul span.opener:before {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  font-style: normal;
+  font-variant: normal;
+  text-rendering: auto;
+  line-height: 1;
+  text-transform: none !important;
+  font-family: 'Font Awesome 5 Free';
+  font-weight: 900;
+  -moz-transition: color 0.2s ease-in-out, -moz-transform 0.2s ease-in-out;
+  -webkit-transition: color 0.2s ease-in-out, -webkit-transform 0.2s ease-in-out;
+  -ms-transition: color 0.2s ease-in-out, -ms-transform 0.2s ease-in-out;
+  transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
+  color: #9fa3a6;
+  content: '\f078';
+  position: absolute;
+  right: 0;}
+#menu ul a.opener:hover:before, #menu ul span.opener:hover:before {
+  color: #f56a6a;}
+#menu ul a.opener.active + ul, #menu ul span.opener.active + ul {
+  display: block;}
+#menu ul a.opener.active:before, #menu ul span.opener.active:before {
+  -moz-transform: rotate(-180deg);
+  -webkit-transform: rotate(-180deg);
+  -ms-transform: rotate(-180deg);
+  transform: rotate(-180deg);}
 #menu > ul > li {
   border-top: solid 1px rgba(210, 215, 217, 0.75);
   margin: 0.5em 0 0 0;
-  padding: 0.5em 0 0 0; }
-  #menu > ul > li > ul {
-    color: #9fa3a6;
-    display: none;
-    margin: 0.5em 0 1.5em 0;
-    padding-left: 1em; }
-    #menu > ul > li > ul a, #menu > ul > li > ul span {
-      font-size: 0.8em; }
-    #menu > ul > li > ul > li {
-      margin: 0.125em 0 0 0;
-      padding: 0.125em 0 0 0; }
-  #menu > ul > li:first-child {
-    border-top: 0;
-    margin-top: 0;
-    padding-top: 0; }
+  padding: 0.5em 0 0 0;}
+#menu > ul > li > ul {
+  color: #7c7a7a; /* 하위 메뉴 글자색*/
+  display: none;
+  margin: 0.5em 0 1.5em 0;
+  padding-left: 1em;}
+#menu > ul > li > ul a, #menu > ul > li > ul span {
+  font-size: 1em; /*하위 메뉴 글자 크기*/}
+#menu > ul > li > ul > li {
+  margin: 0.125em 0 0 0;
+  padding: 0.125em 0 0 0;}
+#menu > ul > li:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;}
+
+/* diagnosis.html 페이지의 폼 전용 스타일 */
+
+/* 진단 폼 전체 스타일 */
+.diagnosis-form {
+  max-width: 900px;
+  margin: 2em auto;
+  padding: 2.5em; /* 내부 여백 증가 */
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08); /* 그림자 효과 강화 */
+}
+
+/* 폼 내부 행 간격 */
+.form-row {
+  margin-bottom: 1.5em;
+}
+
+/* 폼 그리드 레이아웃 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5em;
+}
+
+/* 라벨 스타일 */
+.diagnosis-form label {
+  display: block;
+  margin-bottom: 0.7em; /* 라벨과 입력칸 사이 간격 증가 */
+  font-weight: bold;
+  font-size: 1.1em; /* 라벨 폰트 크기 증가 */
+  color: #333;
+}
+
+/* 입력 필드 (파일, 선택) 스타일 */
+.diagnosis-form input[type="file"],
+.diagnosis-form select {
+  width: 100%;
+  padding: 0.8em; /* 내부 여백 */
+  height: 3.5em; /* 칸 높이 증가 */
+  font-size: 1.1em; /* 내부 글자 크기 증가 */
+  color: #3d4449;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+/* 결과 표시 섹션 */
+.results-section {
+  margin-top: 3em;
+  text-align: center;
+}
+
+.results-section h2 {
+  font-size: 1.5em;
+  margin-bottom: 1em;
+}
+
+.preview-image {
+  max-width: 300px;
+  border-radius: 8px;
+  margin-bottom: 1.5em;
+  border: 1px solid #eee;
+}
+
+.results-table {
+  width: 100%;
+  max-width: 500px;
+  margin: 1em auto;
+  border-collapse: collapse;
+  font-size: 1.1em; /* 테이블 글자 크기 증가 */
+}
+
+.results-table th, .results-table td {
+  padding: 0.8em;
+  border: 1px solid #ddd;
+}
+
+.results-table th {
+  background-color: #f2f2f2;
+}

@@ -1,8 +1,8 @@
 # app/views/main_views.py
 
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, render_template, request, redirect, url_for, session
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
-from ..db_util import validate_form, create_user, get_user_info, check_password
+from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password
 from ..email_util import send_email_code, verify_email_code, clear_email_code
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -11,7 +11,8 @@ bp = Blueprint('main', __name__, url_prefix='/')
 # --- 최상위 페이지 ---
 @bp.route('/')
 def index():
-    # templates/index.html 파일을 보여줍니다.
+    if session.get('user'):
+        print(session.get('user')['user_id'])
     return render_template('index.html')
 
 # --- pages 폴더 내의 페이지들 ---
@@ -22,13 +23,39 @@ def chatbot():
 @bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
     models = load_models()
+    
+    user = session.get('user') or {}
+    values = {
+        'age':     user.get('age', 'age20'),
+        'gender':  user.get('gender', 'male'),
+        'shampoo': user.get('shampoo', 's_1_1'),
+        'perm':    user.get('perm', 'p_0'),
+        'dye':     user.get('dye', 'd_0'),
+    }
+        
     if request.method == "POST":
         x_img, preview_uri = encode_img(request.files.get("image"))
         x_meta = encode_meta(request.form)
         results = predicts(models, x_img, x_meta)
-        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri)
+        if user:
+            user['age'] = request.form.get('age')
+            user['gender']   = request.form.get('gender')
+            user['shampoo']   = request.form.get('shampoo')
+            user['perm']= request.form.get('perm')
+            user['dye']= request.form.get('dye')
+            for idx, res in enumerate(results, start=1):
+                user[f'diagnosis{idx}'] = 1 if res['prob'] > 0.5 else 0
 
-    return render_template("pages/diagnosis.html", results=None)
+            session['user'] = user
+            session.modified = True
+
+            set_user_info(user) 
+            
+            
+            
+        return render_template("pages/diagnosis.html", values=values,  results=results, image_url=preview_uri)
+
+    return render_template("pages/diagnosis.html", values=values, results=None, image_url=None)
 
 @bp.route('/map/')
 def care_map():
@@ -47,7 +74,7 @@ def shopping():
 def login():
     if request.method == 'POST':
         form = request.form
-        errors = validate_form(form) # user_id / user_pwd를 검사
+        errors = validate_form(form)
         if errors:
             return render_template('pages/login.html', errors=errors, values=form)
 
@@ -56,9 +83,12 @@ def login():
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
 
-        if not check_password(request.form.get('user_pwd',''), user['password']):
+        if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
+        # 정보 저장 - 로그인 유지
+        session.clear()
+        session['user'] = user
 
         return redirect(url_for('main.index'))
 
@@ -117,6 +147,20 @@ def signup():
             return redirect(url_for('main.login'))
 
     return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
+
+@bp.route('/Mypage/')
+def Mypage():
+    user_info = session.get('user')
+    if not user_info:
+        return redirect(url_for('main.login'))
+
+    return render_template('pages/Mypage.html', user=user_info)
+
+@bp.route('/logout/')
+def logout():
+    # 세션에서 사용자 정보 삭제
+    session.pop('user', None)
+    return redirect(url_for('main.index'))
 
 
 # --- pages/diseases 폴더 ---

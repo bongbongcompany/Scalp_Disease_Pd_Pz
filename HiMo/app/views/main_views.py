@@ -149,7 +149,7 @@ def change_password():
         return redirect(url_for('main.Mypage'))
 
     user = get_user_info(session['user_id'])
-    if not user or not check_password(current_pwd, user.get('password')):
+    if not user or not check_password(current_pwd, user.get('user_pwd')):
         flash('현재 비밀번호가 올바르지 않습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
@@ -193,12 +193,11 @@ def login():
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
 
-        if not check_password(request.form.get('user_pwd',''), user['password']):
+        if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
         # 정보 저장 - 로그인 유지
         session['user_id'] = user['user_id']
-        session['user_name'] = user['user_name']
 
         return redirect(url_for('main.index'))
 
@@ -258,33 +257,11 @@ def signup():
 
     return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
 
-@bp.route('/logout/')
+@bp.route('/logout/', endpoint='logout', methods=['GET'])
 def logout():
-    # 세션에서 사용자 정보 삭제
     session.pop('user_id', None)
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
-
-# @bp.route('/verify/', methods=['GET', 'POST'])
-# def verify_email():
-#     if request.method == 'POST':
-#         email = request.form['email']
-#         code = request.form['code']
-#         user = auth_util.find_user_by_email(email)
-        
-#         if user and user['verification_code'] == code:
-#             auth_util.set_user_verified(email)
-#             # 인증 성공 시 로그인 페이지로 이동
-#             return redirect(url_for('main.login'))
-#         else:
-#             return "인증 코드가 올바르지 않습니다."
-
-#     email = request.args.get('email')
-#     return render_template('auth/verify.html', email=email)
-
-@bp.route('/find_ID/')
-def find_ID():
-    return render_template('pages/login_in/find_ID.html')
 
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
