@@ -204,21 +204,26 @@ def add_cart():
     add_to_cart(user_id, product_id)
     return jsonify({'status': 'success'})
 
+# main_views.py
+
+# main_views.py
+
 @bp.route('/Mypage/')
 def Mypage():
-    if 'user_id' not in session:
+    if 'user' not in session:
         return redirect(url_for('main.login'))
 
-    user_id = session['user_id']
+    user_id = session['user']['user_id']
+    
     user_info = get_user_info(user_id)
     favorites = get_favorite(user_id)
-    cart = get_cart(user_id)
+    # cart = get_cart(user_id)  <-- 이 줄을 삭제하거나 주석 처리합니다.
 
     return render_template(
         'pages/Mypage.html',
         user=user_info,
         favorites=favorites,
-        cart=cart
+        cart=[]  # <-- cart에 빈 리스트를 전달합니다.
     )
 
 @bp.route('/change-password/', methods=['POST'])
