@@ -122,13 +122,13 @@ def shopping():
     products = load_products()
     return render_template('pages/shopping.html', products=products)
 
-# 찜하기 추가/제거 API
-@bp.route('/favorite/', methods=['POST'])
-@login_required
-def favorite():
-    data = request.get_json()
-    product_name = data.get('product_name')
-    user_id = current_user.id
+# # 찜하기 추가/제거 API
+# @bp.route('/favorite/', methods=['POST'])
+# @login_required
+# def favorite():
+#     data = request.get_json()
+#     product_name = data.get('product_name')
+#     user_id = current_user.id
 
     # DB 로직 예시 (auth_util 모듈 혹은 ORM을 쓰는 경우에 맞게 구현)
     # user_favorites = get_user_favorites(user_id)
@@ -142,18 +142,18 @@ def favorite():
     # 임시 예시: 성공 응답
     return jsonify({'status': 'added'})  # 혹은 removed
 
-# 장바구니 추가 API
-@bp.route('/cart/', methods=['POST'])
-@login_required
-def add_to_cart():
-    data = request.get_json()
-    product_name = data.get('product_name')
-    user_id = current_user.id
+# # 장바구니 추가 API
+# @bp.route('/cart/', methods=['POST'])
+# @login_required
+# def add_to_cart():
+#     data = request.get_json()
+#     product_name = data.get('product_name')
+#     user_id = current_user.id
 
-    # DB 로직 예시
-    # add_to_cart(user_id, product_name)
+#     # DB 로직 예시
+#     # add_to_cart(user_id, product_name)
 
-    return jsonify({'status': 'success'})
+#     return jsonify({'status': 'success'})
 
 @bp.route('/Mypage/')
 def Mypage():
