@@ -86,11 +86,14 @@ def get_favorite(user_id):
     """사용자의 찜 목록을 가져옵니다."""
     with get_connection() as conn:
         with conn.cursor() as cursor:
-            sql = "SELECT product_name FROM favorites WHERE user_id = %s"
+            sql = """
+                SELECT p.name 
+                FROM favorites f
+                JOIN products p ON f.product_id = p.product_id
+                WHERE f.user_id = %s
+            """
             cursor.execute(sql, (user_id,))
-            # fetchall()은 결과를 튜플의 리스트로 반환 -> (('제품1',), ('제품2',))
-            # 리스트 컴프리헨션을 사용해 이름만 추출 -> ['제품1', '제품2']
-            favorites = [item['product_name'] for item in cursor.fetchall()]
+            favorites = [item['name'] for item in cursor.fetchall()]
     return favorites
 
 def set_favorite(user_id, product_name):

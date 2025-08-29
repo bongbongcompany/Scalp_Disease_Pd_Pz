@@ -79,25 +79,26 @@
     </div>
 
     <div class="mypage-form">
-        <h3>비밀번호 변경</h3>
-        <form method="post" action="{{ url_for('main.change_password') }}">
-            <div class="field">
-                <label for="current-pwd">현재 비밀번호</label>
-                <input type="password" name="current_pwd" id="current-pwd" required>
-            </div>
-            <div class="field">
-                <label for="new-pwd">새 비밀번호</label>
-                <input type="password" name="new_pwd" id="new-pwd" required>
-            </div>
-            <div class="field">
-                <label for="confirm-pwd">새 비밀번호 확인</label>
-                <input type="password" name="confirm_pwd" id="confirm-pwd" required>
-            </div>
-            <ul class="actions">
-                <li><button type="submit" class="button">비밀번호 변경</button></li>
-            </ul>
-        </form>
-    </div>
+    <h3>비밀번호 변경</h3>
+    
+    <form method="post" action="{{ url_for('main.change_password') }}">
+        <div class="field">
+            <label for="current-pwd">현재 비밀번호</label>
+            <input type="password" name="current_pwd" id="current-pwd" required>
+        </div>
+        <div class="field">
+            <label for="new-pwd">새 비밀번호</label>
+            <input type="password" name="new_pwd" id="new-pwd" required>
+        </div>
+        <div class="field">
+            <label for="confirm-pwd">새 비밀번호 확인</label>
+            <input type="password" name="confirm_pwd" id="confirm-pwd" required>
+        </div>
+        <ul class="actions">
+            <li><button type="submit" class="button">비밀번호 변경</button></li>
+        </ul>
+    </form>
+</div>
 
        <div class="mypage-form">
     <h3>찜한 상품</h3>
