@@ -54,6 +54,10 @@ def load_products():
 
 @bp.route('/')
 def index():
+    if session.get('user'):
+        print(session.get('user')['user_id'])
+    else:
+        print("No user in session.")
     return render_template('index.html')
 
 # --- pages 폴더 내의 페이지들 ---
@@ -195,12 +199,14 @@ def login():
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
 
-        if not check_password(request.form.get('user_pwd',''), user['password']):
+        if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
         # 정보 저장 - 로그인 유지
         session.clear()
-        session['user_id'] = user['user_id']
+        session['user'] = user
+
+        print(f"로그인 성공: {user['user_id']}")
 
         return redirect(url_for('main.index'))
 
@@ -263,8 +269,8 @@ def signup():
 @bp.route('/logout/')
 def logout():
     # 세션에서 사용자 정보 삭제
-    session.pop('user_id', None)
-    session.pop('user_name', None)
+    session.pop('user', None)
+    session.clear()
     return redirect(url_for('main.index'))
 
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
