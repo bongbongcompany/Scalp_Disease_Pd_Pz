@@ -16,7 +16,7 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products, get_favorite, get_cart
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 
@@ -86,10 +86,44 @@ def get_places():
 def model_intro():
     return render_template('pages/model_intro.html')
 
+ITEMS_PER_PAGE = 12
+
 @bp.route('/shopping/')
 def shopping():
-    products = load_products()
-    return render_template('pages/shopping.html', products=products)
+    page = request.args.get('page', 1, type=int)
+    rows = get_all_products()
+
+    products = []
+    for idx, row in enumerate(rows):
+        products.append({
+            'name': row['product_name'],
+            'problem': row['category'],
+            'ingredient': row['main_ingredients'],
+            'price': row['price'],
+            'url': row['link'],
+            'recommended': False,
+            'likes': row.get('likes', 0)
+        })
+
+    total = len(products)
+    total_pages = (total + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE
+
+    start = (page - 1) * ITEMS_PER_PAGE
+    end = start + ITEMS_PER_PAGE
+    paginated = products[start:end]
+
+    for i, product in enumerate(paginated):
+        product['recommended'] = (start + i) < 8
+
+    #  ITEMS_PER_PAGE도 함께 넘겨줍니다!
+    return render_template(
+        'pages/shopping.html',
+        products=paginated,
+        page=page,
+        total_pages=total_pages,
+        ITEMS_PER_PAGE=ITEMS_PER_PAGE,
+        current_user=current_user
+    )
 
 # 찜하기 추가/제거 API
 @bp.route('/favorite/', methods=['POST'])
@@ -97,32 +131,30 @@ def shopping():
 def favorite():
     data = request.get_json()
     product_name = data.get('product_name')
-    user_id = current_user.id
+    user_id = session['user_id']
 
-    # DB 로직 예시 (auth_util 모듈 혹은 ORM을 쓰는 경우에 맞게 구현)
-    # user_favorites = get_user_favorites(user_id)
-    # if product_name in user_favorites:
-    #     remove_favorite(user_id, product_name)
-    #     status = 'removed'
-    # else:
-    #     add_favorite(user_id, product_name)
-    #     status = 'added'
+    product_id = get_product_id_by_name(product_name)
+    if not product_id:
+        return jsonify({'status': 'error', 'message': '상품 없음'})
 
-    # 임시 예시: 성공 응답
-    return jsonify({'status': 'added'})  # 혹은 removed
+    value = data.get('value', True)  # true면 찜하기, false면 제거
+    set_favorite(user_id, product_id, value)
+    return jsonify({'status': 'success'})
 
-# 장바구니 추가 API
 @bp.route('/cart/', methods=['POST'])
 @login_required
-def add_to_cart():
+def add_cart():
     data = request.get_json()
     product_name = data.get('product_name')
-    user_id = current_user.id
+    user_id = session['user_id']
 
-    # DB 로직 예시
-    # add_to_cart(user_id, product_name)
+    product_id = get_product_id_by_name(product_name)
+    if not product_id:
+        return jsonify({'status': 'error', 'message': '상품 없음'})
 
+    add_to_cart(user_id, product_id)
     return jsonify({'status': 'success'})
+
 
 @bp.route('/Mypage/')
 def Mypage():
