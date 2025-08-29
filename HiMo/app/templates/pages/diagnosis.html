@@ -198,10 +198,12 @@
             }
         });
 
+        {% if results %}
         const resultsSection = document.getElementById('results-anchor');
         if (resultsSection) {
             resultsSection.scrollIntoView({ behavior: 'smooth' });
         }
+        {% endif %}
     });
 </script>
 {% endblock %}
