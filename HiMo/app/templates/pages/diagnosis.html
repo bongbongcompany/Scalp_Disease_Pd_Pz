@@ -113,12 +113,11 @@
                         <img id="image-preview" src="#" alt="두피 이미지 미리보기" style="display: none;">
                     {% endif %}
                 </label>
-                <input type="file" name="image" id="image-upload-input" accept="image/*" style="display:none;">
-                
-                <div id="image-error-msg" style="color: #d9534f; font-weight: bold; display: none; text-align: center; margin-bottom: 15px;">
-                    ⚠️ 이미지를 선택해주세요.
-                </div>
-                <button type="submit" class="predict-button">예측하기</button>
+               <input type="file" name="image" id="image-upload-input" accept="image/*" style="display:none;">
+                    <div id="image-error-msg" style="color: #d9534f; font-weight: bold; display: none; text-align: center; margin-bottom: 15px;">
+                        ⚠️ 이미지를 선택해주세요.
+                    </div>
+                <button type="submit" class="predict-button" id="predict-button">예측하기</button>
             </div>
         </div>
     </form>
@@ -194,7 +193,6 @@
                 reader.readAsDataURL(file);
             }
         });
-
         diagnosisForm.addEventListener('submit', function(event) {
             errorMsg.style.display = 'none';
             if (imageUploadInput.files.length === 0) {
@@ -202,7 +200,6 @@
                 errorMsg.style.display = 'block'; // 에러 메시지 표시
             }
         });
-
         {% if results %}
         const resultsSection = document.getElementById('results-anchor');
         if (resultsSection) {
