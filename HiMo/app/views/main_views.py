@@ -54,6 +54,10 @@ def load_products():
 
 @bp.route('/')
 def index():
+    if session.get('user'):
+        print(session.get('user')['user_id'])
+    else:
+        print("No user in session.")
     return render_template('index.html')
 
 # --- pages 폴더 내의 페이지들 ---
@@ -126,11 +130,13 @@ def shopping():
 
 @bp.route('/Mypage/')
 def Mypage():
-    if 'user_id' not in session:
-        return redirect(url_for('main.login'))
-    user_info = get_user_info(session['user_id'])
+    user = session.get('user')
 
-    return render_template('pages/Mypage.html', user=user_info)
+    if not user:
+        print("사용자 정보가 세션에 없습니다. 로그인 페이지로 리디렉션합니다.")
+        return redirect(url_for('main.login'))
+
+    return render_template('pages/Mypage.html', user=user)
 
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
@@ -149,7 +155,7 @@ def change_password():
         return redirect(url_for('main.Mypage'))
 
     user = get_user_info(session['user_id'])
-    if not user or not check_password(current_pwd, user.get('user_pwd')):
+    if not user or not check_password(current_pwd, user.get('password')):
         flash('현재 비밀번호가 올바르지 않습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
@@ -199,6 +205,8 @@ def login():
         # 정보 저장 - 로그인 유지
         session.clear()
         session['user'] = user
+
+        print(f"로그인 성공: {user['user_id']}")
 
         return redirect(url_for('main.index'))
 
@@ -258,10 +266,11 @@ def signup():
 
     return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
 
-@bp.route('/logout/', endpoint='logout', methods=['GET'])
+@bp.route('/logout/')
 def logout():
-    session.pop('user_id', None)
-    session.pop('user_name', None)
+    # 세션에서 사용자 정보 삭제
+    session.pop('user', None)
+    session.clear()
     return redirect(url_for('main.index'))
 
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
