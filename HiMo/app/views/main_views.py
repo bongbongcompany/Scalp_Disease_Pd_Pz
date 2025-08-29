@@ -16,7 +16,7 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..db_util import validate_form, create_user, set_user_info, get_user_info, check_password, update_user_password, delete_user 
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 
@@ -69,12 +69,39 @@ def chatbot():
 @bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
     models = load_models()
+    
+    user = session.get('user') or {}
+    values = {
+        'age':     user.get('age', 'age20'),
+        'gender':  user.get('gender', 'male'),
+        'shampoo': user.get('shampoo', 's_1_1'),
+        'perm':    user.get('perm', 'p_0'),
+        'dye':     user.get('dye', 'd_0'),
+    }
+        
     if request.method == "POST":
         x_img, preview_uri = encode_img(request.files.get("image"))
         x_meta = encode_meta(request.form)
         results = predicts(models, x_img, x_meta)
-        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri)
-    return render_template("pages/diagnosis.html", results=None)
+        if user:
+            user['age'] = request.form.get('age')
+            user['gender']   = request.form.get('gender')
+            user['shampoo']   = request.form.get('shampoo')
+            user['perm']= request.form.get('perm')
+            user['dye']= request.form.get('dye')
+            for idx, res in enumerate(results, start=1):
+                user[f'diagnosis{idx}'] = 1 if res['prob'] > 0.5 else 0
+
+            session['user'] = user
+            session.modified = True
+
+            set_user_info(user) 
+            
+            
+            
+        return render_template("pages/diagnosis.html", values=values,  results=results, image_url=preview_uri)
+
+    return render_template("pages/diagnosis.html", values=values, results=None, image_url=None)
 
 @bp.route('/map/')
 def care_map():

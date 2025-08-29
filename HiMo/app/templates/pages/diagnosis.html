@@ -54,50 +54,51 @@
             <div class="metadata-form">
                 <h2>기본 정보 입력</h2>
                 <div class="field">
-                    <label for="gender">성별</label>
-                    <select name="gender" id="gender" required>
-                        <option value="male">남성</option>
-                        <option value="female">여성</option>
+                    <label>성별</label>
+                    <select name="gender" required>
+                        <option value="male"   {{ 'selected' if values.gender == 'male'   else '' }}>남성</option>
+                        <option value="female" {{ 'selected' if values.gender == 'female' else '' }}>여성</option>
                     </select>
                 </div>
                 <div class="field">
-                    <label for="age">나이</label>
-                    <select name="age" id="age" required>
-                        <option value="un_10">10대 미만</option>
-                        <option value="s10">10대</option>
-                        <option value="s20">20대</option>
-                        <option value="s30">30대</option>
-                        <option value="s40">40대</option>
-                        <option value="s50">50대</option>
-                        <option value="s60">60대</option>
-                        <option value="up_60">60대 이상</option>
+                    <label>나이</label>
+                    <select name="age" required>
+                        <option value="age0"  {{ 'selected' if values.age == 'age0'  else '' }}>0대</option>
+                        <option value="age10" {{ 'selected' if values.age == 'age10' else '' }}>10대</option>
+                        <option value="age20" {{ 'selected' if values.age == 'age20' else '' }}>20대</option>
+                        <option value="age30" {{ 'selected' if values.age == 'age30' else '' }}>30대</option>
+                        <option value="age40" {{ 'selected' if values.age == 'age40' else '' }}>40대</option>
+                        <option value="age50" {{ 'selected' if values.age == 'age50' else '' }}>50대</option>
+                        <option value="age60" {{ 'selected' if values.age == 'age60' else '' }}>60대</option>
+                        <option value="age70" {{ 'selected' if values.age == 'age70' else '' }}>70대</option>
+                        <option value="age80" {{ 'selected' if values.age == 'age80' else '' }}>80대</option>
+                        <option value="age90" {{ 'selected' if values.age == 'age90' else '' }}>90대</option>
                     </select>
                 </div>
                 <div class="field">
-                    <label for="shampoo_frequency">샴푸 사용 빈도</label>
-                    <select name="shampoo_frequency" id="shampoo_frequency" required>
-                        <option value="s_1">매일 1회</option>
-                        <option value="s_2">2일에 1회</option>
-                        <option value="s_3">주 2~3회</option>
-                        <option value="s_4">주 1회 이하</option>
+                    <label>샴푸 사용 빈도</label>
+                    <select name="shampoo" required>
+                        <option value="s_2_1" {{ 'selected' if values.shampoo == 's_2_1' else '' }}>2일 1회</option>
+                        <option value="s_1_1" {{ 'selected' if values.shampoo == 's_1_1' else '' }}>1일 1회</option>
+                        <option value="s_1_2" {{ 'selected' if values.shampoo == 's_1_2' else '' }}>1일 2회</option>
                     </select>
                 </div>
                 <div class="field">
-                    <label for="dye_cycle">염색 주기</label>
-                    <select name="dye_cycle" id="dye_cycle" required>
-                        <option value="d_1">안 함</option>
-                        <option value="d_2">1년에 1회 이하</option>
-                        <option value="d_3">6개월에 1회</option>
-                        <option value="d_4">3개월에 1회</option>
+                     <label>염색 주기</label>
+                    <select name="dye" required>
+                        <option value="d_0"   {{ 'selected' if values.dye == 'd_0'   else '' }}>연 0회</option>
+                        <option value="d_1_3" {{ 'selected' if values.dye == 'd_1_3' else '' }}>연 1~3회</option>
+                        <option value="d_4_6" {{ 'selected' if values.dye == 'd_4_6' else '' }}>연 4~6회</option>
+                        <option value="d_7"   {{ 'selected' if values.dye == 'd_7'   else '' }}>연 7회 이상</option>
                     </select>
                 </div>
                 <div class="field">
-                    <label for="perm_cycle">펌 주기</label>
-                    <select name="perm_cycle" id="perm_cycle" required>
-                        <option value="p_1">안 함</option>
-                        <option value="p_2">1년에 1회 이하</option>
-                        <option value="p_3">6개월에 1회</option>
-                        <option value="p_4">3개월에 1회</option>
+                   <label>펌 주기</label>
+                    <select name="perm" required>
+                    <option value="p_0"   {{ 'selected' if values.perm == 'p_0'   else '' }}>연 0회</option>
+                    <option value="p_1_3" {{ 'selected' if values.perm == 'p_1_3' else '' }}>연 1~3회</option>
+                    <option value="p_4_6" {{ 'selected' if values.perm == 'p_4_6' else '' }}>연 4~6회</option>
+                    <option value="p_7"   {{ 'selected' if values.perm == 'p_7'   else '' }}>연 7회 이상</option>
                     </select>
                 </div>
             </div>
@@ -112,7 +113,11 @@
                         <img id="image-preview" src="#" alt="두피 이미지 미리보기" style="display: none;">
                     {% endif %}
                 </label>
-                <input type="file" name="image" id="image-upload-input" accept="image/*" required style="display:none;">
+                <input type="file" name="image" id="image-upload-input" accept="image/*" style="display:none;">
+                
+                <div id="image-error-msg" style="color: #d9534f; font-weight: bold; display: none; text-align: center; margin-bottom: 15px;">
+                    ⚠️ 이미지를 선택해주세요.
+                </div>
                 <button type="submit" class="predict-button">예측하기</button>
             </div>
         </div>
@@ -154,43 +159,35 @@
                  </table>
             </div>
         </div>
-    {% endif %}
+    <script>
+            // 이 스크립트는 'results'가 있을 때만 HTML에 포함됩니다.
+            document.addEventListener('DOMContentLoaded', function() {
+                const resultsSection = document.getElementById('results-anchor');
+                if (resultsSection) {
+                    resultsSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        </script>
+        {% endif %}
 </section>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const diagnosisForm = document.getElementById('diagnosis-form');
         const imageUploadInput = document.getElementById('image-upload-input');
         const imagePreview = document.getElementById('image-preview');
-        imageUploadInput.addEventListener('change', function(event) {
+        const errorMsg = document.getElementById('image-error-msg');
+        const predictButton = document.getElementById('predict-button');
 
+        imageUploadInput.addEventListener('change', function(event) {
             const file = event.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     imagePreview.src = e.target.result;
                     imagePreview.style.display = 'block';
-
-                    // 아이콘과 안내 텍스트를 숨깁니다.
                     const uploadIcon = document.querySelector('.image-upload-box .icon');
                     const uploadText = document.querySelector('.image-upload-box .upload-text');
-                    if(uploadIcon) uploadIcon.style.display = 'none';
-                    if(uploadText) uploadText.style.display = 'none';
-                };
-                 reader.readAsDataURL(file);
-            }
-        });
-
-        uploadBox.addEventListener('click', function() {
-            imageUploadInput.click();
-        });
-
-        imageUploadInput.addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    imagePreview.src = e.target.result;
-                    imagePreview.style.display = 'block';
                     if(uploadIcon) uploadIcon.style.display = 'none';
                     if(uploadText) uploadText.style.display = 'none';
                 };
@@ -198,9 +195,19 @@
             }
         });
 
+        diagnosisForm.addEventListener('submit', function(event) {
+            errorMsg.style.display = 'none';
+            if (imageUploadInput.files.length === 0) {
+                event.preventDefault(); // 폼 제출 중단
+                errorMsg.style.display = 'block'; // 에러 메시지 표시
+            }
+        });
+
         {% if results %}
         const resultsSection = document.getElementById('results-anchor');
         if (resultsSection) {
+            predictButton.disabled = true;
+            predictButton.textContent = '진단 완료';
             resultsSection.scrollIntoView({ behavior: 'smooth' });
         }
         {% endif %}
