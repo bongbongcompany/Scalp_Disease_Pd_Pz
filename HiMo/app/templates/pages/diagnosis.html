@@ -12,7 +12,6 @@
 <style>
     /* 전체적인 스타일은 이전과 동일하게 유지됩니다. */
     .diagnosis-section { padding: 40px 0; text-align: center; }
-    .diagnosis-section h1 { font-size: 2.8em; font-weight: bold; color: #333; margin-bottom: 30px; position: relative; display: inline-block; }
     .diagnosis-section h1::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); width: 80px; height: 4px; background-color: #ef8376; border-radius: 2px; }
     .diagnosis-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1200px; margin: 0 auto; padding: 20px; }
     .metadata-form, .image-upload-area { flex: 1; min-width: 300px; max-width: 450px; background-color: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); }
@@ -45,10 +44,9 @@
 </style>
 
 <section class="diagnosis-section">
-    <h1>AI 두피 정밀 진단</h1>
-    <p style="font-size: 1.1em; color: #777; margin-bottom: 40px;">
-        두피 사진과 몇 가지 정보로 현재 두피 상태를 진단해 드립니다.
-    </p>
+    <header class="major">
+        <h1 class="title-gmarket">🔍AI 두피 정밀 진단</h1>
+    </header>
 
     <form method="POST" enctype="multipart/form-data">
         <div class="diagnosis-container">
