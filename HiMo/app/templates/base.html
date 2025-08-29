@@ -5,7 +5,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/main.css') }}" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSans.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
 
     <style>
       /* 기본 레이아웃 조정: Footer가 하단에 올 수 있도록 설정 */
@@ -55,6 +57,27 @@
         height: 50px;
       }
 
+      /* 추가된 부분 2: 드롭다운 CSS */
+      .dropdown { position: relative; }
+      .dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        min-width: 160px;
+        background: #fff;
+        border: 1px solid rgba(0,0,0,0.1);
+        border-radius: 6px;
+        padding: .5em 0;
+        z-index: 1000;
+      }
+      .dropdown:hover .dropdown-menu { display: block; }
+      .dropdown-menu a {
+        display: block;
+        padding: .6em 1em;
+        color: inherit;
+      }
+      .dropdown-menu a:hover { background: #f5f5f5; }
     </style>
   </head>
 
@@ -174,5 +197,8 @@
     <script src="{{ url_for('static', filename='assets/js/breakpoints.min.js') }}"></script>
     <script src="{{ url_for('static', filename='assets/js/util.js') }}"></script>
     <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+
+    {% block script_block %}
+    {% endblock %}
   </body>
 </html>

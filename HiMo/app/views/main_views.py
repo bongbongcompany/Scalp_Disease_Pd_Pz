@@ -7,15 +7,18 @@ from ..data_util import (
     predicts,
     load_places_data
 )
+# 추가된 부분 1: 필요한 모듈 import
 import random
 import string
-from ..utils import auth_util, email_util
+from ..utils import email_util
+from ..db import auth_util
 from flask import request, jsonify
 from flask_login import login_required, current_user
 # app/views/main_views.py
 
 from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user, set_user_info, get_all_products
-from ..email_util import send_email_code, verify_email_code
+# 추가된 부분 1: email_util에서 함수 추가 import
+from ..email_util import send_email_code, verify_email_code, send_temp_password_email, clear_email_code
 from PIL import Image, UnidentifiedImageError
 
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -342,6 +345,7 @@ def signup():
                                     values=form,
                                     is_email_verified=ok)
 
+            # 수정된 부분: clear_email_code() 추가
             clear_email_code()
             return redirect(url_for('main.login'))
 
@@ -354,6 +358,7 @@ def logout():
     session.clear()
     return redirect(url_for('main.index'))
 
+# 추가된 부분 2: find_pwd 라우트 전체 추가
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
     if request.method == 'POST':
@@ -381,6 +386,7 @@ def find_pwd():
         
     return render_template('pages/login_in/find_pwd.html')
 
+# 추가된 부분 3: send_code_api 라우트 전체 추가
 @bp.route('/api/send-code', methods=['POST'])
 def send_code_api():
     data = request.get_json()
