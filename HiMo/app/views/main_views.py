@@ -1,24 +1,27 @@
-# app/views/main_views.py
-from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
-from ..data_util import (
-    load_models,
-    encode_img,
-    encode_meta,
-    predicts,
-    load_places_data
-)
-import random
-import string
-from ..utils import auth_util, email_util
+# 1. 표준 라이브러리
 import os
-import pandas as pd
 import json
+<<<<<<< HEAD
+
+# 2. 외부 라이브러리 (pip install)
+import pandas as pd
+from flask import (Blueprint, render_template, request, jsonify, url_for,
+                   redirect, session, flash, current_app)
+from flask_login import login_required, current_user
+
+# 3. 내부 프로젝트 파일
+from ..data_util import (load_models, encode_img, encode_meta,
+                         predicts, load_places_data)
+from ..db import auth_util
+from ..utils.email_util import send_email_code, send_temp_password_email
+=======
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
 from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products,get_favorite, get_cart,set_user_info
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
-
+from PIL import Image, UnidentifiedImageError
+>>>>>>> fef4306f99992df561d829393285ab0ce362cb63
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -59,41 +62,65 @@ def index():
 def chatbot():
     return render_template('pages/chatbot.html')
 
+# main_views.py
+
 @bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
-    models = load_models()
-    
+    # [버전 2의 장점] 로그인한 사용자의 이전 선택값을 불러오거나, 기본값을 설정합니다.
     user = session.get('user') or {}
     values = {
-        'age':     user.get('age', 'age20'),
+        'age':     user.get('age', 'age30'), # 기본값을 30대로 변경
         'gender':  user.get('gender', 'male'),
         'shampoo': user.get('shampoo', 's_1_1'),
-        'perm':    user.get('perm', 'p_0'),
-        'dye':     user.get('dye', 'd_0'),
+        'perm':    user.get('perm', 'p_1'), # 기본값을 '안 함'으로 변경
+        'dye':     user.get('dye', 'd_1'),   # 기본값을 '안 함'으로 변경
     }
         
     if request.method == "POST":
-        x_img, preview_uri = encode_img(request.files.get("image"))
+        # [버전 1의 장점] 이미지 파일에 대한 안정성 검사를 먼저 수행합니다.
+        file = request.files.get("image")
+
+        if not file or file.filename == "":
+            flash("⚠️ 이미지를 업로드해주세요.")
+            # 사용자가 선택했던 값들을 그대로 유지하며 페이지를 다시 보여줍니다.
+            return render_template("pages/diagnosis.html", results=None, values=request.form)
+
+        try:
+            # 파일 스트림을 읽은 후, 다시 처음으로 되돌려 놓아야 다른 곳에서 또 읽을 수 있습니다.
+            file.stream.seek(0)
+            img = Image.open(file.stream)
+            img.verify()
+            file.stream.seek(0) # 다음 사용을 위해 스트림 위치를 다시 리셋
+        except UnidentifiedImageError:
+            flash("⚠️ 유효하지 않은 이미지 파일입니다. (JPG, PNG 등)")
+            return render_template("pages/diagnosis.html", results=None, values=request.form)
+
+        # 안정성 검사를 통과하면, 핵심 로직을 실행합니다.
+        models = load_models()
+        x_img, preview_uri = encode_img(file)
         x_meta = encode_meta(request.form)
         results = predicts(models, x_img, x_meta)
+        
+        # [버전 2의 장점] 로그인한 경우, 진단에 사용된 값과 결과를 세션 및 DB에 저장합니다.
         if user:
-            user['age'] = request.form.get('age')
+            user['age']      = request.form.get('age')
             user['gender']   = request.form.get('gender')
-            user['shampoo']   = request.form.get('shampoo')
-            user['perm']= request.form.get('perm')
-            user['dye']= request.form.get('dye')
+            user['shampoo']  = request.form.get('shampoo')
+            user['perm']     = request.form.get('perm')
+            user['dye']      = request.form.get('dye')
+            
+            # 진단 결과도 저장 (예시)
             for idx, res in enumerate(results, start=1):
                 user[f'diagnosis{idx}'] = 1 if res['prob'] > 0.5 else 0
 
             session['user'] = user
             session.modified = True
-
             set_user_info(user) 
             
-            
-            
-        return render_template("pages/diagnosis.html", values=values,  results=results, image_url=preview_uri)
+        # 사용자가 선택한 값을 그대로 유지하기 위해 request.form을 values로 전달합니다.
+        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri, values=request.form)
 
+    # GET 요청 (페이지 첫 방문 시)
     return render_template("pages/diagnosis.html", values=values, results=None, image_url=None)
 
 @bp.route('/map/')
@@ -358,6 +385,21 @@ def find_pwd():
             return redirect(url_for('main.find_pwd'))
         
     return render_template('pages/login_in/find_pwd.html')
+
+@bp.route('/api/send-code', methods=['POST'])
+def send_code_api():
+    data = request.get_json()
+    email = data.get('email')
+
+    if not email:
+        return jsonify({'status': 'error', 'message': '이메일 주소를 입력하세요.'}), 400
+
+    ok, msg = send_email_code(email) 
+    
+    if ok:
+        return jsonify({'status': 'success', 'message': msg})
+    else:
+        return jsonify({'status': 'error', 'message': msg}), 500
 
 # --- 질환 정보 페이지 라우트 ---
 

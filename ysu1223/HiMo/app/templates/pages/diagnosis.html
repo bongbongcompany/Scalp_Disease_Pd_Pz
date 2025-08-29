@@ -1,99 +1,209 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
+
+{% set disease_routes = {
+    '미세각질': 'main.disease_scaling',
+    '피지과다': 'main.disease_sebum',
+    '모낭사이홍반': 'main.disease_erythema',
+    '모낭홍반농포': 'main.disease_pustules',
+    '비듬': 'main.disease_dandruff',
+    '탈모': 'main.baldness'
+} %}
 {% block content %}
-<section>
+<style>
+    /* 전체적인 스타일은 이전과 동일하게 유지됩니다. */
+    .diagnosis-section { padding: 40px 0;}
+    .diagnosis-section p { text-align: center; font-size: 1.6em; font-weight: bold; margin-top: 15px; margin-bottom: 10px;}
+    .diagnosis-section h1::after { content: ''; position: absolute; bottom: -10px; transform: translateX(-50%); width: 80px; height: 4px; background-color: #ef8376; border-radius: 2px; }
+    .diagnosis-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .metadata-form, .image-upload-area { flex: 1; min-width: 300px; max-width: 450px; background-color: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); }
+    .metadata-form { text-align: left; }
+    .metadata-form h2, .image-upload-area h2 { font-size: 1.8em; color: #ef8376; margin-bottom: 25px; text-align: center; font-weight: bold; }
+    .metadata-form .field { margin-bottom: 20px; }
+    .metadata-form label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; font-size: 1.05em; }
+    .metadata-form select, .metadata-form input[type="number"] { width: 100%;  border: 1px solid #ddd; border-radius: 8px; font-size: 1.05em; background-color: #f9f9f9; }
+    .metadata-form select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.4-6.4H18.8c-7.7%200-13.5%205.1-13.4%2013.4s5.4%2013.8%2013.4%2013.8h254.8c7.7%200%2013.5-5.1%2013.4-13.4a17.6%2017.6%200%200%200-6.4-13.4z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 15px center; background-size: 10px; cursor: pointer; }
+    .image-upload-area { display: flex; flex-direction: column; justify-content: space-between; }
+    .image-upload-box { border: 2px dashed #ef8376; border-radius: 10px; height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; background-color: #fcf6f5; position: relative; overflow: hidden; margin-bottom: 20px; }
+    .image-upload-box img { max-width: 100%; max-height: 100%; object-fit: contain; position: absolute; }
+    .upload-text { color: #ef8376; font-weight: bold; font-size: 1.1em; margin-top: 10px; z-index: 1; }
+    .image-upload-box input[type="file"] { display: none; }
+    .image-upload-box .icon { font-size: 3em; color: #ef8376; z-index: 1; }
+    .predict-button { color: white; border-radius: 8px; font-size: 1.3em; font-weight: bold; border: none; cursor: pointer; transition: background-color 0.3s ease; width: 100%; }
+    .predict-button:hover { background-color: #fae3e3; }
+    .results-section { margin-top: 50px; padding: 40px; background-color: #f8f8f8; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); }
+    .results-section h2 { font-size: 2em; color: #2c3e50; margin-bottom: 30px; text-align: center; font-weight: bold; }
+    .table-wrapper { overflow-x: auto; }
+    .results-section table { width: 100%; border-collapse: collapse; background-color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .results-section th, .results-section td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+    .results-section th { background-color: #f4f6f8; font-weight: bold; color: #333; }
+    .results-section td { color: #555; }
+    .results-section strong { font-weight: bold; }
+    @media (max-width: 768px) {
+        .diagnosis-container { flex-direction: column; align-items: center; }
+        .metadata-form, .image-upload-area { max-width: 100%; width: 100%; }
+    }
+</style>
+
+<section class="diagnosis-section">
     <header class="major">
         <h1 class="title-gmarket">🔍AI 두피 정밀 진단</h1>
     </header>
-
-    <form action="{{ url_for('main.diagnosis') }}" method="post" enctype="multipart/form-data" class="diagnosis-form">
-        <div class="form-row">
-            <label for="image-upload">두피 이미지 업로드</label>
-            <input id="image-upload" type="file" name="image" accept="image/*" required>
-        </div>
-
-        <div class="form-row form-grid">
-            <div>
-                <label for="gender-select">성별</label>
-                <select id="gender-select" name="gender" required>
-                    <option value="male">남성</option>
-                    <option value="female">여성</option>
-                </select>
+    <p>두피 사진과 몇 가지 정보로 현재 두피 상태를 진단해 드립니다.</p>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="diagnosis-container">
+            <div class="metadata-form">
+                <h2>기본 정보 입력</h2>
+                <div class="field">
+                    <label for="gender">성별</label>
+                    <select name="gender" id="gender" required>
+                        <option value="male">남성</option>
+                        <option value="female">여성</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="age">나이</label>
+                    <select name="age" id="age" required>
+                        <option value="un_10">10대 미만</option>
+                        <option value="s10">10대</option>
+                        <option value="s20">20대</option>
+                        <option value="s30">30대</option>
+                        <option value="s40">40대</option>
+                        <option value="s50">50대</option>
+                        <option value="s60">60대</option>
+                        <option value="up_60">60대 이상</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="shampoo_frequency">샴푸 사용 빈도</label>
+                    <select name="shampoo_frequency" id="shampoo_frequency" required>
+                        <option value="s_1">매일 1회</option>
+                        <option value="s_2">2일에 1회</option>
+                        <option value="s_3">주 2~3회</option>
+                        <option value="s_4">주 1회 이하</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="dye_cycle">염색 주기</label>
+                    <select name="dye_cycle" id="dye_cycle" required>
+                        <option value="d_1">안 함</option>
+                        <option value="d_2">1년에 1회 이하</option>
+                        <option value="d_3">6개월에 1회</option>
+                        <option value="d_4">3개월에 1회</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="perm_cycle">펌 주기</label>
+                    <select name="perm_cycle" id="perm_cycle" required>
+                        <option value="p_1">안 함</option>
+                        <option value="p_2">1년에 1회 이하</option>
+                        <option value="p_3">6개월에 1회</option>
+                        <option value="p_4">3개월에 1회</option>
+                    </select>
+                </div>
             </div>
-
-            <div>
-                <label for="age-select">나이</label>
-                <select id="age-select" name="age_band" required>
-                    <option value="age0">0대</option>
-                    <option value="age10">10대</option>
-                    <option value="age20">20대</option>
-                    <option value="age30">30대</option>
-                    <option value="age40">40대</option>
-                    <option value="age50">50대</option>
-                    <option value="age60">60대</option>
-                    <option value="age70">70대</option>
-                    <option value="age80">80대</option>
-                    <option value="age90">90대</option>
-                </select>
+            <div class="image-upload-area">
+                <h2>두피 이미지 업로드</h2>
+                <label for="image-upload-input" class="image-upload-box">
+                    {% if image_url %}
+                        <img id="image-preview" src="{{ image_url }}" alt="두피 이미지 미리보기">
+                    {% else %}
+                        <i class="icon solid fa-camera"></i>
+                        <p class="upload-text" style="margin-top:50px">여기를 클릭하여 이미지를 넣어주세요!</p>
+                        <img id="image-preview" src="#" alt="두피 이미지 미리보기" style="display: none;">
+                    {% endif %}
+                </label>
+                <input type="file" name="image" id="image-upload-input" accept="image/*" required style="display:none;">
+                <button type="submit" class="predict-button">예측하기</button>
             </div>
-
-            <div>
-                <label for="shampoo-select">샴푸 사용 빈도</label>
-                <select id="shampoo-select" name="shampoo_freq" required>
-                    <option value="s_2_1">2일 1회</option>
-                    <option value="s_1_1">1일 1회</option>
-                    <option value="s_1_2">1일 2회</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="perm-select">펌 주기</label>
-                <select id="perm-select" name="perm_cycle" required>
-                    <option value="p_0">연 0회</option>
-                    <option value="p_1_3">연 1~3회</option>
-                    <option value="p_4_6">연 4~6회</option>
-                    <option value="p_7">연 7회 이상</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="dye-select">염색 주기</label>
-                <select id="dye-select" name="dye_cycle" required>
-                    <option value="d_0">연 0회</option>
-                    <option value="d_1_3">연 1~3회</option>
-                    <option value="d_4_6">연 4~6회</option>
-                    <option value="d_7">연 7회 이상</option>
-                </select>
-            </div>
-        </div>
-        
-        <div class="form-row">
-            <button type="submit" class="button fit">진단하기</button>
         </div>
     </form>
-
+    
     {% if results %}
-    <div class="results-section">
-        <h2>진단 결과</h2>
-        <div class="preview">
-            <img src="{{ image_url }}" alt="업로드 이미지" class="preview-image">
+        <div class="results-section" id="results-anchor">
+            <h2>진단 결과</h2>
+            <div class="table-wrapper">
+                 <table>
+                      <thead>
+                           <tr>
+                                <th>질병</th>
+                                <th>판정</th>
+                                <th>확률</th>
+                           </tr>
+                      </thead>
+                      <tbody>
+                      {% for r in results %}
+                           <tr {% if r.prob >= 0.5 %} style="background-color:#fff0f0;" {% endif %}>
+                                <td>
+                                    {% if r.name in disease_routes %}
+                                        <a href="{{ url_for(disease_routes[r.name]) }}">{{ r.name }}</a>
+                                    {% else %}
+                                        {{ r.name }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if r.prob < 0.5 %}
+                                        <span style="color:green; font-weight:bold;">양호</span>
+                                    {% else %}
+                                        <span style="color:red; font-weight:bold;">위험!</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ (r.prob * 100)|round(1) }}%</strong></td>
+                           </tr>
+                      {% endfor %}
+                      </tbody>
+                 </table>
+            </div>
         </div>
-        <table class="results-table">
-            <thead>
-                <tr>
-                    <th>두피 증상</th>
-                    <th>진단 정확도(Accuracy)</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for r in results %}
-                <tr>
-                    <td>{{ r.name }}</td>
-                    <td>{{ (r.prob * 100) | round(1) }}%</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
     {% endif %}
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const imageUploadInput = document.getElementById('image-upload-input');
+        const imagePreview = document.getElementById('image-preview');
+        imageUploadInput.addEventListener('change', function(event) {
+
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+
+                    // 아이콘과 안내 텍스트를 숨깁니다.
+                    const uploadIcon = document.querySelector('.image-upload-box .icon');
+                    const uploadText = document.querySelector('.image-upload-box .upload-text');
+                    if(uploadIcon) uploadIcon.style.display = 'none';
+                    if(uploadText) uploadText.style.display = 'none';
+                };
+                 reader.readAsDataURL(file);
+            }
+        });
+
+        uploadBox.addEventListener('click', function() {
+            imageUploadInput.click();
+        });
+
+        imageUploadInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    if(uploadIcon) uploadIcon.style.display = 'none';
+                    if(uploadText) uploadText.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        {% if results %}
+        const resultsSection = document.getElementById('results-anchor');
+        if (resultsSection) {
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        {% endif %}
+    });
+</script>
 {% endblock %}
