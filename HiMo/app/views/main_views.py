@@ -12,8 +12,10 @@ import string
 from ..utils import auth_util, email_util
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products, get_favorite, get_cart
-from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
+# app/views/main_views.py
+
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user, set_user_info, get_all_products
+from ..email_util import send_email_code, verify_email_code
 from PIL import Image, UnidentifiedImageError
 
 bp = Blueprint('main', __name__, url_prefix='/')
