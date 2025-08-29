@@ -54,12 +54,12 @@
         <input
           type="submit"
           value="로그인"
-          style="width: 100%; padding: 15px; line-height: normal; font-size: 1.1em; font-weight: bold; color: #fff; background:#4a6cff; border: none; border-radius: 6px; cursor: pointer;" />
+          style="width: 100%; padding: 15px; line-height: normal; font-size: 1.3em; font-weight: bold; color: #fff; border: none; border-radius: 6px; cursor: pointer;" />
       </div>
     </form>
 
     <div class="helper-links" style="text-align: center; margin-top: 25px; font-size: 0.9em; color: #888;">
-      <a href="#" style="color: #888; text-decoration: none;">비밀번호 찾기</a>
+      <a href="{{ url_for('main.find_pwd') }}" style="color: #888; text-decoration: none;">비밀번호 찾기</a>
       <span style="margin: 0 10px;">|</span>
       <a href="{{ url_for('main.signup') }}" style="color: #888; text-decoration: none;">회원가입</a>
     </div>

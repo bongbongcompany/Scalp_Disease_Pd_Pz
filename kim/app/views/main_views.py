@@ -2,8 +2,8 @@
 
 from flask import Blueprint, render_template, request, redirect, url_for, session
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
-from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password
-from ..email_util import send_email_code, verify_email_code, clear_email_code
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
@@ -78,7 +78,7 @@ def login():
         if errors:
             return render_template('pages/login.html', errors=errors, values=form)
 
-        user = get_user_info(request.form.get('user_id','').strip())
+        user = get_user_info(request.form.get('user_id'))
         if not user:
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
@@ -155,6 +155,33 @@ def Mypage():
         return redirect(url_for('main.login'))
 
     return render_template('pages/Mypage.html', user=user_info)
+
+@bp.route('/find_pwd/', methods=['GET', 'POST'])
+def find_pwd():
+#    if request.method == 'POST':
+       # user_id = request.form.get('user_id')
+       # email = request.form.get('email')
+      #  user = get_user_info(user_id)
+
+     #   if not user or user.get('email') != email:
+     #       flash('입력하신 정보와 일치하는 사용자가 없습니다.', 'error')
+      #      return redirect(url_for('main.find_pwd'))
+#
+     #   temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+     #   
+    #    update_user_password(user_id, temp_password)
+    #    print(f"임시 비밀번호 생성: {temp_password}")
+#
+    #    is_sent, message = send_temp_password_email(email, temp_password)
+#
+    #    if is_sent:
+   #         flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
+   #         return redirect(url_for('main.login'))
+#        else:
+#            flash(message, 'error')
+  #          return redirect(url_for('main.find_pwd'))
+        
+    return render_template('pages/find_pwd.html')
 
 @bp.route('/logout/')
 def logout():
