@@ -9,7 +9,7 @@ from ..data_util import (
 )
 from ..utils import auth_util, email_util
 from flask_login import login_required
-from ..db_util import validate_form, create_user, get_user_info, check_password, get_all_products
+from ..db_util import validate_form, create_user, get_user_info, check_password, get_all_products, get_favorite, get_cart
 from ..email_util import send_email_code, verify_email_code, clear_email_code
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -111,50 +111,54 @@ def shopping():
     )
 
 
-# 찜하기 추가/제거 API
+# 찜하기 /장바구니 DB 저장기능 * 
+from ..db_util import set_favorite, add_to_cart, get_product_id_by_name
+
 @bp.route('/favorite/', methods=['POST'])
 @login_required
 def favorite():
     data = request.get_json()
     product_name = data.get('product_name')
-    user_id = current_user.id
+    user_id = session['user_id']
 
-    # DB 로직 예시 (auth_util 모듈 혹은 ORM을 쓰는 경우에 맞게 구현)
-    # user_favorites = get_user_favorites(user_id)
-    # if product_name in user_favorites:
-    #     remove_favorite(user_id, product_name)
-    #     status = 'removed'
-    # else:
-    #     add_favorite(user_id, product_name)
-    #     status = 'added'
+    product_id = get_product_id_by_name(product_name)
+    if not product_id:
+        return jsonify({'status': 'error', 'message': '상품 없음'})
 
-    # 임시 예시: 성공 응답
-    return jsonify({'status': 'added'})  # 혹은 removed
+    value = data.get('value', True)  # true면 찜하기, false면 제거
+    set_favorite(user_id, product_id, value)
+    return jsonify({'status': 'success'})
 
-# 장바구니 추가 API
 @bp.route('/cart/', methods=['POST'])
 @login_required
-def add_to_cart():
+def add_cart():
     data = request.get_json()
     product_name = data.get('product_name')
-    user_id = current_user.id
+    user_id = session['user_id']
 
-    # DB 로직 예시
-    # add_to_cart(user_id, product_name)
+    product_id = get_product_id_by_name(product_name)
+    if not product_id:
+        return jsonify({'status': 'error', 'message': '상품 없음'})
 
+    add_to_cart(user_id, product_id)
     return jsonify({'status': 'success'})
 
 @bp.route('/Mypage/')
 def Mypage():
     if 'user_id' not in session:
         return redirect(url_for('main.login'))
-    user_info = get_user_info(session['user_id'])
 
-    return render_template('pages/Mypage.html', user=user_info)
+    user_id = session['user_id']
+    user_info = get_user_info(user_id)
+    favorites = get_favorite(user_id)
+    cart = get_cart(user_id)
 
-# Mypage 함수 바로 아래에 추가하세요.
-# (이 기능을 위해 db_util.py에 update_user_password와 delete_user 함수가 필요합니다.)
-
+    return render_template(
+        'pages/Mypage.html',
+        user=user_info,
+        favorites=favorites,
+        cart=cart
+    )
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
     if 'user_id' not in session:

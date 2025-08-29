@@ -2,6 +2,20 @@
 
 {% block content %}
 <style>
+
+@keyframes blink {
+  /* 50%, 100% {
+    opacity: 1;
+    color: #ff4500;
+    text-shadow: 0 0 8px #ff49d1, 0 0 15px #ff4500;
+  } */
+  50% {
+    opacity: 0.8; /* 완전 사라지지 않고 좀 덜 밝게 */
+    color: #ffffff; /* 밝은 주황색으로 변경 */
+    text-shadow: 0 0 4px #ffe600, 0 0 8px #ff6600; /* 그림자도 줄임 */
+  }
+}
+
 .pagination {
   text-align: center;
   margin: 20px 0;
@@ -42,25 +56,6 @@
   background: linear-gradient(to bottom, #ffffff, #fffefe, #fff5f5); 
   min-height: 100vh;
   padding-top: 20px;
-}
-
-.badge-recommend {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background-color: red;
-  color: white;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 3px 6px;
-  border-radius: 12px;
-  font-family: 'GmarketSans', sans-serif;
-  z-index: 2;
-  animation: blink 1s infinite alternate;
-}
-@keyframes blink {
-  from { opacity: 1; }
-  to { opacity: 0.4; }
 }
 
 .product-price {
