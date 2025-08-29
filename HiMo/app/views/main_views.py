@@ -149,7 +149,7 @@ def change_password():
         return redirect(url_for('main.Mypage'))
 
     user = get_user_info(session['user_id'])
-    if not user or not check_password(current_pwd, user.get('password')):
+    if not user or not check_password(current_pwd, user.get('user_pwd')):
         flash('현재 비밀번호가 올바르지 않습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
@@ -193,7 +193,7 @@ def login():
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
 
-        if not check_password(request.form.get('user_pwd',''), user['password']):
+        if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
         # 정보 저장 - 로그인 유지

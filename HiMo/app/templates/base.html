@@ -70,15 +70,24 @@
 						<ul class="icons">
 							{% if session.user_id %}
 							<li>
-								<a href="{{ url_for('main.Mypage') }}" class="no-underline">
-									<i class="icon solid fa-id-card fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">내 정보</span>
-								</a>
-							</li>
-							<li>
-								<a href="{{ url_for('main.logout') }}" class="no-underline">
-									<i class="icon solid fa-arrow-right-from-bracket fa-lg"></i><span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">로그아웃</span>
-								</a>
-							</li>
+								<li class="dropdown">
+									<a href="{{ url_for('main.Mypage') }}" class="no-underline dropdown-toggle">
+										<i class="icon solid fa-id-card fa-lg"></i>
+										<span style="font-size: 1.7em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -5px;">
+											내 정보
+										</span>
+									</a>
+									<ul class="dropdown-menu">
+										<li>
+											<a href="{{ url_for('main.logout') }}" class="no-underline">
+												<i class="icon solid fa-arrow-right-from-bracket fa-lg"></i>
+												<span style="font-size: 1.3em; margin-left: 0.5em; vertical-align: middle;">
+													로그아웃
+												</span>
+											</a>
+										</li>
+									</ul>
+								</li>
 							{% else %}
 							<li>
 								<a href="{{ url_for('main.login') }}" class="no-underline">
