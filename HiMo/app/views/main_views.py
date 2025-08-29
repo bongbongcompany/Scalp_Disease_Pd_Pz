@@ -16,7 +16,7 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products,get_favorite, get_cart
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 
@@ -25,33 +25,26 @@ bp = Blueprint('main', __name__, url_prefix='/')
 
 # --- 라우트 함수들 ---
 def load_products():
-    products = []
-    csv_path = os.path.join(current_app.root_path, 'data', 'products.csv')
-    with open(csv_path, newline='', encoding='utf-8') as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            products.append({
-                'name': row['제품명'],
-                'problem': row['질환'],
-                'ingredient': row['주요 성분'],
-                'price': row['가격(대략)'],
-                'url': row['링크'],
-                'likes': int(row.get('likes', 0)),
-                'recommended': False
-            })
+    rows = get_all_products()  # 딕셔너리 리스트라고 가정
 
-    # 찜 수가 하나도 없으면 → 처음 8개 추천
-    if all(p['likes'] == 0 for p in products):
-        for i in range(min(8, len(products))):
-            products[i]['recommended'] = True
-    else:
-        # 찜 수 기준으로 상위 8개 추천
-        sorted_by_likes = sorted(products, key=lambda p: p['likes'], reverse=True)
-        for i in range(min(8, len(sorted_by_likes))):
-            sorted_by_likes[i]['recommended'] = True
+    products = []
+    for row in rows:
+        product = {
+            'name': row['product_name'],
+            'problem': row['category'],
+            'ingredient': row['main_ingredients'],  # 수정된 컬럼명
+            'price': row['price'],
+            'url': row['link'],  # 수정된 컬럼명
+            'recommended': False,  # DB에 없으니 기본값 False
+            'likes': 0  # DB에 없으니 기본값 0
+        }
+        products.append(product)
+
+    # 상위 8개 추천 처리 (likes가 없으면 그냥 앞 8개)
+    for i, product in enumerate(products):
+        product['recommended'] = (i < 8)
 
     return products
-
 @bp.route('/')
 def index():
     if session.get('user'):
@@ -90,53 +83,92 @@ def get_places():
 def model_intro():
     return render_template('pages/model_intro.html')
 
+ITEMS_PER_PAGE = 12
+# main_views.py (또는 shopping 라우트가 있는 곳)
 @bp.route('/shopping/')
 def shopping():
-    products = load_products()
-    return render_template('pages/shopping.html', products=products)
+    page = request.args.get('page', 1, type=int)
+    rows = get_all_products()
 
-# # 찜하기 추가/제거 API
-# @bp.route('/favorite/', methods=['POST'])
-# @login_required
-# def favorite():
-#     data = request.get_json()
-#     product_name = data.get('product_name')
-#     user_id = current_user.id
+    products = []
+    for idx, row in enumerate(rows):
+        products.append({
+            'name': row['product_name'],
+            'problem': row['category'],
+            'ingredient': row['main_ingredients'],
+            'price': row['price'],
+            'url': row['link'],
+            'recommended': False,
+            'likes': row.get('likes', 0)
+        })
 
-    # DB 로직 예시 (auth_util 모듈 혹은 ORM을 쓰는 경우에 맞게 구현)
-    # user_favorites = get_user_favorites(user_id)
-    # if product_name in user_favorites:
-    #     remove_favorite(user_id, product_name)
-    #     status = 'removed'
-    # else:
-    #     add_favorite(user_id, product_name)
-    #     status = 'added'
+    total = len(products)
+    total_pages = (total + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE
 
-    # 임시 예시: 성공 응답
-    return jsonify({'status': 'added'})  # 혹은 removed
+    start = (page - 1) * ITEMS_PER_PAGE
+    end = start + ITEMS_PER_PAGE
+    paginated = products[start:end]
 
-# # 장바구니 추가 API
-# @bp.route('/cart/', methods=['POST'])
-# @login_required
-# def add_to_cart():
-#     data = request.get_json()
-#     product_name = data.get('product_name')
-#     user_id = current_user.id
+    for i, product in enumerate(paginated):
+        product['recommended'] = (start + i) < 8
 
-#     # DB 로직 예시
-#     # add_to_cart(user_id, product_name)
+    #  ITEMS_PER_PAGE도 함께 넘겨줍니다!
+    return render_template(
+        'pages/shopping.html',
+        products=paginated,
+        page=page,
+        total_pages=total_pages,
+        ITEMS_PER_PAGE=ITEMS_PER_PAGE,
+        current_user=current_user
+    )
+# 찜하기 /장바구니 DB 저장기능 * 
+from ..db_util import set_favorite, add_to_cart, get_product_id_by_name
 
-#     return jsonify({'status': 'success'})
+@bp.route('/favorite/', methods=['POST'])
+@login_required
+def favorite():
+    data = request.get_json()
+    product_name = data.get('product_name')
+    user_id = session['user_id']
+
+    product_id = get_product_id_by_name(product_name)
+    if not product_id:
+        return jsonify({'status': 'error', 'message': '상품 없음'})
+
+    value = data.get('value', True)  # true면 찜하기, false면 제거
+    set_favorite(user_id, product_id, value)
+    return jsonify({'status': 'success'})
+
+@bp.route('/cart/', methods=['POST'])
+@login_required
+def add_cart():
+    data = request.get_json()
+    product_name = data.get('product_name')
+    user_id = session['user_id']
+
+    product_id = get_product_id_by_name(product_name)
+    if not product_id:
+        return jsonify({'status': 'error', 'message': '상품 없음'})
+
+    add_to_cart(user_id, product_id)
+    return jsonify({'status': 'success'})
 
 @bp.route('/Mypage/')
 def Mypage():
-    user = session.get('user')
-
-    if not user:
-        print("사용자 정보가 세션에 없습니다. 로그인 페이지로 리디렉션합니다.")
+    if 'user_id' not in session:
         return redirect(url_for('main.login'))
 
-    return render_template('pages/Mypage.html', user=user)
+    user_id = session['user_id']
+    user_info = get_user_info(user_id)
+    favorites = get_favorite(user_id)
+    cart = get_cart(user_id)
+
+    return render_template(
+        'pages/Mypage.html',
+        user=user_info,
+        favorites=favorites,
+        cart=cart
+    )
 
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
