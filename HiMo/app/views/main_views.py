@@ -257,9 +257,8 @@ def signup():
 
     return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
 
-@bp.route('/logout/')
+@bp.route('/logout/', endpoint='logout', methods=['GET'])
 def logout():
-    # 세션에서 사용자 정보 삭제
     session.pop('user_id', None)
     session.pop('user_name', None)
     return redirect(url_for('main.index'))

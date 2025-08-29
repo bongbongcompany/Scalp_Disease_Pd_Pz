@@ -43,11 +43,11 @@ def encode_img(file_storage):
 
 def encode_meta(form):
     gender = 1.0 if form.get("gender", "male") in ("male", "남") else 0.0
-    age = float(form.get("age_band", "age20").replace("age", "")) / AGE_MAX
-    q1 = {"s_1_2": 0.0, "s_1_1": 0.5, "s_2_1": 1.0}.get(form.get("shampoo_freq"), 0.5)
+    age = float(form.get("age", "age20").replace("age", "")) / AGE_MAX
+    q1 = {"s_1_2": 0.0, "s_1_1": 0.5, "s_2_1": 1.0}.get(form.get("shampoo"), 0.5)
     scale_map = {"0": 0.0, "1_3": 0.33, "4_6": 0.66, "7": 1.0}
-    q2 = scale_map.get(form.get("perm_cycle", "p_0").split("_", 1)[1], 0.0)
-    q3 = scale_map.get(form.get("dye_cycle",  "d_0").split("_", 1)[1], 0.0)
+    q2 = scale_map.get(form.get("perm", "p_0").split("_", 1)[1], 0.0)
+    q3 = scale_map.get(form.get("dye",  "d_0").split("_", 1)[1], 0.0)
     return np.array([[gender, age, q1, q2, q3]], dtype="float32")
 
 def predicts(models, img, meta):
