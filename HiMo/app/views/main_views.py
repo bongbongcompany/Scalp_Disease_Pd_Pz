@@ -265,8 +265,6 @@ def logout():
     session.pop('user_name', None)
     return redirect(url_for('main.index'))
 
-<<<<<<< HEAD
-=======
 # @bp.route('/verify/', methods=['GET', 'POST'])
 # def verify_email():
 #     if request.method == 'POST':
@@ -288,7 +286,6 @@ def logout():
 def find_ID():
     return render_template('pages/login_in/find_ID.html')
 
->>>>>>> 6a1c112314285547987e88024007fb88b672f4c7
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
     if request.method == 'POST':
