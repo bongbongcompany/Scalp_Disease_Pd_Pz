@@ -1,7 +1,6 @@
 # 1. 표준 라이브러리
 import os
 import json
-<<<<<<< HEAD
 
 # 2. 외부 라이브러리 (pip install)
 import pandas as pd
@@ -14,14 +13,12 @@ from ..data_util import (load_models, encode_img, encode_meta,
                          predicts, load_places_data)
 from ..db import auth_util
 from ..utils.email_util import send_email_code, send_temp_password_email
-=======
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
 from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products,get_favorite, get_cart,set_user_info
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
->>>>>>> fef4306f99992df561d829393285ab0ce362cb63
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
