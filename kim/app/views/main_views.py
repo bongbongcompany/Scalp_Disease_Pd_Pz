@@ -2,11 +2,8 @@
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
-<<<<<<< HEAD
 from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user 
-=======
 from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user , set_user_info
->>>>>>> 4b223d3d6515123e6e264247a080a987426b6a21
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -189,33 +186,37 @@ def find_pwd():
 
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
-    print("비밀번호 변경 요청")
+    user = session.get('user')
+    if not user:
+        flash('사용자 정보를 찾을 수 없습니다.', 'error')
+        return redirect(url_for('main.login'))
+    
+    user_info = get_user_info(user.get('user_id'))
+
     form = request.form
-    current_pwd = form.get('current_pwd')
-    new_pwd = form.get('new_pwd')
-    confirm_pwd = form.get('confirm_pwd')
+    before_pwd = (form.get('before_pwd') or '').strip()
+    user_pwd     = (form.get('user_pwd') or '').strip()
+    user_pwd_confirm = (form.get('user_pwd_confirm') or '').strip()
 
-    pwd_errors = validate_form({'user_pwd': new_pwd, 'user_pwd_confirm': confirm_pwd})
+    # 1) 필드 단위 검증 (입력 칸 아래에 표시할 에러)
+    e = validate_form({'user_pwd': before_pwd})
+    errors = ({'before_pwd': e['user_pwd']} if e.get('user_pwd') else {})
+    errors.update(validate_form({'user_pwd': user_pwd, 'user_pwd_confirm': user_pwd_confirm}))
 
-    if pwd_errors.get('user_pwd'):
-        print("비밀번호 유효성 오류:", pwd_errors['user_pwd'])
-        flash(pwd_errors['user_pwd'], 'error')
-        return redirect(url_for('main.Mypage'))
-    if pwd_errors.get('user_pwd_confirm'):
-        print("비밀번호 확인 오류:", pwd_errors['user_pwd_confirm'])
-        flash(pwd_errors['user_pwd_confirm'], 'error')
-        return redirect(url_for('main.Mypage'))
+    if errors:
+        # 같은 페이지에서 바로 에러를 보여주기 위해 렌더링 (리다이렉트 X)
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
 
-    user = get_user_info(session.get('user', {}).get('user_id'))
-    if not user or not check_password(current_pwd, user.get('user_pwd')):
-        print("현재 비밀번호가 올바르지 않음")
-        flash('현재 비밀번호가 올바르지 않습니다.', 'error')
-        return redirect(url_for('main.Mypage'))
+    # 2) 현재 비밀번호 확인 (DB의 해시로 검증)
+    if not check_password(before_pwd, user_info['user_pwd']):
+        # 현재 비밀번호가 틀린 것도 해당 입력칸 아래에 붙이기
+        errors = {'before_pwd': '현재 비밀번호가 올바르지 않습니다.'}
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
 
-    update_user_password(user['user_id'], new_pwd)
+    # 3) 비밀번호 변경
+    update_user_password(user_info['user_id'], user_pwd)
 
-
-    print("비밀번호 변경 성공")
+    # 4) 성공 flash → 상단에 초록 박스로 노출
     flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
     return redirect(url_for('main.Mypage'))
 
