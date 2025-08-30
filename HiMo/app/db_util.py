@@ -12,12 +12,11 @@ import re
 # }
 
 loginData = {
-    'host': '127.0.0.1',  # 또는 'localhost'
+    'host': '192.168.0.36',
     'port': 3306,
-    'user': 'root', # 네 로컬 DB의 사용자 이름 (보통 'root')
-    'passwd': 'wndns123.',
-    'database': 'HiMo_db2', # 2단계에서 새로 만든 데이터베이스 이름
-    'charset': 'utf8'
+    'user': 'HiMo',
+    'passwd': '1234',
+    'database': 'himo_db',
 }
 
 def get_connection():

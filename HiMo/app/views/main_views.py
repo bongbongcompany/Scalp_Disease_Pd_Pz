@@ -1,26 +1,12 @@
 # app/views/main_views.py
 from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
-from ..data_util import (
-    load_models,
-    encode_img,
-    encode_meta,
-    predicts,
-    load_places_data
-)
-# 추가된 부분 1: 필요한 모듈 import
+from flask_login import login_required, current_user, login_user
+from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
+from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user, get_all_products
+from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
+from PIL import Image, UnidentifiedImageError
 import random
 import string
-from ..utils import email_util
-from ..db import auth_util
-from .. import User
-from flask import request, jsonify
-from flask_login import login_required, current_user, login_user
-# app/views/main_views.py
-
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user, set_user_info, get_all_products
-# 추가된 부분 1: email_util에서 함수 추가 import
-from ..email_util import send_email_code, verify_email_code, send_temp_password_email, clear_email_code
-from PIL import Image, UnidentifiedImageError
 
 bp = Blueprint('main', __name__, url_prefix='/')
 
@@ -207,100 +193,71 @@ def add_cart():
 
 @bp.route('/Mypage/')
 def Mypage():
-    if 'user' not in session:
+    user = session.get('user')
+    if not user:
         return redirect(url_for('main.login'))
 
-    user_id = session['user']['user_id']
-    
-    user_info = get_user_info(user_id)
-    favorites = auth_util.get_favorite(user_id)
-    # cart = get_cart(user_id)  <-- 이 줄을 삭제하거나 주석 처리합니다.
-
-    return render_template(
-        'pages/Mypage.html',
-        user=user_info,
-        favorites=favorites,
-        cart=[]  # <-- cart에 빈 리스트를 전달합니다.
-    )
+    return render_template('pages/Mypage.html', user=user)
 
 @bp.route('/change-password/', methods=['POST'])
-@login_required
 def change_password():
-    # --- 👇 디버깅용 코드 시작 ---
-    print("\n--- [DEBUG] 'change_password' 함수 시작 ---")
-    
-    form = request.form
-    current_pwd = form.get('current_pwd')
-    new_pwd = form.get('new_pwd')
-    confirm_pwd = form.get('confirm_pwd')
-    
-    print(f"1. 폼 데이터 받음: 현재({current_pwd}), 새 비번({new_pwd}), 확인({confirm_pwd})")
-
-    if not session.get('user'):
-        print("!!! 치명적 오류: 세션에 'user' 정보가 없음!")
-        flash('로그인 정보가 올바르지 않습니다. 다시 로그인해주세요.', 'error')
-        return redirect(url_for('main.login'))
-
-    user_id = session.get('user')['user_id']
-    print(f"2. 세션에서 사용자 ID 가져옴: {user_id}")
-
-    user = auth_util.get_user_info(user_id)
-    print(f"3. DB에서 사용자 정보 조회 결과: {'성공' if user else '실패 (사용자 없음)'}")
-
+    user = session.get('user')
     if not user:
-        print("!!! 검증 실패: DB에 해당 사용자가 없음")
         flash('사용자 정보를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('main.Mypage'))
-        
-    is_password_correct = auth_util.check_password(current_pwd, user['user_pwd'])
-    print(f"4. 현재 비밀번호 일치 여부 확인: {is_password_correct}")
-
-    if not is_password_correct:
-        print("!!! 검증 실패: 현재 비밀번호가 일치하지 않음")
-        flash('현재 비밀번호가 일치하지 않습니다.', 'error')
-        return redirect(url_for('main.Mypage'))
-
-    if not new_pwd:
-        print("!!! 검증 실패: 새 비밀번호가 입력되지 않음")
-        flash('새 비밀번호를 입력해주세요.', 'error')
-        return redirect(url_for('main.Mypage'))
-
-    if new_pwd != confirm_pwd:
-        print("!!! 검증 실패: 새 비밀번호와 확인이 일치하지 않음")
-        flash('새 비밀번호가 일치하지 않습니다.', 'error')
-        return redirect(url_for('main.Mypage'))
+        return redirect(url_for('main.login'))
     
-    print("5. 모든 검증 통과! 비밀번호 업데이트를 시도합니다.")
-    try:
-        auth_util.update_user_password(user_id, new_pwd)
-        print("6. 성공! DB 업데이트 함수 실행 완료.")
-        flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
-    except Exception as e:
-        print(f"!!! DB 오류: 업데이트 중 예외 발생 - {e}")
-        flash('비밀번호 변경 중 오류가 발생했습니다.', 'error')
+    user_info = get_user_info(user.get('user_id'))
 
-    print("--- [DEBUG] 'change_password' 함수 종료 ---\n")
+    form = request.form
+    before_pwd = (form.get('before_pwd') or '').strip()
+    user_pwd     = (form.get('user_pwd') or '').strip()
+    user_pwd_confirm = (form.get('user_pwd_confirm') or '').strip()
+
+    # 1) 필드 단위 검증 (입력 칸 아래에 표시할 에러)
+    e = validate_form({'user_pwd': before_pwd})
+    errors = ({'before_pwd': e['user_pwd']} if e.get('user_pwd') else {})
+    errors.update(validate_form({'user_pwd': user_pwd, 'user_pwd_confirm': user_pwd_confirm}))
+
+    if errors:
+        # 같은 페이지에서 바로 에러를 보여주기 위해 렌더링 (리다이렉트 X)
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
+
+    # 2) 현재 비밀번호 확인 (DB의 해시로 검증)
+    if not check_password(before_pwd, user_info['user_pwd']):
+        # 현재 비밀번호가 틀린 것도 해당 입력칸 아래에 붙이기
+        errors = {'before_pwd': '현재 비밀번호가 올바르지 않습니다.'}
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
+
+    # 3) 비밀번호 변경
+    update_user_password(user_info['user_id'], user_pwd)
+
+    # 4) 성공 flash → 상단에 초록 박스로 노출
+    flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
     return redirect(url_for('main.Mypage'))
-
-
-# app/views/main_views.py
 
 @bp.route('/delete-account/', methods=['POST'])
 def delete_account():
-    if 'user_id' not in session:
+    user = session.get('user')
+    if not user:
+        flash('사용자 정보를 찾을 수 없습니다.', 'error')
         return redirect(url_for('main.login'))
+    
+    user_info = get_user_info(user.get('user_id'))
+    user_pwd     = (request.form.get('user_pwd') or '').strip()
 
-    password = request.form.get('password')
-    user = get_user_info(session['user_id'])
+    errors = validate_form({'user_pwd': user_pwd})
+    if errors:
+        errors['user_pwd_delete'] = errors.pop('user_pwd')
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
 
-    if not user or not check_password(password, user.get('password')):
+    if not check_password(user_pwd, user_info.get('user_pwd')):
         flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
-    delete_user(session['user_id'])
+    delete_user(user.get('user_id'))
     
     session.clear()
-    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.', 'success')
+    flash('회원 탈퇴가 완료되었습니다.', 'success')
     return redirect(url_for('main.index'))
 # --- 인증 관련 라우트 ---
 
@@ -308,30 +265,25 @@ def delete_account():
 def login():
     if request.method == 'POST':
         form = request.form
-        user_id = form.get('user_id')
-        user_pwd = form.get('user_pwd')
+        errors = validate_form(form)
+        if errors:
+            return render_template('pages/login.html', errors=errors, values=form)
 
-        user_info = auth_util.get_user_info(user_id)
+        user = get_user_info(request.form.get('user_id'))
+        if not user:
+            errors={'user_id': '존재하지 않는 아이디입니다.'}
+            return render_template('pages/login.html', errors=errors, values=form)
 
-        if user_info and auth_util.check_password(user_pwd, user_info['user_pwd']):
-            # 1. User 객체 생성
-            user_obj = User(user_id=user_info['user_id'])
+        if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
+            errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
+            return render_template('pages/login.html', errors=errors, values=form)
+        # 정보 저장 - 로그인 유지
+        session.clear()
+        session['user'] = user
 
-            # 2. [가장 중요!] Flask-Login에게 공식적으로 로그인 상태임을 알림
-            login_user(user_obj)
+        return redirect(url_for('main.index'))
 
-            # 참고: 이제 session['user']는 꼭 필요하지 않을 수 있지만, 다른 곳에서 사용한다면 유지
-            session['user'] = {
-                'user_id': user_info['user_id'],
-                'email': user_info['email']
-            }
-
-            return redirect(url_for('main.index'))
-        else:
-            flash('아이디 또는 비밀번호가 올바르지 않습니다.', 'error')
-            return render_template('pages/login.html', values=form)
-
-    return render_template('pages/login.html', values={})
+    return render_template('pages/login.html', errors={}, values={})
 
 @bp.route('/signup/', methods=['GET', 'POST'])
 def signup():
