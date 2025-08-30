@@ -83,7 +83,7 @@
         </div>
         <div class="field">
             <label for="user-email">이메일</label>
-            <input type="email" id="user-email" value="{{ user.email or '로그인 정보 없음' }}" readonly>
+            <input type="email" id="user-email" value="{{ user.email or user.user_email or '로그인 정보 없음' }}" readonly>
         </div>
     </div>
 
@@ -153,16 +153,25 @@
         <h3>비밀번호 변경</h3>
         <form method="post" action="{{ url_for('main.change_password') }}">
             <div class="field">
-                <label for="current-pwd">현재 비밀번호</label>
-                <input type="password" name="current_pwd" id="current-pwd" required autocomplete="current-password">
+                <label for="before-pwd">현재 비밀번호</label>
+                <input type="password" name="before_pwd" id="before-pwd" required autocomplete="current-password">
+                {% if errors is defined and errors.get('before_pwd') %}
+                    <p class="text-danger">{{ errors['before_pwd'] }}</p>
+                {% endif %}
             </div>
             <div class="field">
-                <label for="new-pwd">새 비밀번호</label>
-                <input type="password" name="new_pwd" id="new-pwd" required autocomplete="new-password" >
+                <label for="user-pwd">새 비밀번호</label>
+                <input type="password" name="user_pwd" id="user-pwd" required autocomplete="new-password">
+                {% if errors is defined and errors.get('user_pwd') %}
+                    <p class="text-danger">{{ errors['user_pwd'] }}</p>
+                {% endif %}
             </div>
             <div class="field">
-                <label for="confirm-pwd">새 비밀번호 확인</label>
-                <input type="password" name="confirm_pwd" id="confirm-pwd" required autocomplete="new-password">
+                <label for="user-pwd-confirm">새 비밀번호 확인</label>
+                <input type="password" name="user_pwd_confirm" id="user-pwd-confirm" required autocomplete="new-password">
+                {% if errors is defined and errors.get('user_pwd_confirm') %}
+                    <p class="text-danger">{{ errors['user_pwd_confirm'] }}</p>
+                {% endif %}
             </div>
             <ul class="actions">
                 <li><button type="submit" class="button">비밀번호 변경</button></li>
