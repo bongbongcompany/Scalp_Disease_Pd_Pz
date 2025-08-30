@@ -2,7 +2,11 @@
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
+<<<<<<< HEAD
 from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user 
+=======
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user , set_user_info
+>>>>>>> 4b223d3d6515123e6e264247a080a987426b6a21
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.

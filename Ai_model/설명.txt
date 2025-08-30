@@ -1,0 +1,7 @@
+model1_train.py : 미세각질 모델 학습
+model2_train.py : 피지과다 모델 학습
+model3_train.py : 모낭사이홍반 모델 학습
+model4_train.py : 모낭홍반농포 모델 학습
+model5_train.py : 비듬 모델용 모델 학습
+model6_train.py : 탈모 모델용 모델 학습
+소스 내의 데이터 저장 위치를 조절 학습 진행 해야합니다

@@ -1,5 +1,5 @@
 # app/views/main_views.py
-from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session
+from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
 from ..data_util import (
     load_models,
     encode_img,
@@ -7,6 +7,8 @@ from ..data_util import (
     predicts,
     load_places_data
 )
+import random
+import string
 from ..utils import auth_util, email_util
 import os
 import pandas as pd
@@ -14,8 +16,8 @@ import json
 import csv
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password
-from ..email_util import send_email_code, verify_email_code, clear_email_code
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -52,6 +54,10 @@ def load_products():
 
 @bp.route('/')
 def index():
+    if session.get('user'):
+        print(session.get('user')['user_id'])
+    else:
+        print("No user in session.")
     return render_template('index.html')
 
 # --- pages 폴더 내의 페이지들 ---
@@ -124,15 +130,67 @@ def add_to_cart():
 
 @bp.route('/Mypage/')
 def Mypage():
-    return render_template('pages/Mypage.html')
+    user = session.get('user')
 
+    if not user:
+        print("사용자 정보가 세션에 없습니다. 로그인 페이지로 리디렉션합니다.")
+        return redirect(url_for('main.login'))
+
+    return render_template('pages/Mypage.html', user=user)
+
+@bp.route('/change-password/', methods=['POST'])
+def change_password():
+    # 1. 로그인 상태인지 확인
+    if 'user_id' not in session:
+        return redirect(url_for('main.login'))
+
+    # 2. 폼에서 데이터 가져오기
+    form = request.form
+    current_pwd = form.get('current_pwd')
+    new_pwd = form.get('new_pwd')
+    confirm_pwd = form.get('confirm_pwd')
+
+    if new_pwd != confirm_pwd:
+        flash('새 비밀번호가 일치하지 않습니다.', 'error')
+        return redirect(url_for('main.Mypage'))
+
+    user = get_user_info(session['user_id'])
+    if not user or not check_password(current_pwd, user.get('password')):
+        flash('현재 비밀번호가 올바르지 않습니다.', 'error')
+        return redirect(url_for('main.Mypage'))
+
+    update_user_password(session['user_id'], new_pwd)
+
+    flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
+    return redirect(url_for('main.Mypage'))
+
+
+# app/views/main_views.py
+
+@bp.route('/delete-account/', methods=['POST'])
+def delete_account():
+    if 'user_id' not in session:
+        return redirect(url_for('main.login'))
+
+    password = request.form.get('password')
+    user = get_user_info(session['user_id'])
+
+    if not user or not check_password(password, user.get('password')):
+        flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.', 'error')
+        return redirect(url_for('main.Mypage'))
+
+    delete_user(session['user_id'])
+    
+    session.clear()
+    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.', 'success')
+    return redirect(url_for('main.index'))
 # --- 인증 관련 라우트 ---
 
 @bp.route('/login/', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
         form = request.form
-        errors = validate_form(form) # user_id / user_pwd를 검사
+        errors = validate_form(form)
         if errors:
             return render_template('pages/login.html', errors=errors, values=form)
 
@@ -141,9 +199,14 @@ def login():
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
 
-        if not check_password(request.form.get('user_pwd',''), user['password']):
+        if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
+        # 정보 저장 - 로그인 유지
+        session.clear()
+        session['user'] = user
+
+        print(f"로그인 성공: {user['user_id']}")
 
         return redirect(url_for('main.index'))
 
@@ -206,34 +269,51 @@ def signup():
 @bp.route('/logout/')
 def logout():
     # 세션에서 사용자 정보 삭제
-    session.pop('user_id', None)
-    session.pop('user_name', None)
+    session.pop('user', None)
+    session.clear()
     return redirect(url_for('main.index'))
 
-# @bp.route('/verify/', methods=['GET', 'POST'])
-# def verify_email():
-#     if request.method == 'POST':
-#         email = request.form['email']
-#         code = request.form['code']
-#         user = auth_util.find_user_by_email(email)
+@bp.route('/find_pwd/', methods=['GET', 'POST'])
+def find_pwd():
+    if request.method == 'POST':
+        user_id = request.form.get('user_id')
+        email = request.form.get('email')
+        user = get_user_info(user_id)
+
+        if not user or user.get('email') != email:
+            flash('입력하신 정보와 일치하는 사용자가 없습니다.', 'error')
+            return redirect(url_for('main.find_pwd'))
+
+        temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
         
-#         if user and user['verification_code'] == code:
-#             auth_util.set_user_verified(email)
-#             # 인증 성공 시 로그인 페이지로 이동
-#             return redirect(url_for('main.login'))
-#         else:
-#             return "인증 코드가 올바르지 않습니다."
+        update_user_password(user_id, temp_password)
+        print(f"임시 비밀번호 생성: {temp_password}")
 
-#     email = request.args.get('email')
-#     return render_template('auth/verify.html', email=email)
+        is_sent, message = send_temp_password_email(email, temp_password)
 
-@bp.route('/find_ID/')
-def find_ID():
-    return render_template('pages/login_in/find_ID.html')
-
-@bp.route('/find_pwd/')
-def find_pwd():  # <-- 함수 이름을 find_pwd로 정확하게 수정
+        if is_sent:
+            flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
+            return redirect(url_for('main.login'))
+        else:
+            flash(message, 'error')
+            return redirect(url_for('main.find_pwd'))
+        
     return render_template('pages/login_in/find_pwd.html')
+
+@bp.route('/api/send-code', methods=['POST'])
+def send_code_api():
+    data = request.get_json()
+    email = data.get('email')
+
+    if not email:
+        return jsonify({'status': 'error', 'message': '이메일 주소를 입력하세요.'}), 400
+
+    ok, msg = send_email_code(email) 
+    
+    if ok:
+        return jsonify({'status': 'success', 'message': msg})
+    else:
+        return jsonify({'status': 'error', 'message': msg}), 500
 
 # --- 질환 정보 페이지 라우트 ---
 

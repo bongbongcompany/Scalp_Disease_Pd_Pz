@@ -3,12 +3,21 @@ import pymysql
 import bcrypt
 import re
 
+# loginData = {
+#     'host': '192.168.0.13',
+#     'port': 3306,
+#     'user': 'HiMo',
+#     'passwd': '1234',
+#     'database': 'himo_db',
+# }
+
 loginData = {
-    'host': '192.168.0.13',
+    'host': '127.0.0.1',  # 또는 'localhost'
     'port': 3306,
-    'user': 'HiMo',
-    'passwd': '1234',
-    'database': 'himo_db',
+    'user': 'root', # 네 로컬 DB의 사용자 이름 (보통 'root')
+    'passwd': 'wndns123.',
+    'database': 'HiMo_db2', # 2단계에서 새로 만든 데이터베이스 이름
+    'charset': 'utf8'
 }
 
 def get_connection():
@@ -135,3 +144,31 @@ def get_all_products():
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql)
         return cur.fetchall()
+    # 장바구니 내꺼야 
+def get_cart(user_id: str):
+    sql = """
+        SELECT p.*
+        FROM cart c
+        JOIN products p ON c.product_id = p.product_id
+        WHERE c.user_id = %s
+    """
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+        return cur.fetchall()
+
+def add_to_cart(user_id: str, product_id: int):
+    sql = "INSERT IGNORE INTO cart (user_id, product_id) VALUES (%s, %s)"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id, product_id))
+
+def remove_from_cart(user_id: str, product_id: int):
+    sql = "DELETE FROM cart WHERE user_id = %s AND product_id = %s"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id, product_id))
+
+def get_product_id_by_name(product_name: str) -> int:
+    sql = "SELECT product_id FROM products WHERE product_name = %s"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (product_name,))
+        row = cur.fetchone()
+        return row['product_id'] if row else None
