@@ -1,8 +1,8 @@
 # app/views/main_views.py
 
-from flask import Blueprint, render_template, request, redirect, url_for, session
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user 
+from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user 
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -150,11 +150,11 @@ def signup():
 
 @bp.route('/Mypage/')
 def Mypage():
-    user_info = session.get('user')
-    if not user_info:
+    user = session.get('user')
+    if not user:
         return redirect(url_for('main.login'))
 
-    return render_template('pages/Mypage.html', user=user_info)
+    return render_template('pages/Mypage.html', user=user)
 
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
@@ -182,6 +182,57 @@ def find_pwd():
   #          return redirect(url_for('main.find_pwd'))
         
     return render_template('pages/find_pwd.html')
+
+@bp.route('/change-password/', methods=['POST'])
+def change_password():
+    print("비밀번호 변경 요청")
+    form = request.form
+    current_pwd = form.get('current_pwd')
+    new_pwd = form.get('new_pwd')
+    confirm_pwd = form.get('confirm_pwd')
+
+    pwd_errors = validate_form({'user_pwd': new_pwd, 'user_pwd_confirm': confirm_pwd})
+
+    if pwd_errors.get('user_pwd'):
+        print("비밀번호 유효성 오류:", pwd_errors['user_pwd'])
+        flash(pwd_errors['user_pwd'], 'error')
+        return redirect(url_for('main.Mypage'))
+    if pwd_errors.get('user_pwd_confirm'):
+        print("비밀번호 확인 오류:", pwd_errors['user_pwd_confirm'])
+        flash(pwd_errors['user_pwd_confirm'], 'error')
+        return redirect(url_for('main.Mypage'))
+
+    user = get_user_info(session.get('user', {}).get('user_id'))
+    if not user or not check_password(current_pwd, user.get('user_pwd')):
+        print("현재 비밀번호가 올바르지 않음")
+        flash('현재 비밀번호가 올바르지 않습니다.', 'error')
+        return redirect(url_for('main.Mypage'))
+
+    update_user_password(user['user_id'], new_pwd)
+
+
+    print("비밀번호 변경 성공")
+    flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
+    return redirect(url_for('main.Mypage'))
+
+@bp.route('/delete-account/', methods=['POST'])
+def delete_account():
+    user = session.get('user')
+    if not user:
+        return redirect(url_for('main.login'))
+
+    user_pwd = request.form.get('user_pwd')
+
+    if not check_password(user_pwd, user.get('user_pwd')):
+        flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.', 'error')
+        return redirect(url_for('main.Mypage'))
+
+    delete_user(user.get('user_id'))
+    
+    session.clear()
+    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.', 'success')
+    return redirect(url_for('main.index'))
+
 
 @bp.route('/logout/')
 def logout():
