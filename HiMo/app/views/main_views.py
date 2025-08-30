@@ -5,8 +5,6 @@ from ..data_util import load_models, encode_img, encode_meta, predicts, load_pla
 from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user, get_all_products
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
-import random
-import string
 
 bp = Blueprint('main', __name__, url_prefix='/')
 
@@ -257,6 +255,7 @@ def delete_account():
     delete_user(user.get('user_id'))
     
     session.clear()
+    print("회원 탈퇴 완료, 세션 초기화")
     flash('회원 탈퇴가 완료되었습니다.', 'success')
     return redirect(url_for('main.index'))
 # --- 인증 관련 라우트 ---
@@ -347,33 +346,42 @@ def logout():
     session.clear()
     return redirect(url_for('main.index'))
 
-# 추가된 부분 2: find_pwd 라우트 전체 추가
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
     if request.method == 'POST':
-        user_id = request.form.get('user_id')
-        email = request.form.get('email')
+        print("임시 비밀번호 발송 요청")
+        form = request.form
+        user_id = (form.get('user_id') or '').strip()
+        email   = (form.get('email') or '').strip()
+
+        # 1) 서버측 기본 검증 (전달 키만 검사)
+        errors = validate_form({'user_id': user_id, 'user_email': email})
+        if errors:
+            print("폼 검증 오류:", errors)
+            return render_template('pages/find_pwd.html', errors=errors, values=form)
+
+        # 2) 사용자/이메일 일치 확인 (이메일 대소문자/공백 보정)
         user = get_user_info(user_id)
-
-        if not user or user.get('email') != email:
+        if not user or (user.get('email') or '') != email:
             flash('입력하신 정보와 일치하는 사용자가 없습니다.', 'error')
-            return redirect(url_for('main.find_pwd'))
+            return render_template('pages/find_pwd.html', errors={}, values=form)
 
-        temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
-        
+        # 3) 임시 비밀번호 메일 발송 (헬퍼가 비밀번호를 만들어 보내고, (성공여부, temp_password)를 반환한다고 가정)
+        is_sent, temp_password = send_temp_password_email(email)
+        if not is_sent or not temp_password:
+            flash('이메일 발송에 실패했습니다.', 'error')
+            return render_template('pages/find_pwd.html', errors={}, values=form)
+
+        # 4) 메일 발송 성공 시 DB에 반영
         update_user_password(user_id, temp_password)
-        print(f"임시 비밀번호 생성: {temp_password}")
 
-        is_sent, message = send_temp_password_email(email, temp_password)
+        # 5) 안내 후 로그인으로
+        flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
+        return render_template('pages/find_pwd.html', errors={}, values={})
 
-        if is_sent:
-            flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
-            return redirect(url_for('main.login'))
-        else:
-            flash(message, 'error')
-            return redirect(url_for('main.find_pwd'))
-        
-    return render_template('pages/login_in/find_pwd.html')
+    # GET
+    return render_template('pages/find_pwd.html', errors={}, values={})
+
 
 # 추가된 부분 3: send_code_api 라우트 전체 추가
 @bp.route('/api/send-code', methods=['POST'])

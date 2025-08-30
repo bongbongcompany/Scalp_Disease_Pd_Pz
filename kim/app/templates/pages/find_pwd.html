@@ -3,14 +3,18 @@
 
 <div class="login-page-wrapper" style="max-width: 460px; margin: 40px auto 0 auto;">
 
-  <div style="text-align: center;"><h1>비밀번호 찾기</h1>
-  </div>
+  <div style="text-align: center;"><h1>비밀번호 찾기</h1></div>
 
   <hr class="major" />
 
   <div class="login-form-container" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 35px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
 
-    <form method="post" action="{{ url_for('main.find_pwd') }}">
+    {# ✅ 여기에 즉시 띄울 안내 메시지가 들어갑니다. #}
+    <div id="pre-send-msg" style="display:none; margin-bottom: 12px; padding:10px; border-radius:6px;
+                                  background:#eef6ff; color:#0b61a4; border:1px solid #cfe4ff; text-align:center; font-weight:600;"
+         aria-live="polite"></div>
+
+    <form id="findpwd-form" method="post" action="{{ url_for('main.find_pwd') }}">
       <div style="margin-bottom: 15px;">
         <input
           type="text"
@@ -31,11 +35,17 @@
       </div>
 
       <div>
-        <input
-          type="submit" value="임시 비밀번호 발송" class="button" style="width: 100%; padding: 15px; line-height: normal; font-size: 1.3em; font-weight: bold; color: #fff; border: none; border-radius: 6px; cursor: pointer;" />
+        <button
+          id="findpwd-submit"
+          type="submit"
+          class="button"
+          style="width: 100%; padding: 15px; line-height: normal; font-size: 1.3em; font-weight: bold; color: #fff; border: none; border-radius: 6px; cursor: pointer;">
+          임시 비밀번호 발송
+        </button>
       </div>
     </form>
 
+    {# 서버 flash 메시지 (성공/에러)는 아래에 기존대로 표시됩니다.) #}
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         {% for category, message in messages %}
@@ -49,5 +59,29 @@
   </div>
 
 </div>
+
+{# ✅ 전송 직전에 즉시 메시지 표시 (폼 제출은 그대로 진행) #}
+<script>
+  (function () {
+    var form = document.getElementById('findpwd-form');
+    var btn  = document.getElementById('findpwd-submit');
+    var msg  = document.getElementById('pre-send-msg');
+
+    form.addEventListener('submit', function () {
+      // 필수값 간단 체크(프론트) — 비어있으면 즉시 안내만 하고, 브라우저의 기본 required가 막습니다.
+      var uid = document.getElementById('user_id').value.trim();
+      var email = document.getElementById('email').value.trim();
+      if (!uid || !email) return;
+
+      // ✅ 서버로 요청을 보내기 "직전"에 사용자에게 즉시 안내
+      msg.textContent = '비밀번호를 이메일로 전송했습니다';
+      msg.style.display = 'block';
+
+      // UX: 중복 클릭 방지
+      btn.disabled = true;
+      btn.style.opacity = 0.8;
+    }, { passive: true });
+  })();
+</script>
 
 {% endblock %}

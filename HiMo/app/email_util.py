@@ -51,10 +51,11 @@ def clear_email_code() -> None:
     session.pop(SESS_EMAIL, None)
     session.pop(SESS_CODE, None)
 
-def send_temp_password_email(to_email: str, temp_password: str) -> tuple[bool, str]:
+def send_temp_password_email(to_email: str) -> tuple[bool, str]:
     """
     지정된 이메일 주소로 임시 비밀번호를 발송합니다. (Flask-Mail 사용)
     """
+    temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
     try:
         # 이메일 제목과 HTML 본문 내용 설정
         subject = "[HiMo] 임시 비밀번호 안내"
@@ -81,8 +82,8 @@ def send_temp_password_email(to_email: str, temp_password: str) -> tuple[bool, s
             html=html_body
         )
         mail.send(msg)
-        return True, "임시 비밀번호가 성공적으로 발송되었습니다."
+        return True, temp_password
 
     except Exception as e:
         print(f"!!! 임시 비밀번호 이메일 발송 실패: {e}")
-        return False, "이메일 발송 중 오류가 발생했습니다. 관리자에게 문의하세요."
+        return False, temp_password
