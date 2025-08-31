@@ -59,8 +59,8 @@
 
       /* 추가된 부분 2: 드롭다운 CSS */
       .dropdown { position: relative; }
+
       .dropdown-menu {
-        display: none;
         position: absolute;
         right: 0;
         top: 100%;
@@ -70,14 +70,26 @@
         border-radius: 6px;
         padding: .5em 0;
         z-index: 1000;
+
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(5px);
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
       }
-      .dropdown:hover .dropdown-menu { display: block; }
+
+      .dropdown:hover .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
       .dropdown-menu a {
         display: block;
         padding: .6em 1em;
         color: inherit;
       }
-      .dropdown-menu a:hover { background: #f5f5f5; }
+
+      .dropdown-menu a:hover {background: #f5f5f5;}
     </style>
   </head>
 
@@ -107,7 +119,7 @@
                     <a href="{{ url_for('main.Mypage') }}" class="no-underline">
                       <i class="icon solid fa-user fa-lg"></i>
                       <span style="font-size: 1.1em; margin-left: 0.5em; vertical-align: middle;">
-                        내 정보
+                        내 정보 보기
                       </span>
                     </a>
                   </li>
