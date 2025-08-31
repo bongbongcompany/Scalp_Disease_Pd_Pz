@@ -30,7 +30,7 @@
     .upload-text { color: #ef8376; font-weight: bold; font-size: 1.1em; margin-top: 10px; z-index: 1; }
     .image-upload-box input[type="file"] { display: none; }
     .image-upload-box .icon { font-size: 3em; color: #ef8376; z-index: 1; }
-    .predict-button { background-color: #ef8376; color: white; border-radius: 8px; font-size: 1.3em; font-weight: bold; border: none; cursor: pointer; transition: background-color 0.3s ease; width: 100%; }
+    .predict-button { color: white; border-radius: 8px; font-size: 1.3em; font-weight: bold; border: none; cursor: pointer; transition: background-color 0.3s ease; width: 100%; margin-top: auto; }
     .predict-button:hover { background-color: #fae3e3; }
     .predict-button[disabled] { opacity: 0.7; cursor: not-allowed; }
     .results-section { margin-top: 50px; padding: 40px; background-color: #f8f8f8; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); }
@@ -110,6 +110,7 @@
                 <h2>두피 이미지 업로드</h2>
                 <label for="image-upload-input" class="image-upload-box">
                     {% if image_url %}
+                    <input id="image-upload-input" name="image" type="file" accept="image/*" required>
                         <img id="image-preview" src="{{ image_url }}" alt="두피 이미지 미리보기">
                     {% else %}
                         <i class="icon solid fa-camera"></i>
