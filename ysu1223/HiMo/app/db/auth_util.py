@@ -1,78 +1,126 @@
 import bcrypt
-# 같은 폴더에 있는 db_util.py 파일에서 필요한 함수들을 가져옵니다.
-from .db_util import fetchone, execute, get_connection # <--- 이 부분을 수정!
-from flask_login import UserMixin
 import re
+from .db_util import get_connection # 👈 1단계: import 수정
 
 def hash_password(password):
     """비밀번호를 해싱합니다."""
-    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
 def check_password(password, hashed_password):
-    """비밀번호가 일치하는지 확인합니다."""
-    if isinstance(hashed_password, str):
-        hashed_password = hashed_password.encode('utf-8')
-    return bcrypt.checkpw(password.encode('utf-8'), hashed_password)
+    """비밀번호가 맞는지 확인합니다."""
+    return bcrypt.checkpw(password.encode('utf-8'), hashed_password.encode('utf-8'))
 
-def insert_user(user_id, user_name, hashed_password, email, verification_code):
-    """사용자 정보와 인증 코드를 DB에 저장합니다."""
-    sql = """
-        INSERT INTO users (user_id, user_name, password, email, verification_code, is_verified)
-        VALUES (%s, %s, %s, %s, %s, FALSE)
-    """
-    execute(sql, (user_id, user_name, hashed_password, email, verification_code))
-    return True
+def get_user_info(user_id):
+    """사용자 ID로 사용자 정보를 가져옵니다."""
+    # 👇 2단계: 'with get_connection()...' 구문으로 올바르게 DB 사용
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM users WHERE user_id = %s"
+            cursor.execute(sql, (user_id,))
+            user = cursor.fetchone()
+    return user
+
+def validate_form(form):
+    """회원가입 폼 유효성을 검사합니다."""
+    errors = {}
+    user_id = form.get('user_id', '').strip()
+    user_pwd = form.get('user_pwd', '')
+    user_pwd_confirm = form.get('user_pwd_confirm', '')
+    user_email = form.get('user_email', '').strip()
+
+    if not user_id: errors['user_id'] = '아이디를 입력하세요.'
+    if not user_pwd: errors['user_pwd'] = '비밀번호를 입력하세요.'
+    if user_pwd != user_pwd_confirm: errors['user_pwd_confirm'] = '비밀번호가 일치하지 않습니다.'
+    if not re.match(r"[^@]+@[^@]+\.[^@]+", user_email): errors['user_email'] = '유효한 이메일 주소를 입력하세요.'
+
+    return errors
+
+def check_id(user_id):
+    """사용자 ID가 이미 존재하는지 확인합니다."""
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            sql = "SELECT user_id FROM users WHERE user_id = %s"
+            cursor.execute(sql, (user_id,))
+            result = cursor.fetchone()
+    return result is not None
 
 def create_user(form):
-    """폼 데이터로 새 사용자를 생성하고 성공 여부를 반환합니다."""
+    """폼 데이터로 새 사용자를 생성합니다."""
     user_id = form.get('user_id')
     user_pwd = form.get('user_pwd')
     user_email = form.get('user_email')
-
-    # 모든 필드가 있는지 다시 한번 확인
-    if not all([user_id, user_pwd, user_email]):
-        return False
-
-    # 비밀번호 해싱
     hashed_password = hash_password(user_pwd)
-
+    
     try:
         with get_connection() as conn:
             with conn.cursor() as cursor:
-                # users 테이블에 새로운 사용자 정보를 삽입
-                sql = """
-                    INSERT INTO users (user_id, user_pwd, email) 
-                    VALUES (%s, %s, %s) 
-                """
-                # user_id가 이미 존재하면 DB 제약 조건에 의해 예외가 발생함
+                sql = "INSERT INTO users (user_id, user_pwd, email) VALUES (%s, %s, %s)"
                 cursor.execute(sql, (user_id, hashed_password, user_email))
             conn.commit()
-        return True  # 성공적으로 추가되면 True 반환
+        return True
     except Exception as e:
-        # DB 오류 (예: user_id 중복) 발생 시
         print(f"Error in create_user: {e}")
-        return False # 실패 시 False 반환
+        return False
 
-def find_user_by_email(email):
-    """이메일로 사용자를 찾습니다."""
-    sql = "SELECT * FROM users WHERE email = %s"
-    return fetchone(sql, (email,))
+def update_user_password(user_id, new_password):
+    """사용자의 비밀번호를 업데이트합니다."""
+    hashed_password = hash_password(new_password)
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            sql = "UPDATE users SET user_pwd = %s WHERE user_id = %s"
+            cursor.execute(sql, (hashed_password, user_id))
+        conn.commit()
 
-def set_user_verified(email):
-    """사용자의 is_verified 상태를 TRUE로 변경하고 인증 코드를 삭제합니다."""
-    sql = "UPDATE users SET is_verified = TRUE, verification_code = NULL WHERE email = %s"
-    execute(sql, (email,))
-    return True
+def delete_user(user_id):
+    """사용자를 삭제합니다."""
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            # 찜 목록 등 다른 테이블의 관련 데이터도 함께 삭제해야 할 수 있음
+            sql_fav = "DELETE FROM favorites WHERE user_id = %s"
+            cursor.execute(sql_fav, (user_id,))
+            sql_user = "DELETE FROM users WHERE user_id = %s"
+            cursor.execute(sql_user, (user_id,))
+        conn.commit()
 
-class User(UserMixin):
-    def __init__(self, user_id, email):
-        self.id = user_id  # Flask-Login에서 사용되는 고유 ID
-        self.email = email
+def get_favorite(user_id):
+    """사용자의 찜 목록을 가져옵니다."""
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            sql = """
+                SELECT p.name 
+                FROM favorites f
+                JOIN products p ON f.product_id = p.product_id
+                WHERE f.user_id = %s
+            """
+            cursor.execute(sql, (user_id,))
+            favorites = [item['name'] for item in cursor.fetchall()]
+    return favorites
 
-def load_user(user_id):
-    """Flask-Login이 세션에서 사용자 ID를 통해 사용자 객체를 로드하는 함수"""
-    sql = "SELECT * FROM users WHERE user_id = %s"
-    user_data = fetchone(sql, (user_id,))
-    if user_data:
-        return User(user_data['user_id'], user_data['email'])
-    return None
+def set_favorite(user_id, product_name):
+    """사용자의 찜 목록을 추가/삭제합니다."""
+    status = ''
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            sql_check = "SELECT * FROM favorites WHERE user_id = %s AND product_name = %s"
+            cursor.execute(sql_check, (user_id, product_name))
+            is_exist = cursor.fetchone()
+            
+            if is_exist:
+                sql_delete = "DELETE FROM favorites WHERE user_id = %s AND product_name = %s"
+                cursor.execute(sql_delete, (user_id, product_name))
+                status = 'removed'
+            else:
+                sql_insert = "INSERT INTO favorites (user_id, product_name) VALUES (%s, %s)"
+                cursor.execute(sql_insert, (user_id, product_name))
+                status = 'added'
+        conn.commit()
+    return status
+
+def get_all_products():
+    """모든 상품 정보를 가져옵니다."""
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM products"
+            cursor.execute(sql)
+            products = cursor.fetchall()
+    return products
