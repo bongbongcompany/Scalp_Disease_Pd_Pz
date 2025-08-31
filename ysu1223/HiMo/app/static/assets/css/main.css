@@ -1,4 +1,4 @@
-/* @import url(fontawesome-all.min.css); */
+@import url(fontawesome-all.min.css);
 @import url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansTTF.css');
 @import url("https://fonts.googleapis.com/css?family=Open+Sans:400,600,400italic,600italic|Roboto+Slab:400,700");
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
@@ -2550,7 +2550,6 @@ button,
 
 /* 로그아웃 dropdown */
 .dropdown-menu {
-    display: none;
     position: absolute;
     background: white;
     padding: 10px;
@@ -2559,10 +2558,17 @@ button,
     border-radius: 5px;
     margin-top: 5px;
     z-index: 1000;
+
+    opacity: 0;               /* 안 보이게 */
+    visibility: hidden;       /* 화면에서 감춤 */
+    transform: translateY(5px); /* 살짝 아래에서 올라오는 효과 */
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
 }
 
 .dropdown:hover .dropdown-menu {
-    display: block;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 .dropdown-menu li a {

@@ -1,8 +1,8 @@
 # app/views/main_views.py
 
-from flask import Blueprint, render_template, request, redirect, url_for, session
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user , set_user_info
+from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_id, check_password, update_user_password, delete_user 
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 
 # 'main'이라는 이름의 블루프린트 객체를 생성합니다.
@@ -100,61 +100,80 @@ def signup():
         form = request.form
 
         if form.get('action') == 'send_code':
-            print("이메일 인증코드 발송 요청")
-            email = (form.get('user_email') or '').strip()
-            email_errors = validate_form({'user_email': email})  # ✅ dict 확실히
-            print(email_errors)
-            if email_errors:
+            # ✅ 아이디/이메일 입력값
+            user_id = (form.get('user_id') or '').strip()
+            email   = (form.get('user_email') or '').strip()
+
+            # 1) 형식 검증 (전달한 키만 검사)
+            errors = {}
+            errors.update(validate_form({'user_id': user_id}))
+            errors.update(validate_form({'user_email': email}))
+
+            # 2) 아이디 중복 검사 (형식 OK일 때만)
+            if not errors and check_id(user_id):
+                errors['user_id'] = '이미 사용 중인 아이디입니다.'
+
+            # 3) 에러 있으면 같은 화면에서 표시
+            if errors:
                 return render_template('pages/signup.html',
-                                        errors=email_errors,
-                                        values=form,
-                                        is_email_verified=False)
-            ok, msg = send_email_code(form.get('user_email'))
-            print(f"이메일 인증 전송({ok}): " + msg)
+                                       errors=errors,
+                                       values=form,
+                                       is_email_verified=False)
+
+            # 4) 인증코드 발송
+            ok, msg = send_email_code(email)
+            print(f"이메일 인증 전송({ok}): {msg}")
             if not ok:
                 return render_template('pages/signup.html',
-                                        errors={'user_email': msg},
-                                        values=form,
-                                        is_email_verified=False)
+                                       errors={'user_email': msg},
+                                       values=form,
+                                       is_email_verified=False)
+
+            # 성공: 값 유지하고 다음 단계 진행
             return render_template('pages/signup.html',
-                                    errors={},
-                                    values=form,
-                                    is_email_verified=False)
+                                   errors={},
+                                   values=form,
+                                   is_email_verified=False)
+
         if form.get('action') == 'signup':
             print("회원가입 요청")
             errors = validate_form(form)
 
-            # 실제 세션과의 대조 → 인증 성공 여부 bool
+            # 이메일 인증 결과 반영
             ok, msg = verify_email_code(form.get('user_email'), form.get('email_code'))
-            print(f"이메일 인증 전송({ok}): " + msg)
+            print(f"이메일 인증 결과({ok}): {msg}")
             if not ok:
                 errors['email_code'] = msg
 
             if errors:
                 return render_template('pages/signup.html',
-                                    errors=errors,
-                                    values=form,
-                                    is_email_verified=ok)
+                                       errors=errors,
+                                       values=form,
+                                       is_email_verified=ok)
 
-            # DB 생성
+            # DB 생성 (중복일 경우 False 반환)
             if not create_user(form.get('user_id'), form.get('user_pwd'), form.get('user_email')):
                 return render_template('pages/signup.html',
-                                    errors={'user_id': '이미 사용 중인 아이디입니다.'},
-                                    values=form,
-                                    is_email_verified=ok)
+                                       errors={'user_id': '이미 사용 중인 아이디입니다.'},
+                                       values=form,
+                                       is_email_verified=ok)
 
             clear_email_code()
-            return redirect(url_for('main.login'))
+            return render_template('pages/signup.html',
+                                   errors={},
+                                   values={},
+                                   is_email_verified=False,
+                                   signup_success=True)
 
     return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
 
 @bp.route('/Mypage/')
 def Mypage():
-    user_info = session.get('user')
-    if not user_info:
+    user = session.get('user')
+    if not user:
         return redirect(url_for('main.login'))
 
-    return render_template('pages/Mypage.html', user=user_info)
+    return render_template('pages/Mypage.html', user=user)
 
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
@@ -182,6 +201,69 @@ def find_pwd():
   #          return redirect(url_for('main.find_pwd'))
         
     return render_template('pages/find_pwd.html')
+
+@bp.route('/change-password/', methods=['POST'])
+def change_password():
+    user = session.get('user')
+    if not user:
+        flash('사용자 정보를 찾을 수 없습니다.', 'error')
+        return redirect(url_for('main.login'))
+    
+    user_info = get_user_info(user.get('user_id'))
+
+    form = request.form
+    before_pwd = (form.get('before_pwd') or '').strip()
+    user_pwd     = (form.get('user_pwd') or '').strip()
+    user_pwd_confirm = (form.get('user_pwd_confirm') or '').strip()
+
+    # 1) 필드 단위 검증 (입력 칸 아래에 표시할 에러)
+    e = validate_form({'user_pwd': before_pwd})
+    errors = ({'before_pwd': e['user_pwd']} if e.get('user_pwd') else {})
+    errors.update(validate_form({'user_pwd': user_pwd, 'user_pwd_confirm': user_pwd_confirm}))
+
+    if errors:
+        # 같은 페이지에서 바로 에러를 보여주기 위해 렌더링 (리다이렉트 X)
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
+
+    # 2) 현재 비밀번호 확인 (DB의 해시로 검증)
+    if not check_password(before_pwd, user_info['user_pwd']):
+        # 현재 비밀번호가 틀린 것도 해당 입력칸 아래에 붙이기
+        errors = {'before_pwd': '현재 비밀번호가 올바르지 않습니다.'}
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
+
+    # 3) 비밀번호 변경
+    update_user_password(user_info['user_id'], user_pwd)
+
+    # 4) 성공 flash → 상단에 초록 박스로 노출
+    flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
+    return redirect(url_for('main.Mypage'))
+
+@bp.route('/delete-account/', methods=['POST'])
+def delete_account():
+    print("회원 탈퇴 요청 처리")
+    user = session.get('user')
+    if not user:
+        flash('사용자 정보를 찾을 수 없습니다.', 'error')
+        return redirect(url_for('main.login'))
+    
+    user_info = get_user_info(user.get('user_id'))
+    user_pwd     = (request.form.get('user_pwd') or '').strip()
+
+    errors = validate_form({'user_pwd': user_pwd})
+    if errors:
+        errors['user_pwd_delete'] = errors.pop('user_pwd')
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
+
+    if not check_password(user_pwd, user_info.get('user_pwd')):
+        flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.', 'error')
+        return redirect(url_for('main.Mypage'))
+
+    delete_user(user.get('user_id'))
+    
+    session.clear()
+    flash('회원 탈퇴가 완료되었습니다.', 'success')
+    return redirect(url_for('main.index'))
+
 
 @bp.route('/logout/')
 def logout():

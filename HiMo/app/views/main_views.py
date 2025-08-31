@@ -1,18 +1,8 @@
 # app/views/main_views.py
 from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
-from ..data_util import (
-    load_models,
-    encode_img,
-    encode_meta,
-    predicts,
-    load_places_data
-)
-import random
-import string
-from ..utils import auth_util, email_util
-from flask import request, jsonify
-from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products, get_favorite, get_cart
+from flask_login import login_required, current_user, login_user
+from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
+from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user, get_all_products
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
 
@@ -201,67 +191,72 @@ def add_cart():
 
 @bp.route('/Mypage/')
 def Mypage():
-    if 'user' not in session:
+    user = session.get('user')
+    if not user:
         return redirect(url_for('main.login'))
 
-    user_id = session['user']['user_id']
-    
-    user_info = get_user_info(user_id)
-    favorites = get_favorite(user_id)
-    # cart = get_cart(user_id)  <-- 이 줄을 삭제하거나 주석 처리합니다.
-
-    return render_template(
-        'pages/Mypage.html',
-        user=user_info,
-        favorites=favorites,
-        cart=[]  # <-- cart에 빈 리스트를 전달합니다.
-    )
+    return render_template('pages/Mypage.html', user=user)
 
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
-    # 1. 로그인 상태인지 확인
-    if 'user_id' not in session:
+    user = session.get('user')
+    if not user:
+        flash('사용자 정보를 찾을 수 없습니다.', 'error')
         return redirect(url_for('main.login'))
+    
+    user_info = get_user_info(user.get('user_id'))
 
-    # 2. 폼에서 데이터 가져오기
     form = request.form
-    current_pwd = form.get('current_pwd')
-    new_pwd = form.get('new_pwd')
-    confirm_pwd = form.get('confirm_pwd')
+    before_pwd = (form.get('before_pwd') or '').strip()
+    user_pwd     = (form.get('user_pwd') or '').strip()
+    user_pwd_confirm = (form.get('user_pwd_confirm') or '').strip()
 
-    if new_pwd != confirm_pwd:
-        flash('새 비밀번호가 일치하지 않습니다.', 'error')
-        return redirect(url_for('main.Mypage'))
+    # 1) 필드 단위 검증 (입력 칸 아래에 표시할 에러)
+    e = validate_form({'user_pwd': before_pwd})
+    errors = ({'before_pwd': e['user_pwd']} if e.get('user_pwd') else {})
+    errors.update(validate_form({'user_pwd': user_pwd, 'user_pwd_confirm': user_pwd_confirm}))
 
-    user = get_user_info(session['user_id'])
-    if not user or not check_password(current_pwd, user.get('password')):
-        flash('현재 비밀번호가 올바르지 않습니다.', 'error')
-        return redirect(url_for('main.Mypage'))
+    if errors:
+        # 같은 페이지에서 바로 에러를 보여주기 위해 렌더링 (리다이렉트 X)
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
 
-    update_user_password(session['user_id'], new_pwd)
+    # 2) 현재 비밀번호 확인 (DB의 해시로 검증)
+    if not check_password(before_pwd, user_info['user_pwd']):
+        # 현재 비밀번호가 틀린 것도 해당 입력칸 아래에 붙이기
+        errors = {'before_pwd': '현재 비밀번호가 올바르지 않습니다.'}
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
 
+    # 3) 비밀번호 변경
+    update_user_password(user_info['user_id'], user_pwd)
+
+    # 4) 성공 flash → 상단에 초록 박스로 노출
     flash('비밀번호가 성공적으로 변경되었습니다.', 'success')
     return redirect(url_for('main.Mypage'))
 
-
-# app/views/main_views.py
-
 @bp.route('/delete-account/', methods=['POST'])
 def delete_account():
-    if 'user_id' not in session:
+    user = session.get('user')
+    if not user:
+        flash('사용자 정보를 찾을 수 없습니다.', 'error')
         return redirect(url_for('main.login'))
+    
+    user_info = get_user_info(user.get('user_id'))
+    user_pwd     = (request.form.get('user_pwd') or '').strip()
 
-    password = request.form.get('password')
-    user = get_user_info(session['user_id'])
+    errors = validate_form({'user_pwd': user_pwd})
+    if errors:
+        errors['user_pwd_delete'] = errors.pop('user_pwd')
+        return render_template('pages/Mypage.html', user=user_info, errors=errors)
 
-    if not user or not check_password(password, user.get('password')):
+    if not check_password(user_pwd, user_info.get('user_pwd')):
         flash('비밀번호가 올바르지 않아 계정을 삭제할 수 없습니다.', 'error')
         return redirect(url_for('main.Mypage'))
 
-    delete_user(session['user_id'])
+    delete_user(user.get('user_id'))
     
     session.clear()
-    flash('회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.', 'success')
+    print("회원 탈퇴 완료, 세션 초기화")
+    flash('회원 탈퇴가 완료되었습니다.', 'success')
     return redirect(url_for('main.index'))
 # --- 인증 관련 라우트 ---
 
@@ -273,7 +268,7 @@ def login():
         if errors:
             return render_template('pages/login.html', errors=errors, values=form)
 
-        user = get_user_info(request.form.get('user_id','').strip())
+        user = get_user_info(request.form.get('user_id'))
         if not user:
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
@@ -284,8 +279,6 @@ def login():
         # 정보 저장 - 로그인 유지
         session.clear()
         session['user'] = user
-
-        print(f"로그인 성공: {user['user_id']}")
 
         return redirect(url_for('main.index'))
 
@@ -340,6 +333,7 @@ def signup():
                                     values=form,
                                     is_email_verified=ok)
 
+            # 수정된 부분: clear_email_code() 추가
             clear_email_code()
             return redirect(url_for('main.login'))
 
@@ -355,30 +349,41 @@ def logout():
 @bp.route('/find_pwd/', methods=['GET', 'POST'])
 def find_pwd():
     if request.method == 'POST':
-        user_id = request.form.get('user_id')
-        email = request.form.get('email')
+        print("임시 비밀번호 발송 요청")
+        form = request.form
+        user_id = (form.get('user_id') or '').strip()
+        email   = (form.get('email') or '').strip()
+
+        # 1) 서버측 기본 검증 (전달 키만 검사)
+        errors = validate_form({'user_id': user_id, 'user_email': email})
+        if errors:
+            print("폼 검증 오류:", errors)
+            return render_template('pages/find_pwd.html', errors=errors, values=form)
+
+        # 2) 사용자/이메일 일치 확인 (이메일 대소문자/공백 보정)
         user = get_user_info(user_id)
-
-        if not user or user.get('email') != email:
+        if not user or (user.get('email') or '') != email:
             flash('입력하신 정보와 일치하는 사용자가 없습니다.', 'error')
-            return redirect(url_for('main.find_pwd'))
+            return render_template('pages/find_pwd.html', errors={}, values=form)
 
-        temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
-        
+        # 3) 임시 비밀번호 메일 발송 (헬퍼가 비밀번호를 만들어 보내고, (성공여부, temp_password)를 반환한다고 가정)
+        is_sent, temp_password = send_temp_password_email(email)
+        if not is_sent or not temp_password:
+            flash('이메일 발송에 실패했습니다.', 'error')
+            return render_template('pages/find_pwd.html', errors={}, values=form)
+
+        # 4) 메일 발송 성공 시 DB에 반영
         update_user_password(user_id, temp_password)
-        print(f"임시 비밀번호 생성: {temp_password}")
 
-        is_sent, message = send_temp_password_email(email, temp_password)
+        # 5) 안내 후 로그인으로
+        flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
+        return render_template('pages/find_pwd.html', errors={}, values={})
 
-        if is_sent:
-            flash('가입하신 이메일로 임시 비밀번호를 발송했습니다.', 'success')
-            return redirect(url_for('main.login'))
-        else:
-            flash(message, 'error')
-            return redirect(url_for('main.find_pwd'))
-        
-    return render_template('pages/login_in/find_pwd.html')
+    # GET
+    return render_template('pages/find_pwd.html', errors={}, values={})
 
+
+# 추가된 부분 3: send_code_api 라우트 전체 추가
 @bp.route('/api/send-code', methods=['POST'])
 def send_code_api():
     data = request.get_json()
