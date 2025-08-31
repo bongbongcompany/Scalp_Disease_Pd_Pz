@@ -2,7 +2,7 @@
 from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
 from flask_login import login_required, current_user, login_user
 from ..data_util import load_models, encode_img, encode_meta, predicts, load_places_data
-from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user, get_all_products
+from ..db_util import validate_form, create_user, get_user_info, set_user_info, check_password, update_user_password, delete_user, get_all_products, get_cart, get_favorite
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
 
