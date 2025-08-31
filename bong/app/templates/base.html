@@ -56,28 +56,17 @@
       .footer-right img {
         height: 50px;
       }
-
-      /* 추가된 부분 2: 드롭다운 CSS */
-      .dropdown { position: relative; }
-      .dropdown-menu {
-        display: none;
-        position: absolute;
-        right: 0;
-        top: 100%;
-        min-width: 160px;
-        background: #fff;
-        border: 1px solid rgba(0,0,0,0.1);
-        border-radius: 6px;
-        padding: .5em 0;
-        z-index: 1000;
-      }
+      
       .dropdown:hover .dropdown-menu { display: block; }
       .dropdown-menu a {
         display: block;
-        padding: .6em 1em;
+        padding: .10em;
         color: inherit;
+        font-size: 0.9em;
+        min-width: 120px;
       }
-      .dropdown-menu a:hover { background: #f5f5f5; }
+
+      .dropdown-menu a:hover {background: #f5f5f5;}
     </style>
   </head>
 
@@ -107,7 +96,7 @@
                     <a href="{{ url_for('main.Mypage') }}" class="no-underline">
                       <i class="icon solid fa-user fa-lg"></i>
                       <span style="font-size: 1.1em; margin-left: 0.5em; vertical-align: middle;">
-                        내 정보
+                        내 정보 보기
                       </span>
                     </a>
                   </li>

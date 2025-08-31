@@ -3,6 +3,14 @@ import pymysql
 import bcrypt
 import re
 
+#loginData = {
+#    'host': '192.168.0.13',
+#    'port': 3306,
+#    'user': 'HiMo',
+#    'passwd': '1234',
+#    'database': 'himo_db',
+#}
+
 loginData = {
     'host': '192.168.0.36',
     'port': 3306,
@@ -10,14 +18,6 @@ loginData = {
     'passwd': '1234',
     'database': 'himo_db',
 }
-
-# loginData = {
-#     'host': '192.168.0.36',
-#     'port': 3306,
-#     'user': 'HiMo',
-#     'passwd': '1234',
-#     'database': 'himo_db',
-# }
 
 def get_connection():
     return pymysql.connect(
@@ -98,10 +98,11 @@ def update_user_password(user_id: str, new_password: str):
         cur.execute(sql, (hashed, user_id))
 
 def delete_user(user_id: str):
-    """사용자 ID를 기반으로 DB에서 사용자 정보를 삭제합니다."""
-    sql = "DELETE FROM users WHERE user_id=%s"
+    """사용자 ID를 기반으로 DB에서 사용자 계정을 비활성화합니다."""
+    sql = "UPDATE users SET active = 0 WHERE user_id = %s"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id,))
+        conn.commit()
 
 def set_user_info(user: dict):
     if "user_id" not in user:
