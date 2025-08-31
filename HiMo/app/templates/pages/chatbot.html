@@ -4,12 +4,12 @@
   <style>
     :root { --accent:#ff6868; --line:#e5e5e5; }
     .scalp-chat { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
-    .scalp-head .pdf-btn{
+    .pdf-btn{
       display:inline-block; margin-top:8px; padding:8px 14px;
       background:var(--accent); color:#fff; text-decoration:none;
       border-radius:6px; font-weight:700; font-size:14px;
+      border-bottom: none; margin-bottom: 20px; margin-top: 20px;
     }
-
     .quick-asks{
       display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 4px;
     }
@@ -49,10 +49,10 @@
     .hint{ font-size:12px; color:#666; margin-top:8px; }
   </style>
 
-  <header class="scalp-head">
-    <h1>🤖AI 챗봇</h1>
-    <a class="pdf-btn" href="/static/pdf/scalp250819.pdf" download>📄 참고자료 PDF 받기</a>
+  <header class="major">
+    <h1 class="title-gmarket">🤖AI 챗봇</h1>
   </header>
+    <a class="pdf-btn" href="/static/pdf/scalp250819.pdf" download>📄 참고자료 PDF 받기</a>
 
   <div id="chat" class="scalp-chat__log">
     <div class="msg ai">🤖안녕하세요! 두피에 대해 궁금한 점이 있으신가요?</div>
