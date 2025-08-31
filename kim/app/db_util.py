@@ -4,7 +4,7 @@ import bcrypt
 import re
 
 loginData = {
-    'host': '192.168.0.13',
+    'host': '192.168.0.36',
     'port': 3306,
     'user': 'HiMo',
     'passwd': '1234',
@@ -69,7 +69,7 @@ def create_user(user_id: str, user_pwd: str, user_email: str) -> bool:
     if check_id(user_id):
         return False
     hashed = bcrypt.hashpw(user_pwd.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-    sql = "INSERT INTO users (user_id, password, email) VALUES (%s, %s, %s)"
+    sql = "INSERT INTO users (user_id, user_pwd, email) VALUES (%s, %s, %s)"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id, hashed, user_email))
     return True

@@ -15,14 +15,8 @@
         padding-bottom: 0.5em;
         margin-bottom: 1em;
     }
-    .mypage-form .field {
-        margin-bottom: 1.5em;
-    }
-    .mypage-form label {
-        font-weight: bold;
-        display: block;
-        margin-bottom: 0.5em;
-    }
+    .mypage-form .field { margin-bottom: 1.5em; }
+    .mypage-form label { font-weight: bold; display: block; margin-bottom: 0.5em; }
     .mypage-form input[type="text"],
     .mypage-form input[type="email"],
     .mypage-form input[type="password"] {
@@ -31,36 +25,83 @@
         border-radius: 4px;
         border: 1px solid #ccc;
     }
-    .mypage-form .button-group {
-        display: flex;
-        align-items: center;
-        gap: 1em;
+    .text-danger { color: #e54747; font-weight: bold; }
+
+    /* 진단 결과 테이블 */
+    table.results {
+        width: 100%;
+        color: #000;
+        border-collapse: collapse;
+        margin-top: .5em;
     }
-    .mypage-form .button-group input {
-        flex-grow: 1; /* 입력 필드가 남은 공간을 채우도록 */
+    table.results th, table.results td {
+        text-align: left;
+        border-bottom: 1px solid #eee;
+        padding: .55em .5em;
     }
-    .button.primary {
-        background-color: #ef8376;
+    table.results tr.danger { background: #ffcccc33; }
+
+    .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: .6em .8em;
     }
-    .button.primary:hover {
-        background-color: #e66a5e;
+
+    /* 플래시 메시지 (상단) */
+    .flash-stack { max-width: 960px; margin: 16px auto 0; padding: 0 12px; }
+    .flash {
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin: 0 0 12px 0;
+        font-weight: 600;
+        border: 1px solid transparent;
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity .35s ease, transform .35s ease;
     }
-    .button.small {
-        padding: 0 1.5em;
-        height: 44px; /* 입력 필드와 높이를 맞춤 */
-        line-height: 44px;
-    }
-    .text-danger {
-        color: #e54747;
-        font-weight: bold;
-    }
+    .flash.success { background:#e8f5e9; color:#1b5e20; border-color:#c8e6c9; }
+    .flash.error   { background:#ffebee; color:#b71c1c; border-color:#ffcdd2; }
+    .flash.hide { opacity: 0; transform: translateY(-6px); pointer-events: none; }
 </style>
+
+{# ===== 코드 → 보기용 라벨 매핑 ===== #}
+{% set gender_label = {'male':'남성', 'female':'여성'} %}
+{% set age_label = {
+  'age0':'0대','age10':'10대','age20':'20대','age30':'30대','age40':'40대',
+  'age50':'50대','age60':'60대','age70':'70대','age80':'80대','age90':'90대'
+} %}
+{% set shampoo_label = {'s_2_1':'2일 1회','s_1_1':'1일 1회','s_1_2':'1일 2회'} %}
+{% set perm_label = {'p_0':'연 0회','p_1_3':'연 1~3회','p_4_6':'연 4~6회','p_7':'연 7회 이상'} %}
+{% set dye_label  = {'d_0':'연 0회','d_1_3':'연 1~3회','d_4_6':'연 4~6회','d_7':'연 7회 이상'} %}
+
+{# 질병 라우트/이름 매핑 (진단 페이지와 동일) #}
+{% set disease_routes = {
+  '미세각질': 'main.disease_scaling',
+  '피지과다': 'main.disease_sebum',
+  '모낭사이홍반': 'main.disease_erythema',
+  '모낭홍반농포': 'main.disease_pustules',
+  '비듬': 'main.disease_dandruff',
+  '탈모': 'main.baldness'
+} %}
+{% set disease_names = ['모낭사이홍반','모낭홍반농포','미세각질','비듬','탈모','피지과다'] %}
+
+{# ✅ 페이지 상단: 모든 플래시(성공/에러 등) 표시 후 자동 사라짐 #}
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+    <div class="flash-stack">
+      {% for category, message in msgs %}
+        <div class="flash {{ category }} js-flash">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 
 <section>
     <header class="major">
         <h1 class="title-gmarket">내 정보</h1>
     </header>
 
+    <!-- 기본 정보 -->
     <div class="mypage-form">
         <h3>기본 정보</h3>
         <div class="field">
@@ -69,29 +110,91 @@
         </div>
         <div class="field">
             <label for="user-email">이메일</label>
-            <input type="email" id="user-email" value="{{ user.email or '로그인 정보 없음' }}" readonly>
+            <input type="email" id="user-email" value="{{ user.email or user.user_email or '로그인 정보 없음' }}" readonly>
         </div>
     </div>
 
+    <!-- 최근 진단 정보 -->
     <div class="mypage-form">
         <h3>최근 진단 정보</h3>
-        <p>아직 진단 기록이 없습니다. 'AI 두피 정밀 진단' 메뉴에서 진단을 시작해보세요!</p>
+
+        {% set has_diag = (
+            user.get('diagnosis1') is not none or
+            user.get('diagnosis2') is not none or
+            user.get('diagnosis3') is not none or
+            user.get('diagnosis4') is not none or
+            user.get('diagnosis5') is not none or
+            user.get('diagnosis6') is not none
+        ) %}
+
+        {% if user and has_diag %}
+            <div class="field">
+                <label>메타</label>
+                <div class="meta-grid">
+                    <div>성별: {{ gender_label.get(user.get('gender'), user.get('gender','-')) }}</div>
+                    <div>나이: {{ age_label.get(user.get('age'), user.get('age','-')) }}</div>
+                    <div>샴푸: {{ shampoo_label.get(user.get('shampoo'), user.get('shampoo','-')) }}</div>
+                    <div>펌: {{ perm_label.get(user.get('perm'), user.get('perm','-')) }}</div>
+                    <div>염색: {{ dye_label.get(user.get('dye'), user.get('dye','-')) }}</div>
+                </div>
+            </div>
+
+            <table class="results">
+                <thead>
+                    <tr><th>질병</th><th>판정</th></tr>
+                </thead>
+                <tbody>
+                    {% for i in range(6) %}
+                        {% set flag = (user.get('diagnosis' ~ (i+1), 0) | int) %}
+                        {% set name = disease_names[i] %}
+                        <tr class="{% if flag == 1 %}danger{% endif %}">
+                            <td>
+                                {% if disease_routes.get(name) %}
+                                    <a href="{{ url_for(disease_routes.get(name)) }}" class="no-underline">{{ name }}</a>
+                                {% else %}
+                                    {{ name }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if flag == 1 %}
+                                    <span style="color:#d00; font-weight:700;">위험 !</span>
+                                {% else %}
+                                    <span style="color:#1a7f37; font-weight:600;">양호</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>아직 진단 기록이 없습니다. 'AI 두피 정밀 진단' 메뉴에서 진단을 시작해보세요!</p>
+        {% endif %}
     </div>
 
+    <!-- 비밀번호 변경 -->
     <div class="mypage-form">
         <h3>비밀번호 변경</h3>
         <form method="post" action="{{ url_for('main.change_password') }}">
             <div class="field">
-                <label for="current-pwd">현재 비밀번호</label>
-                <input type="password" name="current_pwd" id="current-pwd" required>
+                <label for="before-pwd">현재 비밀번호</label>
+                <input type="password" name="before_pwd" id="before-pwd" required autocomplete="current-password">
+                {% if errors is defined and errors.get('before_pwd') %}
+                    <p class="text-danger">{{ errors['before_pwd'] }}</p>
+                {% endif %}
             </div>
             <div class="field">
-                <label for="new-pwd">새 비밀번호</label>
-                <input type="password" name="new_pwd" id="new-pwd" required>
+                <label for="user-pwd">새 비밀번호</label>
+                <input type="password" name="user_pwd" id="user-pwd" required autocomplete="new-password">
+                {% if errors is defined and errors.get('user_pwd') %}
+                    <p class="text-danger">{{ errors['user_pwd'] }}</p>
+                {% endif %}
             </div>
             <div class="field">
-                <label for="confirm-pwd">새 비밀번호 확인</label>
-                <input type="password" name="confirm_pwd" id="confirm-pwd" required>
+                <label for="user-pwd-confirm">새 비밀번호 확인</label>
+                <input type="password" name="user_pwd_confirm" id="user-pwd-confirm" required autocomplete="new-password">
+                {% if errors is defined and errors.get('user_pwd_confirm') %}
+                    <p class="text-danger">{{ errors['user_pwd_confirm'] }}</p>
+                {% endif %}
             </div>
             <ul class="actions">
                 <li><button type="submit" class="button">비밀번호 변경</button></li>
@@ -99,42 +202,25 @@
         </form>
     </div>
 
-       <div class="mypage-form">
-    <h3>찜한 상품</h3>
-    {% if favorites %}
-        <ul>
-        {% for item in favorites %}
-            <li>{{ item.product_name }} - {{ item.price }}원</li>
-        {% endfor %}
-        </ul>
-    {% else %}
-        <p>찜한 상품이 없습니다.</p>
-    {% endif %}
-</div>
-
-<div class="mypage-form">
-    <h3>장바구니</h3>
-    {% if cart %}
-        <ul>
-        {% for item in cart %}
-            <li>{{ item.product_name }} - {{ item.price }}원</li>
-        {% endfor %}
-        </ul>
-        <a href="{{ url_for('main.shopping') }}" class="button">쇼핑 계속하기</a>
-    {% else %}
+    <!-- 장바구니 -->
+    <div class="mypage-form">
+        <h3>장바구니</h3>
         <p>장바구니가 비어있습니다.</p>
         <a href="{{ url_for('main.shopping') }}" class="button">쇼핑 계속하기</a>
-    {% endif %}
-</div>
+    </div>
+
+    <!-- 회원 탈퇴 -->
     <div class="mypage-form">
         <h3 class="text-danger">회원 탈퇴</h3>
         <p>계정을 삭제하면 모든 정보가 영구적으로 사라지며, 복구할 수 없습니다.</p>
-        
-        <form method="post" action="{{ url_for('main.delete_account') }}" 
-            onsubmit="return confirm('정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.');">
+        <form method="post" action="{{ url_for('main.delete_account') }}"
+              onsubmit="return confirm('정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.');">
             <div class="field">
                 <label for="delete-confirm-pwd">계정 삭제를 위해 비밀번호를 입력하세요</label>
-                <input type="password" name="password" id="delete-confirm-pwd" required>
+                <input type="password" name="user_pwd" id="delete-confirm-pwd" required autocomplete="current-password">
+                {% if errors is defined and errors.get('user_pwd_delete') %}
+                    <p class="text-danger">{{ errors['user_pwd_delete'] }}</p>
+                {% endif %}
             </div>
             <ul class="actions">
                 <li><button type="submit" class="button">계정 삭제</button></li>
@@ -142,4 +228,21 @@
         </form>
     </div>
 </section>
+
+{# 🔽 상단 플래시 자동 사라짐 #}
+<script>
+  (function () {
+    var AUTO_HIDE_MS = 3000;
+    var FADE_MS = 350;
+    var flashes = document.querySelectorAll('.flash-stack .js-flash');
+    flashes.forEach(function (el) {
+      setTimeout(function () {
+        el.classList.add('hide');
+        setTimeout(function () {
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, FADE_MS);
+      }, AUTO_HIDE_MS);
+    });
+  })();
+</script>
 {% endblock %}

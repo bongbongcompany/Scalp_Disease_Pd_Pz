@@ -3,8 +3,16 @@ import pymysql
 import bcrypt
 import re
 
+# loginData = {
+#     'host': '192.168.0.13',
+#     'port': 3306,
+#     'user': 'HiMo',
+#     'passwd': '1234',
+#     'database': 'himo_db',
+# }
+
 loginData = {
-    'host': '192.168.0.13',
+    'host': '192.168.0.36',
     'port': 3306,
     'user': 'HiMo',
     'passwd': '1234',
