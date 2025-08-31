@@ -99,7 +99,7 @@ def update_user_password(user_id: str, new_password: str):
 
 def delete_user(user_id: str):
     """사용자 ID를 기반으로 DB에서 사용자 계정을 비활성화합니다."""
-    sql = "UPDATE users SET is_active = 0 WHERE user_id = %s"
+    sql = "UPDATE users SET active = 0 WHERE user_id = %s"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id,))
         conn.commit()

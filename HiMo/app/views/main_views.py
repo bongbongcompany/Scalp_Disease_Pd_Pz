@@ -251,6 +251,9 @@ def login():
         if not user:
             errors={'user_id': '존재하지 않는 아이디입니다.'}
             return render_template('pages/login.html', errors=errors, values=form)
+        elif not user['active']:
+            errors={'user_id': '비활성화된 아이디 입니다. 관리자에게 문의하세요.'}
+            return render_template('pages/login.html', errors=errors, values=form)
 
         if not check_password(request.form.get('user_pwd',''), user['user_pwd']):
             errors={'user_pwd': '비밀번호가 올바르지 않습니다.'}
