@@ -44,7 +44,59 @@
         }
     }
 
-    /* ===== ✨ [추가] 내 정보 꾸미기 스타일 ===== */
+    /* 1. 진단 유도(CTA) 블록 스타일 */
+    .cta-block {
+        text-align: center;
+        padding: 2.5em 2em;
+        background: linear-gradient(135deg, #f3e5f5, #e1f5fe);
+        border-color: #e6e6fa;
+    }
+    .cta-block h3 {
+        border-bottom: none;
+        font-size: 1.5em;
+        margin-bottom: 0.5em;
+        color: #333;
+    }
+    .cta-block p {
+        margin-bottom: 1.5em;
+        color: #555;
+        font-size: 1.05em;
+    }
+    .cta-block .button-primary {
+        background-color: #ef8376;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+        display: inline-block;
+    }
+    .cta-block .button-primary:hover {
+        background-color: #e66a5b;
+        transform: scale(1.05);
+    }
+
+    /* 2. 건강 지수 대시보드 스타일 */
+    .status-dashboard {
+        background-color: #fdf8f2;
+        border-color: #fbe6ce;
+    }
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1.5em;
+        text-align: center;
+    }
+    .status-item .value {
+        font-size: 1.8em; font-weight: 700; color: #333; line-height: 1.2;
+    }
+    .status-item .label {
+        font-size: 0.9em; color: #555; font-weight: 500;
+    }
+    .status-item .value.danger { color: #d9534f; }
+    .status-item .value.safe { color: #5cb85c; }
+    
     .user-details {
         margin-top: 2em; /* 위 요소와 간격 */
         padding-top: 1.5em; /* 라벨과 간격 */
@@ -132,6 +184,15 @@
   {% endif %}
 {% endwith %}
 
+{% set has_diag = (
+            user.get('diagnosis1') is not none or
+            user.get('diagnosis2') is not none or
+            user.get('diagnosis3') is not none or
+            user.get('diagnosis4') is not none or
+            user.get('diagnosis5') is not none or
+            user.get('diagnosis6') is not none
+        ) %}
+
 <section>
     <header class="major">
         <h1 class="title-gmarket">내 정보</h1>
@@ -148,7 +209,31 @@
                 <label for="user-email">이메일</label>
                 <input type="email" id="user-email" value="{{ user.email or user.user_email or '로그인 정보 없음' }}" readonly>
             </div>
-            
+            {% if user and has_diag %}
+            <div class="mypage-form status-dashboard">
+                <h3>나의 두피 건강 지수</h3>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="value danger" id="danger-count">...</div>
+                        <div class="label">위험 항목</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="value safe" id="safe-count">...</div>
+                        <div class="label">양호 항목</div>
+                    </div>
+                    <!-- <div class="status-item">
+                        <div class="value" id="last-diag-date">...</div>
+                        <div class="label">최근 진단일</div>
+                    </div> -->
+                </div>
+            </div>
+        {% else %}
+            <div class="mypage-form cta-block">
+                <h3>내 두피 상태가 궁금하신가요? 🤔</h3>
+                <p>AI 정밀 진단으로 현재 두피 상태를 확인하고 맞춤 솔루션을 추천받아 보세요!</p>
+                <a href="{{ url_for('main.diagnosis') }}" class="button-primary">AI 두피 정밀 진단 시작하기</a>
+            </div>
+        {% endif %}
         </div>
 
         <div class="mypage-form">
@@ -185,23 +270,14 @@
     <div class="mypage-form">
         <h3>최근 진단 정보</h3>
 
-        {% set has_diag = (
-            user.get('diagnosis1') is not none or
-            user.get('diagnosis2') is not none or
-            user.get('diagnosis3') is not none or
-            user.get('diagnosis4') is not none or
-            user.get('diagnosis5') is not none or
-            user.get('diagnosis6') is not none
-        ) %}
-
         {% if user and has_diag %}
             <div class="user-details">
                 <label>내 정보</label>
-                <div class="user-details-grid"> <div>🧑 성별: {{ gender_label.get(user.get('gender'), user.get('gender','-')) }}</div>
-                    <div>🎂 나이: {{ age_label.get(user.get('age'), user.get('age','-')) }}</div>
-                    <div>🧴 샴푸: {{ shampoo_label.get(user.get('shampoo'), user.get('shampoo','-')) }}</div>
-                    <div>💈 펌: {{ perm_label.get(user.get('perm'), user.get('perm','-')) }}</div>
-                    <div>🎨 염색: {{ dye_label.get(user.get('dye'), user.get('dye','-')) }}</div>
+                <div class="user-details-grid"> <div>성별: {{ gender_label.get(user.get('gender'), user.get('gender','-')) }}</div>
+                    <div>나이: {{ age_label.get(user.get('age'), user.get('age','-')) }}</div>
+                    <div>샴푸: {{ shampoo_label.get(user.get('shampoo'), user.get('shampoo','-')) }}</div>
+                    <div>펌: {{ perm_label.get(user.get('perm'), user.get('perm','-')) }}</div>
+                    <div>염색: {{ dye_label.get(user.get('dye'), user.get('dye','-')) }}</div>
                 </div>
             </div>
 
@@ -284,20 +360,53 @@
     </div>
 </section>
 
-{# 🔽 상단 플래시 자동 사라짐 #}
 <script>
-  (function () {
-    var AUTO_HIDE_MS = 3000;
-    var FADE_MS = 350;
-    var flashes = document.querySelectorAll('.flash-stack .js-flash');
-    flashes.forEach(function (el) {
-      setTimeout(function () {
-        el.classList.add('hide');
-        setTimeout(function () {
-          if (el && el.parentNode) el.parentNode.removeChild(el);
-        }, FADE_MS);
-      }, AUTO_HIDE_MS);
-    });
-  })();
+document.addEventListener('DOMContentLoaded', function() {
+
+    {# ✅ [기능 1] 대시보드 스크립트는 Jinja2 if문 안에 넣어 진단 기록이 있을 때만 렌더링합니다. #}
+    {% if user and has_diag %}
+
+        let dangerCount = 0;
+        const totalItems = 6;
+
+        {# Jinja2 for 루프를 통해 서버에서 전달된 진단 결과를 순회합니다. #}
+        {% for i in range(6) %}
+            if ({{ user.get('diagnosis' ~ (i+1), 0) | int }} === 1) {
+                dangerCount++;
+            }
+        {% endfor %}
+
+        const safeCount = totalItems - dangerCount;
+        const healthScore = Math.round((safeCount / totalItems) * 100);
+
+        const healthScoreEl = document.getElementById('health-score');
+        const dangerCountEl = document.getElementById('danger-count');
+        const safeCountEl = document.getElementById('safe-count');
+        const lastDiagDateEl = document.getElementById('last-diag-date');
+
+        if (healthScoreEl) healthScoreEl.textContent = healthScore + '점';
+        if (dangerCountEl) dangerCountEl.textContent = dangerCount + '개';
+        if (safeCountEl) safeCountEl.textContent = safeCount + '개';
+
+        // if (lastDiagDateEl) lastDiagDateEl.textContent = '';
+
+    {% endif %}
+    (function () {
+        const AUTO_HIDE_MS = 3000;
+        const FADE_MS = 350;
+        const flashes = document.querySelectorAll('.flash-stack .js-flash');
+
+        flashes.forEach(function (el) {
+            setTimeout(function () {
+                el.classList.add('hide');
+                setTimeout(function () {
+                    if (el && el.parentNode) {
+                        el.parentNode.removeChild(el);
+                    }
+                }, FADE_MS);
+            }, AUTO_HIDE_MS);
+        });
+    })();
+});
 </script>
 {% endblock %}

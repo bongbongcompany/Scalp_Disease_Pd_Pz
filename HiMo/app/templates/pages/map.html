@@ -2,32 +2,42 @@
 
 {% block content %}
 <section id="map-section" style="display:flex; gap:10px; flex-wrap:wrap; height:auto; min-height:500px;">
-    <!-- 지도 영역 -->
-    <div id="map" 
-         style="width:500px; height:400px; min-width:300px; min-height:300px; 
-                border:2px solid black; border-radius:6px; position:relative; 
-                resize:both; overflow:auto;">
-        <div id="gps-btn" class="gps-btn" title="내 위치"></div>
-    </div>
+        <!-- 카드 영역 -->
+    <div id="main-container" style="display: flex; flex-direction: column;">
 
-    <!-- 카드 영역 -->
-    <div id="cards-panel" style="min-width:280px; display:flex; flex-direction:column; gap:5px; flex-grow:1;">
-        <!-- 카테고리 카드 -->
-        <div id="category-container" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:5px;">
-            <div class="category-card active" data-cat="전체">전체</div>
-            <div class="category-card" data-cat="피부과">피부과</div>
-            <div class="category-card" data-cat="두피">두피·탈모</div>
+    <div id="content-wrapper" style="display: flex; gap: 20px;">
+        <div id="map" 
+             style="width:700px; height:400px; min-width:300px; min-height:300px; 
+                    border:2px solid rgb(255, 97, 97); border-radius:6px; position:relative; 
+                    resize:both; overflow:auto;">
+            <div id="gps-btn" class="gps-btn" title="내 위치"></div>
         </div>
 
-        <!-- 검색창 -->
-        <input type="text" id="search-input" placeholder="지역으로 검색"
-       style="padding:4px 6px; font-size:12px; width:180px; border-radius:4px; border:1px solid #888; margin-bottom:5px;">
+        <div id="cards-panel" style="min-width:280px; display:flex; flex-direction:column; gap:5px; flex-grow:1;">
+            
+            <div id="search-controls" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                
+                <div id="category-container" style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <div class="category-card active" data-cat="전체">전체</div>
+                    <div class="category-card" data-cat="피부과">피부과</div>
+                    <div class="category-card" data-cat="두피">두피·탈모</div>
+                </div>
 
-        <div id="card-wrapper" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
-            <div id="card-container" style="display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2, auto); gap:5px; overflow:visible; flex-grow:1; position:relative;"></div>
-            <div id="page-buttons" style="display:flex; justify-content:center; gap:5px; margin-top:5px;"></div>
+                <input type="text" id="search-input" placeholder="지역으로 검색"
+                       style="padding:4px 6px; font-size:12px; width:180px; border-radius:4px; border:1px solid #888;">
+            </div>
+
+
+            <div id="card-wrapper" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; min-height: 300px;">
+                <div id="card-container" style="display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2, auto); gap:5px; overflow:visible; flex-grow:1; position:relative;">
+                    </div>
+            </div>
         </div>
     </div>
+
+    <div id="page-buttons" style="display:flex; justify-content:center; gap:5px; margin-top:30px; width: 100%;"></div>
+
+</div>
 </section>
 
 <style>
@@ -87,27 +97,6 @@
     #map-section { flex-direction:column; height:auto; }
     #map { width:100% !important; height:300px; }
     #cards-panel { width:100% !important; }
-
-    /* 페이지 버튼 반응형 */
-    #page-buttons {
-    display: flex;       /* 버튼들을 가로로 정렬 */
-    gap: 8px;            /* 버튼 사이 간격 */
-    flex-wrap: wrap;     /* 줄바꿈 허용 (버튼이 많으면 다음 줄로 내려감) */
-    }
-    #page-buttons button {
-        border: 1px solid #888;
-        border-radius: 4px;
-        padding: 4px 8px;
-        background: #f5f5f5;
-        cursor: pointer;
-        font-size: 14px;
-        transition: background 0.2s, transform 0.2s;
-        margin: 0 100px; /* ← 버튼 사이 좌우 간격 */
-    }
-    #page-buttons button:hover {
-    background: #e0e0e0;
-    transform: scale(1.05);
-    }
 
     /* 반응형 덮어쓰기(필요하면 유지) */
     @media (max-width:900px) {
