@@ -1,26 +1,21 @@
-# 1. 표준 라이브러리
-import os
-import json
-
-# 2. 외부 라이브러리 (pip install)
-import pandas as pd
-from flask import (Blueprint, render_template, request, jsonify, url_for,
-                   redirect, session, flash, current_app)
-from flask_login import login_required, current_user
-
-# 3. 내부 프로젝트 파일
-from ..data_util import (load_models, encode_img, encode_meta,
-                         predicts, load_places_data)
-from ..db import auth_util
-from ..utils.email_util import send_email_code, send_temp_password_email
-import csv
+# app/views/main_views.py
+from flask import Blueprint, render_template, request, jsonify, url_for, redirect, current_app, session, flash
+from ..data_util import (
+    load_models,
+    encode_img,
+    encode_meta,
+    predicts,
+    load_places_data
+)
+import random
+import string
+from ..utils import auth_util, email_util
 from flask import request, jsonify
 from flask_login import login_required, current_user
-from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products,get_favorite, get_cart,set_user_info
+from ..db_util import validate_form, create_user, get_user_info, check_password, update_user_password, delete_user ,get_all_products, get_favorite, get_cart
 from ..email_util import send_email_code, verify_email_code, clear_email_code, send_temp_password_email
 from PIL import Image, UnidentifiedImageError
 
-# 'main'이라는 이름의 블루프린트 객체를 생성합니다.
 bp = Blueprint('main', __name__, url_prefix='/')
 
 # --- 라우트 함수들 ---
@@ -203,10 +198,6 @@ def add_cart():
 
     add_to_cart(user_id, product_id)
     return jsonify({'status': 'success'})
-
-# main_views.py
-
-# main_views.py
 
 @bp.route('/Mypage/')
 def Mypage():
