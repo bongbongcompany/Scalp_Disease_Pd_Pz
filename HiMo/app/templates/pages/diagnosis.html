@@ -10,7 +10,6 @@
 } %}
 {% block content %}
 <style>
-    /* 전체적인 스타일은 이전과 동일하게 유지됩니다. */
     .diagnosis-section { padding: 40px 0;}
     .diagnosis-section p { text-align: center; font-size: 1.6em; font-weight: bold; margin-top: 15px; margin-bottom: 10px;}
     .diagnosis-section h1::after { content: ''; position: absolute; bottom: -10px; transform: translateX(-50%); width: 80px; height: 4px; background-color: #ef8376; border-radius: 2px; }
@@ -20,16 +19,20 @@
     .metadata-form h2, .image-upload-area h2 { font-size: 1.8em; color: #ef8376; margin-bottom: 25px; text-align: center; font-weight: bold; }
     .metadata-form .field { margin-bottom: 20px; }
     .metadata-form label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; font-size: 1.05em; }
-    .metadata-form select, .metadata-form input[type="number"] { width: 100%;  border: 1px solid #ddd; border-radius: 8px; font-size: 1.05em; background-color: #f9f9f9; }
-    .metadata-form select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.4-6.4H18.8c-7.7%200-13.5%205.1-13.4%2013.4s5.4%2013.8%2013.4%2013.8h254.8c7.7%200%2013.5-5.1%2013.4-13.4a17.6%2017.6%200%200%200-6.4-13.4z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 15px center; background-size: 10px; cursor: pointer; }
+    .metadata-form select { width: 100%; border: 1px solid #ddd; border-radius: 8px; font-size: 1.05em; background-color: #f9f9f9;
+        -webkit-appearance: none; -moz-appearance: none; appearance: none;
+        background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.4-6.4H18.8c-7.7%200-13.5%205.1-13.4%2013.4s5.4%2013.8%2013.4%2013.8h254.8c7.7%200%2013.5-5.1%2013.4-13.4a17.6%2017.6%200%200%200-6.4-13.4z%22%2F%3E%3C%2Fsvg%3E');
+        background-repeat: no-repeat; background-position: right 15px center; background-size: 10px; cursor: pointer;
+    }
     .image-upload-area { display: flex; flex-direction: column; justify-content: space-between; }
     .image-upload-box { border: 2px dashed #ef8376; border-radius: 10px; height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; background-color: #fcf6f5; position: relative; overflow: hidden; margin-bottom: 20px; }
     .image-upload-box img { max-width: 100%; max-height: 100%; object-fit: contain; position: absolute; }
     .upload-text { color: #ef8376; font-weight: bold; font-size: 1.1em; margin-top: 10px; z-index: 1; }
     .image-upload-box input[type="file"] { display: none; }
     .image-upload-box .icon { font-size: 3em; color: #ef8376; z-index: 1; }
-    .predict-button { color: white; border-radius: 8px; font-size: 1.3em; font-weight: bold; border: none; cursor: pointer; transition: background-color 0.3s ease; width: 100%; }
+    .predict-button { background-color: #ef8376; color: white; border-radius: 8px; font-size: 1.3em; font-weight: bold; border: none; cursor: pointer; transition: background-color 0.3s ease; width: 100%; }
     .predict-button:hover { background-color: #fae3e3; }
+    .predict-button[disabled] { opacity: 0.7; cursor: not-allowed; }
     .results-section { margin-top: 50px; padding: 40px; background-color: #f8f8f8; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); }
     .results-section h2 { font-size: 2em; color: #2c3e50; margin-bottom: 30px; text-align: center; font-weight: bold; }
     .table-wrapper { overflow-x: auto; }
@@ -37,7 +40,8 @@
     .results-section th, .results-section td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
     .results-section th { background-color: #f4f6f8; font-weight: bold; color: #333; }
     .results-section td { color: #555; }
-    .results-section strong { font-weight: bold; }
+    .row-danger { background-color: #ffd1d1 !important; }
+    .text-danger-strong { color: #b00020; font-weight: 800; }
     @media (max-width: 768px) {
         .diagnosis-container { flex-direction: column; align-items: center; }
         .metadata-form, .image-upload-area { max-width: 100%; width: 100%; }
@@ -84,7 +88,7 @@
                     </select>
                 </div>
                 <div class="field">
-                     <label>염색 주기</label>
+                    <label>염색 주기</label>
                     <select name="dye" required>
                         <option value="d_0"   {{ 'selected' if values.dye == 'd_0'   else '' }}>연 0회</option>
                         <option value="d_1_3" {{ 'selected' if values.dye == 'd_1_3' else '' }}>연 1~3회</option>
@@ -93,12 +97,12 @@
                     </select>
                 </div>
                 <div class="field">
-                   <label>펌 주기</label>
+                    <label>펌 주기</label>
                     <select name="perm" required>
-                    <option value="p_0"   {{ 'selected' if values.perm == 'p_0'   else '' }}>연 0회</option>
-                    <option value="p_1_3" {{ 'selected' if values.perm == 'p_1_3' else '' }}>연 1~3회</option>
-                    <option value="p_4_6" {{ 'selected' if values.perm == 'p_4_6' else '' }}>연 4~6회</option>
-                    <option value="p_7"   {{ 'selected' if values.perm == 'p_7'   else '' }}>연 7회 이상</option>
+                        <option value="p_0"   {{ 'selected' if values.perm == 'p_0'   else '' }}>연 0회</option>
+                        <option value="p_1_3" {{ 'selected' if values.perm == 'p_1_3' else '' }}>연 1~3회</option>
+                        <option value="p_4_6" {{ 'selected' if values.perm == 'p_4_6' else '' }}>연 4~6회</option>
+                        <option value="p_7"   {{ 'selected' if values.perm == 'p_7'   else '' }}>연 7회 이상</option>
                     </select>
                 </div>
             </div>
@@ -113,53 +117,55 @@
                         <img id="image-preview" src="#" alt="두피 이미지 미리보기" style="display: none;">
                     {% endif %}
                 </label>
-               <input type="file" name="image" id="image-upload-input" accept="image/*" style="display:none;">
-                    <div id="image-error-msg" style="color: #d9534f; font-weight: bold; display: none; text-align: center; margin-bottom: 15px;">
-                        ⚠️ 이미지를 선택해주세요.
-                    </div>
+                <input type="file" name="image" id="image-upload-input" accept="image/*" style="display:none;">
+                <div id="image-error-msg" style="color: #d9534f; font-weight: bold; display: none; text-align: center; margin-bottom: 15px;">
+                    ⚠️ 이미지를 선택해주세요.
+                </div>
                 <button type="submit" class="predict-button" id="predict-button">예측하기</button>
             </div>
         </div>
     </form>
-    
+
     {% if results %}
         <div class="results-section" id="results-anchor">
             <h2>진단 결과</h2>
             <div class="table-wrapper">
-                 <table>
-                      <thead>
-                           <tr>
-                                <th>질병</th>
-                                <th>판정</th>
-                                <th>확률</th>
-                           </tr>
-                      </thead>
-                      <tbody>
-                      {% for r in results %}
-                           <tr {% if r.prob >= 0.5 %} style="background-color:#fff0f0;" {% endif %}>
-                                <td>
-                                    {% if r.name in disease_routes %}
-                                        <a href="{{ url_for(disease_routes[r.name]) }}">{{ r.name }}</a>
-                                    {% else %}
-                                        {{ r.name }}
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if r.prob < 0.5 %}
-                                        <span style="color:green; font-weight:bold;">양호</span>
-                                    {% else %}
-                                        <span style="color:red; font-weight:bold;">위험!</span>
-                                    {% endif %}
-                                </td>
-                                <td><strong>{{ (r.prob * 100)|round(1) }}%</strong></td>
-                           </tr>
-                      {% endfor %}
-                      </tbody>
-                 </table>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>질병</th>
+                            <th>판정</th>
+                            <th>확률</th>
+                            <th>더보기</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for r in results %}
+                        {% set p = r.prob %}
+                        <tr class="{% if p >= 0.5 %}row-danger{% endif %}">
+                            <td>{{ r.name }}</td>
+                            <td>
+                                {% if p < 0.5 %}
+                                    <span style="color:green; font-weight:bold;">양호</span>
+                                {% else %}
+                                    <span class="text-danger-strong">위험!</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ (p * 100)|round(1) }}%</strong></td>
+                            <td>
+                                {% if r.name in disease_routes %}
+                                    <a href="{{ url_for(disease_routes[r.name]) }}">상세</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-    <script>
-            // 이 스크립트는 'results'가 있을 때만 HTML에 포함됩니다.
+        <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const resultsSection = document.getElementById('results-anchor');
                 if (resultsSection) {
@@ -167,7 +173,7 @@
                 }
             });
         </script>
-        {% endif %}
+    {% endif %}
 </section>
 
 <script>
@@ -191,15 +197,22 @@
                     if(uploadText) uploadText.style.display = 'none';
                 };
                 reader.readAsDataURL(file);
+
+                // ✅ 새 이미지 선택 시 버튼 활성화
+                predictButton.disabled = false;
+                predictButton.textContent = '예측하기';
             }
         });
+
         diagnosisForm.addEventListener('submit', function(event) {
             errorMsg.style.display = 'none';
             if (imageUploadInput.files.length === 0) {
-                event.preventDefault(); // 폼 제출 중단
-                errorMsg.style.display = 'block'; // 에러 메시지 표시
+                event.preventDefault();
+                errorMsg.style.display = 'block';
+                imageUploadInput.focus();
             }
         });
+
         {% if results %}
         const resultsSection = document.getElementById('results-anchor');
         if (resultsSection) {

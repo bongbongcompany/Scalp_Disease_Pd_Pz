@@ -48,61 +48,40 @@ def chatbot():
 
 @bp.route("/diagnosis/", methods=["GET", "POST"])
 def diagnosis():
-    # [버전 2의 장점] 로그인한 사용자의 이전 선택값을 불러오거나, 기본값을 설정합니다.
+    models = load_models()
+    
     user = session.get('user') or {}
     values = {
-        'age':     user.get('age', 'age30'), # 기본값을 30대로 변경
+        'age':     user.get('age', 'age20'),
         'gender':  user.get('gender', 'male'),
         'shampoo': user.get('shampoo', 's_1_1'),
-        'perm':    user.get('perm', 'p_1'), # 기본값을 '안 함'으로 변경
-        'dye':     user.get('dye', 'd_1'),   # 기본값을 '안 함'으로 변경
+        'perm':    user.get('perm', 'p_0'),
+        'dye':     user.get('dye', 'd_0'),
     }
         
     if request.method == "POST":
-        # [버전 1의 장점] 이미지 파일에 대한 안정성 검사를 먼저 수행합니다.
-        file = request.files.get("image")
-
-        if not file or file.filename == "":
-            flash("⚠️ 이미지를 업로드해주세요.")
-            # 사용자가 선택했던 값들을 그대로 유지하며 페이지를 다시 보여줍니다.
-            return render_template("pages/diagnosis.html", results=None, values=request.form)
-
-        try:
-            # 파일 스트림을 읽은 후, 다시 처음으로 되돌려 놓아야 다른 곳에서 또 읽을 수 있습니다.
-            file.stream.seek(0)
-            img = Image.open(file.stream)
-            img.verify()
-            file.stream.seek(0) # 다음 사용을 위해 스트림 위치를 다시 리셋
-        except UnidentifiedImageError:
-            flash("⚠️ 유효하지 않은 이미지 파일입니다. (JPG, PNG 등)")
-            return render_template("pages/diagnosis.html", results=None, values=request.form)
-
-        # 안정성 검사를 통과하면, 핵심 로직을 실행합니다.
-        models = load_models()
-        x_img, preview_uri = encode_img(file)
+        x_img, preview_uri = encode_img(request.files.get("image"))
         x_meta = encode_meta(request.form)
         results = predicts(models, x_img, x_meta)
-        
-        # [버전 2의 장점] 로그인한 경우, 진단에 사용된 값과 결과를 세션 및 DB에 저장합니다.
+
+        values['age']     = request.form.get('age')
+        values['gender']  = request.form.get('gender')
+        values['shampoo'] = request.form.get('shampoo')
+        values['perm']    = request.form.get('perm')
+        values['dye']     = request.form.get('dye')
+
         if user:
-            user['age']      = request.form.get('age')
-            user['gender']   = request.form.get('gender')
-            user['shampoo']  = request.form.get('shampoo')
-            user['perm']     = request.form.get('perm')
-            user['dye']      = request.form.get('dye')
-            
-            # 진단 결과도 저장 (예시)
+            user.update(values)
             for idx, res in enumerate(results, start=1):
                 user[f'diagnosis{idx}'] = 1 if res['prob'] > 0.5 else 0
 
             session['user'] = user
             session.modified = True
+
             set_user_info(user) 
             
-        # 사용자가 선택한 값을 그대로 유지하기 위해 request.form을 values로 전달합니다.
-        return render_template("pages/diagnosis.html", results=results, image_url=preview_uri, values=request.form)
+        return render_template("pages/diagnosis.html", values=values,  results=results, image_url=preview_uri)
 
-    # GET 요청 (페이지 첫 방문 시)
     return render_template("pages/diagnosis.html", values=values, results=None, image_url=None)
 
 @bp.route('/map/')
