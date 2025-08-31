@@ -57,10 +57,7 @@
         <input type="email" name="user_email" id="user_email" placeholder="이메일 주소"
                value="{{ values.get('user_email','') }}"
                style="flex:1; padding:15px; font-size:1.1em; border:1px solid #ccc; border-radius:6px;" />
-        <button type="submit" name="action" value="send_code"
-                style="border-radius: 6px; background:#f9f9f9; cursor:pointer;">
-          인증코드 발송
-        </button>
+        <button type="button" id="send-code-btn" ...>인증코드 발송</button>
       </div>
       {{ field_error('user_email') }}
 
@@ -80,5 +77,43 @@
     </form>
   </div>
 </div>
+
+{% endblock %}
+
+{% block script_block %}
+<script>
+  // jQuery의 "document ready" 함수.
+  // HTML 문서가 완전히 준비되면 이 안의 코드를 실행하라는 뜻.
+  $(document).ready(function() {
+
+    // id가 'send-code-btn'인 요소를 찾아서 클릭 이벤트를 연결
+    $('#send-code-btn').on('click', function() {
+      console.log("jQuery 클릭 이벤트 발생!"); // 디버깅용 로그
+
+      const email = $('#user_email').val(); // jQuery 방식으로 email 값 가져오기
+
+      if (!email) {
+          alert('이메일 주소를 입력해주세요.');
+          return;
+      }
+
+      fetch("{{ url_for('main.send_code_api') }}", {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email: email }),
+      })
+      .then(response => response.json())
+      .then(data => {
+          alert(data.message);
+      })
+      .catch((error) => {
+          console.error('Fetch Error:', error);
+          alert('인증코드 발송 중 오류가 발생했습니다.');
+      });
+    });
+  });
+</script>
 
 {% endblock %}

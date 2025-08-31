@@ -11,6 +11,14 @@ loginData = {
     'database': 'himo_db',
 }
 
+# loginData = {
+#     'host': '192.168.0.36',
+#     'port': 3306,
+#     'user': 'HiMo',
+#     'passwd': '1234',
+#     'database': 'himo_db',
+# }
+
 def get_connection():
     return pymysql.connect(
         host=loginData['host'],
@@ -69,7 +77,7 @@ def create_user(user_id: str, user_pwd: str, user_email: str) -> bool:
     if check_id(user_id):
         return False
     hashed = bcrypt.hashpw(user_pwd.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-    sql = "INSERT INTO users (user_id, password, email) VALUES (%s, %s, %s)"
+    sql = "INSERT INTO users (user_id, user_pwd, email) VALUES (%s, %s, %s)"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id, hashed, user_email))
     return True
@@ -85,7 +93,7 @@ def update_user_password(user_id: str, new_password: str):
     # 새로운 비밀번호를 bcrypt로 해시합니다.
     hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
     
-    sql = "UPDATE users SET password=%s WHERE user_id=%s"
+    sql = "UPDATE users SET user_pwd=%s WHERE user_id=%s"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (hashed, user_id))
 
@@ -135,7 +143,6 @@ def get_all_products():
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql)
         return cur.fetchall()
-    
     # 장바구니 내꺼야 
 def get_cart(user_id: str):
     sql = """
