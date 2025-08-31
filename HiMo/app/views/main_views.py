@@ -121,42 +121,34 @@ def model_intro():
 
 ITEMS_PER_PAGE = 12
 # main_views.py (또는 shopping 라우트가 있는 곳)
-@bp.route('/shopping/')
+@bp.route('/shopping')
 def shopping():
-    page = request.args.get('page', 1, type=int)
-    rows = get_all_products()
+    page = int(request.args.get('page', 1))
+    ITEMS_PER_PAGE = 8
 
-    products = []
-    for idx, row in enumerate(rows):
-        products.append({
-            'name': row['product_name'],
-            'problem': row['category'],
-            'ingredient': row['main_ingredients'],
-            'price': row['price'],
-            'url': row['link'],
-            'recommended': False,
-            'likes': row.get('likes', 0)
-        })
+    products = get_all_products()
 
-    total = len(products)
-    total_pages = (total + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE
+    # 로그인한 유저가 찜한 product_id 리스트
+    favorite_ids = set()
+    if current_user.is_authenticated:
+        favorites = get_favorite(current_user.user_id)
+        favorite_ids = {item['product_id'] for item in favorites}
 
+    # 각 product에 찜 여부 추가
+    for p in products:
+        p['is_favorited'] = p['product_id'] in favorite_ids
+
+    # 페이징
+    total_pages = (len(products) + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE
     start = (page - 1) * ITEMS_PER_PAGE
     end = start + ITEMS_PER_PAGE
     paginated = products[start:end]
 
-    for i, product in enumerate(paginated):
-        product['recommended'] = (start + i) < 8
-
-    #  ITEMS_PER_PAGE도 함께 넘겨줍니다!
-    return render_template(
-        'pages/shopping.html',
-        products=paginated,
-        page=page,
-        total_pages=total_pages,
-        ITEMS_PER_PAGE=ITEMS_PER_PAGE,
-        current_user=current_user
-    )
+    return render_template("pages/shopping.html",
+                           products=paginated,
+                           page=page,
+                           total_pages=total_pages,
+                           ITEMS_PER_PAGE=ITEMS_PER_PAGE)
 # 찜하기 /장바구니 DB 저장기능 * 
 from ..db_util import set_favorite, add_to_cart, get_product_id_by_name
 
@@ -195,8 +187,14 @@ def Mypage():
     if not user:
         return redirect(url_for('main.login'))
 
-    return render_template('pages/Mypage.html', user=user)
+    user_id = user.get('user_id')
+    favorite_products = get_favorite(user_id)
+    cart_products = get_cart(user_id)
 
+    return render_template('pages/Mypage.html',
+                           user=user,
+                           favorites=favorite_products,
+                           cart_items=cart_products)
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
     user = session.get('user')

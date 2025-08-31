@@ -202,13 +202,27 @@
         </form>
     </div>
 
-    <!-- 장바구니 -->
-    <div class="mypage-form">
-        <h3>장바구니</h3>
-        <p>장바구니가 비어있습니다.</p>
-        <a href="{{ url_for('main.shopping') }}" class="button">쇼핑 계속하기</a>
-    </div>
+   <h2>🧡 찜한 제품</h2>
+{% if favorites %}
+  <ul>
+    {% for item in favorites %}
+      <li>{{ item.product_name }} - {{ item.price }}원</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>찜한 제품이 없습니다.</p>
+{% endif %}
 
+<h2>🛒 장바구니</h2>
+{% if cart_items %}
+  <ul>
+    {% for item in cart_items %}
+      <li>{{ item.product_name }} - {{ item.price }}원</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>장바구니가 비어 있습니다.</p>
+{% endif %}
     <!-- 회원 탈퇴 -->
     <div class="mypage-form">
         <h3 class="text-danger">회원 탈퇴</h3>

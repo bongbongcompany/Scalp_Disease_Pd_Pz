@@ -52,6 +52,7 @@
   border: 1.5px solid #ff6868;
   cursor: default;
 }
+
 .main-gradient-section {
   background: linear-gradient(to bottom, #ffffff, #fffefe, #fff5f5); 
   min-height: 100vh;
@@ -102,9 +103,11 @@
   margin-bottom: 0.2em;
   cursor: pointer;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3; /* 3줄까지 보여줌 */
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .product-link:hover img {
@@ -124,7 +127,7 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 3;
+  z-index: 10; /* 인기 뱃지랑 충돌 안 나도록 충분히 위 */
   width: 24px;
   height: 24px;
   display: flex;
@@ -193,6 +196,28 @@ a:focus, a:active, a:hover, a:visited {
   border: none;
   color: inherit;
 }
+
+/* 인기 뱃지 */
+.badge-recommend {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #ff6868;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  animation: blink 1.2s infinite;
+  z-index: 20;
+}
+
+/* 줄임표(...) 없애는 클래스 (만약 점 표시 있으면 숨기기용) */
+.dots-class {
+  display: none !important;
+}
+
+
 </style>
 
 <section class="main-gradient-section">
@@ -257,5 +282,6 @@ a:focus, a:active, a:hover, a:visited {
       {% endif %}
     </div>
   </div>
+  
 </section>
 {% endblock %}

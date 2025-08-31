@@ -4,12 +4,20 @@ import bcrypt
 import re
 
 loginData = {
-    'host': '192.168.0.13',
+    'host': '192.168.0.36',
     'port': 3306,
     'user': 'HiMo',
     'passwd': '1234',
     'database': 'himo_db',
 }
+
+# loginData = {
+#     'host': '192.168.0.36',
+#     'port': 3306,
+#     'user': 'HiMo',
+#     'passwd': '1234',
+#     'database': 'himo_db',
+# }
 
 def get_connection():
     return pymysql.connect(
@@ -80,11 +88,25 @@ def get_user_info(user_id: str):
         cur.execute(sql, (user_id,))
         return cur.fetchone()
 
+def update_user_password(user_id: str, new_password: str):
+    """사용자의 비밀번호를 해시하여 DB에 업데이트합니다."""
+    # 새로운 비밀번호를 bcrypt로 해시합니다.
+    hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
+    sql = "UPDATE users SET user_pwd=%s WHERE user_id=%s"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (hashed, user_id))
+
+def delete_user(user_id: str):
+    """사용자 ID를 기반으로 DB에서 사용자 정보를 삭제합니다."""
+    sql = "DELETE FROM users WHERE user_id=%s"
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+
 def set_user_info(user: dict):
     if "user_id" not in user:
         raise ValueError("user_id is required")
 
-    # users 테이블 컬럼에 맞춰 전부 허용(단, user_id는 WHERE로만 사용)
     fields = [f"{k}=%s" for k in user if k != "user_id"]
     vals = [v for k, v in user.items() if k != "user_id"]
     if not fields:
@@ -121,9 +143,7 @@ def get_all_products():
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql)
         return cur.fetchall()
-
-
-# 장바구니 내꺼야 
+    # 장바구니 내꺼야 
 def get_cart(user_id: str):
     sql = """
         SELECT p.*

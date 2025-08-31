@@ -1,8 +1,6 @@
 # app/__init__.py
 
 from flask import Flask
-from flask import Flask
-from flask_login import current_user
 from flask_mail import Mail
 
 mail = Mail()
@@ -10,7 +8,7 @@ mail = Mail()
 def create_app():
     # Flask 앱 객체를 생성합니다.
     app = Flask(__name__)
-    
+
     app.config['SECRET_KEY'] = 'secret_key_dev'
 
     app.config.update(
@@ -22,10 +20,6 @@ def create_app():
     )
 
     mail.init_app(app)
-
-    @app.context_processor
-    def inject_user():
-        return dict(current_user=current_user)
 
     # 🔁 순환 임포트 방지: mail 초기화 후에 뷰를 임포트/등록
     from .views import main_views
