@@ -31,7 +31,7 @@ def send_email_code(recipient_email: str) -> tuple[bool, str]:
         return True, f"{recipient_email} 로 인증코드를 보냈습니다."
     except Exception as e:
         clear_email_code()
-        return False, f"이메일 발송 실패: {e}"
+        return False, f"이메일 발송에 실패했습니다. 관리자에게 문의하세요."
 
 def verify_email_code(input_email: str, input_code: str) -> tuple[bool, str]:
     """세션에 저장된 이메일/코드와 대조"""
@@ -51,10 +51,11 @@ def clear_email_code() -> None:
     session.pop(SESS_EMAIL, None)
     session.pop(SESS_CODE, None)
 
-def send_temp_password_email(to_email: str, temp_password: str) -> tuple[bool, str]:
+def send_temp_password_email(to_email: str) -> tuple[bool, str]:
     """
     지정된 이메일 주소로 임시 비밀번호를 발송합니다. (Flask-Mail 사용)
     """
+    temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
     try:
         # 이메일 제목과 HTML 본문 내용 설정
         subject = "[HiMo] 임시 비밀번호 안내"
@@ -78,23 +79,11 @@ def send_temp_password_email(to_email: str, temp_password: str) -> tuple[bool, s
             subject=subject,
             sender=current_app.config.get("MAIL_USERNAME"),
             recipients=[to_email],
-            html=html_body  # HTML 형식의 이메일을 보내려면 'body' 대신 'html'을 사용합니다.
+            html=html_body
         )
-        try:
-            # 이 코드가 실제로 메일을 발송합니다.
-            mail.send(msg)
-            
-            # mail.send()가 성공적으로 실행된 후에만 True를 반환합니다.
-            return True, "임시 비밀번호가 성공적으로 발송되었습니다."
-
-        except Exception as e:
-            # 만약 mail.send()에서 오류가 발생하면, 여기서 잡아냅니다.
-            # 터미널에 실제 오류 내용이 출력됩니다.
-            print(f"!!! 이메일 발송 실패: {e}")
-            return False, f"이메일 발송 중 오류가 발생했습니다. 관리자에게 문의하세요."
-            # 메일 발송
-            mail.send(msg)
+        mail.send(msg)
+        return True, temp_password
 
     except Exception as e:
-        # 오류 발생 시
-        return False, f"이메일 발송 중 오류가 발생했습니다: {e}"
+        print(f"!!! 임시 비밀번호 이메일 발송 실패: {e}")
+        return False, temp_password
