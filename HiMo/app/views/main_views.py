@@ -171,9 +171,9 @@ def Mypage():
     cart_products = get_cart(user_id)
 
     return render_template('pages/Mypage.html',
-                           user=user,
-                           favorites=favorite_products,
-                           cart_items=cart_products)
+                            user=user,
+                            favorites=favorite_products,
+                            cart_items=cart_products)
 @bp.route('/change-password/', methods=['POST'])
 def change_password():
     user = session.get('user')
