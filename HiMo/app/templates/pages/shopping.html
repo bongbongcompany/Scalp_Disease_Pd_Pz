@@ -2,68 +2,41 @@
 
 {% block content %}
 <style>
-
-@keyframes blink {
-  /* 50%, 100% {
-    opacity: 1;
-    color: #ff4500;
-    text-shadow: 0 0 8px #ff49d1, 0 0 15px #ff4500;
-  } */
-  50% {
-    opacity: 0.8; /* 완전 사라지지 않고 좀 덜 밝게 */
-    color: #ffffff; /* 밝은 주황색으로 변경 */
-    text-shadow: 0 0 4px #ffe600, 0 0 8px #ff6600; /* 그림자도 줄임 */
-  }
-}
-
-.pagination {
-  text-align: center;
-  margin: 20px 0;
-  font-family: 'GmarketSans', sans-serif;
-}
-
-.page-link, .page-current {
-  display: inline-block;
-  margin: 0 6px;
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 1rem;
+.info-toggle {
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 24px;
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999;
 }
 
-.page-link {
-  color: #ff6868;
-  border: 1.5px solid #ff6868;
-  background-color: transparent;
-  text-decoration: none;
-}
-
-.page-link:hover {
-  background-color: #ff6868;
-  color: white;
-  text-decoration: none;
-}
-
-.page-current {
-  background-color: #ff6868;
-  color: white;
-  border: 1.5px solid #ff6868;
-  cursor: default;
+.info-box {
+  position: fixed;
+  bottom: 80px;
+  left: 20px;
+  width: 300px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  padding: 15px;
+  font-size: 14px;
+  z-index: 1000;
 }
 
 .main-gradient-section {
-  background: linear-gradient(to bottom, #ffffff, #fffefe, #fff5f5); 
+  background: linear-gradient(to bottom, #ffffff, #fffefe, #fff5f5);
   min-height: 100vh;
   padding-top: 20px;
-}
-
-.product-price {
-  font-family: 'Nanum Gothic', sans-serif;
-  color: #000 !important;
-  font-weight: bold;
-  font-size: 1.1em;
 }
 
 .symptom-grid {
@@ -74,15 +47,20 @@
 }
 
 .symptom-grid-item {
+  /* 카드 전체를 세로 플렉스 → 가격을 하단 정렬 가능 */
+  display: flex;
+  flex-direction: column;
   text-align: center;
   padding: 10px;
+  min-height: 420px; /* 행 높이 안정화를 위해 최소값 */
 }
 
 .image-wrapper {
   position: relative;
   width: 218.3px;
   height: 218.3px;
-  margin: 0 auto;
+  margin: 0 auto 8px;
+  flex: 0 0 auto; /* 이미지 영역은 고정 높이 */
 }
 
 .image-wrapper img {
@@ -94,230 +72,227 @@
   transition: box-shadow 0.3s ease;
 }
 
+.product-link:hover img { box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+
+/* 카드 본문: 이름/성분/가격을 세로 플렉스 */
+.card-body{
+  display:flex;
+  flex-direction:column;
+  flex: 1 1 auto; /* 본문이 남은 공간을 채움 */
+  gap: 4px;
+}
+
+/* 제품명: 2줄 고정 높이(… 없이 깔끔하게 잘라냄) */
 .product-name {
   color: #3d4449;
   font-weight: bold;
   font-size: 1.2em;
-  transition: color 0.3s ease;
-  margin-top: 0.8em;
-  margin-bottom: 0.2em;
-  cursor: pointer;
+  margin: 0.2em 0 0.1em;
+  line-height: 1.25;
+  min-height: calc(1.25em * 2); /* 2줄 높이 확보 */
   display: -webkit-box;
-  -webkit-line-clamp: 3; /* 3줄까지 보여줌 */
+  -webkit-line-clamp: 2;          /* 최대 2줄 */
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: clip;
+  text-overflow: clip;             /* … 표시 안 함 */
   white-space: normal;
 }
 
-.product-link:hover img {
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-}
-.product-link:hover .product-name {
-  color: #0077cc;
-  text-decoration: underline;
-}
-
-.product-problem, .product-price {
-  margin-top: 0.1em;
+.product-problem {
+  font-family: 'GmarketSans', sans-serif;
   color: #666;
+  min-height: 1.25em; /* 한 줄 높이 확보 */
 }
 
-.heart-container {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 10; /* 인기 뱃지랑 충돌 안 나도록 충분히 위 */
-  width: 24px;
-  height: 24px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.product-price {
+  font-family: 'GmarketSans', sans-serif;
+  font-weight: bold;
+  color: #000;
+  margin-top: auto;   /* 가격을 카드 하단으로 밀어냄 */
 }
 
-.heart-icon {
-  font-size: 14px;
-  color: #bbb;
-  transition: color 0.3s ease;
-  user-select: none;
-  cursor: pointer;
-}
-.heart-icon.favorited {
-  color: #ff6868;
-}
-
-.heart-menu {
-  position: absolute;
-  top: 30px;
-  right: 0;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  padding: 8px;
-  min-width: 140px;
-  z-index: 10;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-}
-.heart-menu button {
-  width: 100%;
-  height: 38px;
-  margin: 4px 0;
-  border: 1px solid #ff6868;
-  border-radius: 6px;
-  background: #fff;
-  color: #ff6868;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.heart-menu button:hover {
-  background-color: #fef0f0;
-}
-
-.login-msg {
-  padding: 8px;
-  color: #666;
-  font-size: 14px;
+/* 페이지네이션 */
+.pagination {
   text-align: center;
+  margin: 20px 0;
+  font-family: 'GmarketSans', sans-serif;
+}
+.page-link, .page-current {
+  display: inline-block;
+  margin: 0 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.page-link {
+  color: #ff6868;
+  border: 1.5px solid #ff6868;
+  background-color: transparent;
+  text-decoration: none;
+}
+.page-link:hover { background-color: #ff6868; color: #fff; }
+.page-current {
+  background-color: #ff6868;
+  color: #fff;
+  border: 1.5px solid #ff6868;
 }
 
-a {
-  text-decoration: none;
-  border: none;
-  color: inherit;
+/* 우상단 하트 */
+.heart-container{
+  position:absolute; top:10px; right:10px; z-index:10;
+  width:26px; height:26px; display:flex; align-items:center; justify-content:center;
 }
-a:focus, a:active, a:hover, a:visited {
-  outline: none;
-  text-decoration: none;
-  border: none;
-  color: inherit;
+.heart-icon{
+  font-size:18px; color:#bbb; cursor:pointer; user-select:none;
+  transition: transform .1s ease, color .2s ease;
 }
+.heart-icon.favorited{ color:#ff4d4d; }
+.heart-icon:active{ transform: scale(0.9); }
 
-/* 인기 뱃지 */
+/* 좌상단 인기 배지 + 주황색 깜빡임 */
 .badge-recommend {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: #ff6868;
-  color: white;
+  position: absolute; top: 10px; left: 10px;
+  background: #ff7a00;
+  color: #fff;
   padding: 4px 8px;
   border-radius: 5px;
   font-size: 0.8rem;
-  font-weight: bold;
-  animation: blink 1.2s infinite;
-  z-index: 20;
+  font-weight: 700;
+  animation: popularBlink 1.2s ease-in-out infinite;
+  will-change: background-color, box-shadow, opacity;
+}
+@keyframes popularBlink {
+  0%, 100% { background:#ff7a00; box-shadow:0 0 6px rgba(255,122,0,.5); opacity:1; }
+  50%      { background:#ff4500; box-shadow:0 0 12px rgba(255,69,0,.8); opacity:.9; }
 }
 
-/* 줄임표(...) 없애는 클래스 (만약 점 표시 있으면 숨기기용) */
-.dots-class {
-  display: none !important;
-}
+/* 이미지 링크 밑에 붙는 점/아이콘 제거(이미지 테두리는 유지) */
+.image-wrapper a.product-link::after,
+.image-wrapper a.product-link::before { content:none !important; display:none !important; background:none !important; }
 
+/* 링크 밑줄/점선 제거(텍스트는 유지) */
+.product-link, .product-link *{
+  text-decoration: none;
+  border-bottom: 0;
+  background-image: none;
+}
 
 </style>
-
 <section class="main-gradient-section">
   <header class="recommend-header-wrapper">
     <h1 class="title-gmarket">🛒추천 제품</h1>
   </header>
+<div id="help-widget" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+  <span id="help-toggle" 
+        style="font-size: 28px; color: black; cursor: pointer;">📌</span>
+</div>
+
+<!-- 추천 성분 박스 -->
+<div id="help-box" 
+     style="display:none; width:350px; height:500px; background:#fff; border:1px solid #ddd; 
+            border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.2); 
+            position:fixed; top:60px; right:20px; overflow-y:auto; padding:15px; z-index:1000;">
+  <h3>두피 증상별 추천 성분</h3>
+  <ol>
+    <li><b>미세각질</b>
+      <ul>
+        <li>젖산 (Lactic Acid) → 화학적 각질 제거, 보습</li>
+        <li>우레아 (Urea) → 각질 부드럽게, 보습</li>
+        <li>살리실산 (Salicylic Acid) → 모공 막힘 완화</li>
+        <li>암모늄 락테이트 (Ammonium Lactate) → 각질 개선</li>
+        <li>레티노이드 (비타민 A 유도체) → 세포 재생</li>
+      </ul>
+    </li>
+    <li><b>피지 과다</b>
+      <ul>
+        <li>살리실산 → 피지 제거</li>
+        <li>피리티온 아연 → 유분 감소</li>
+        <li>셀레늄 설파이드 → 항균, 유분 조절</li>
+        <li>티트리 오일 → 항균, 자극 완화</li>
+        <li>사과식초 → pH 조절, 기름기 감소</li>
+      </ul>
+    </li>
+    <li><b>모낭 사이 홍반</b>
+      <ul>
+        <li>살리실산 → 염증 완화</li>
+        <li>글리콜산 → 피부결 개선</li>
+        <li>하이드로코르티손 → 염증 완화</li>
+        <li>만델산 → 항균 효과</li>
+        <li>항생제 연고 → 세균 감염 완화</li>
+      </ul>
+    </li>
+    <li><b>모낭 홍반 농포</b>
+      <ul>
+        <li>벤조일 퍼옥사이드 → 화농 개선</li>
+        <li>살리실산 → 염증 완화</li>
+        <li>글리콜산 → 모공 청소</li>
+        <li>과산화수소 → 세균 억제</li>
+        <li>하이드로코르티손 → 염증 완화</li>
+      </ul>
+    </li>
+    <li><b>비듬</b>
+      <ul>
+        <li>피리티온 아연 → 항균</li>
+        <li>케토코나졸 → 곰팡이 억제</li>
+        <li>셀레늄 설파이드 → 각질 제거</li>
+        <li>콜타르 → 턴오버 억제</li>
+        <li>살리실산 → 각질 관리</li>
+      </ul>
+    </li>
+    <li><b>탈모</b>
+      <ul>
+        <li>펩타이드 → 모발 성장 자극</li>
+        <li>카페인 → 모낭 활성화</li>
+        <li>나이아신아마이드 → 혈류 개선</li>
+        <li>로즈마리 오일 → 발모 유도</li>
+        <li>비오틴 → 모발 건강 유지</li>
+      </ul>
+    </li>
+  </ol>
+</div>
 
   <div class="content">
-    <p>두피 질환에 대한 고민이 있으신가요?</p>
-
     <div class="symptom-grid">
       {% for product in products %}
       <div class="symptom-grid-item">
         <div class="image-wrapper">
           {% if product.recommended %}
-          <div class="badge-recommend">인기</div>
+            <div class="badge-recommend">인기</div>
           {% endif %}
+
           {% set global_index = (page - 1) * ITEMS_PER_PAGE + loop.index0 + 1 %}
           <a href="{{ product.url }}" class="product-link" target="_blank">
             <img src="{{ url_for('static', filename='images/sp' ~ global_index ~ '.jpg') }}" alt="{{ product.name }}">
           </a>
 
+          <!-- 우상단 하트 -->
           <div class="heart-container">
-            <span class="heart-icon {% if product.is_favorited %}favorited{% endif %}"
-      data-product="{{ product.name }}"
-      onclick="handleHeartClick(event, {{ 'true' if current_user.is_authenticated else 'false' }}, '{{ url_for('main.login') }}')">♡</span>
-            <div class="heart-menu">
-              {% if current_user.is_authenticated %}
-                <button class="favorite-btn" onclick="toggleFavorite(event, this)">찜하기</button>
-                <button class="cart-btn" onclick="addToCart('{{ product.name }}')">장바구니에 추가</button>
-              {% else %}
-                <p class="login-msg">로그인 후 이용 가능합니다.</p>
-              {% endif %}
-            </div>
+            <span
+              class="heart-icon {% if product.is_favorited %}favorited{% endif %}"
+              data-product-id="{{ product.product_id }}"
+              data-product-name="{{ product.name }}"
+              onclick="onHeartClick(this)"
+            >{{ '♥' if product.is_favorited else '♡' }}</span>
           </div>
         </div>
-        <ul class="nav nav-tabs">
-  <li class="nav-item">
-    <a class="nav-link active" data-toggle="tab" href="#favorites">찜한 제품</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" data-toggle="tab" href="#cart">장바구니</a>
-  </li>
-</ul>
 
-<div class="tab-content mt-3">
-  <div id="favorites" class="tab-pane fade show active">
-    <!-- 찜한 제품 리스트 -->
-  </div>
-  <div id="cart" class="tab-pane fade">
-    <!-- 장바구니 리스트 -->
-  </div>
-</div>
-
-<!-- 탭 메뉴 -->
-<ul class="nav nav-tabs">
-  <li class="nav-item">
-    <a class="nav-link active" data-toggle="tab" href="#favorites">찜한 제품</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" data-toggle="tab" href="#cart">장바구니</a>
-  </li>
-</ul>
-
-<!-- 탭 내용 -->
-<div class="tab-content mt-3">
-  <div id="favorites" class="tab-pane fade show active">
-    {% if favorites %}
-      <ul>
-        {% for item in favorites %}
-          <li>{{ item.product_name }} - {{ item.price }}원</li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>찜한 제품이 없습니다.</p>
-    {% endif %}
-  </div>
-
-  <div id="cart" class="tab-pane fade">
-    {% if cart_items %}
-      <ul>
-        {% for item in cart_items %}
-          <li>{{ item.product_name }} - {{ item.price }}원</li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>장바구니가 비어 있습니다.</p>
-    {% endif %}
-  </div>
-</div>
-        <a href="{{ product.url }}" class="product-link" target="_blank">
-          <p class="product-name">{{ product.name }}</p>
-        </a>
-        <p class="product-problem">{{ product.problem }}<br>{{ product.ingredient }}</p>
-        <p class="product-price">{{ product.price }}</p>
+        <!-- 카드 본문 -->
+        <div class="card-body">
+          <a href="{{ product.url }}" class="product-link" target="_blank">
+            <p class="product-name">{{ product.name }}</p>
+          </a>
+          <p class="product-problem">{{ product.problem }}<br>{{ product.ingredient }}</p>
+          <p class="product-category">{{ product.category }}</p>
+          <p class="product-price">{{ product.price }} </p>
+        </div>
       </div>
       {% endfor %}
     </div>
 
-    <div class="pagination" style="text-align: center; margin: 20px 0;">
+    <div class="pagination">
       {% if page > 1 %}
         <a href="{{ url_for('main.shopping', page=page-1) }}" class="page-link">이전</a>
       {% endif %}
@@ -337,4 +312,53 @@ a:focus, a:active, a:hover, a:visited {
   </div>
   
 </section>
+
+<script>
+  const helpToggle = document.getElementById("help-toggle");
+  const helpBox = document.getElementById("help-box");
+
+  helpToggle.onclick = () => {
+    helpBox.style.display = (helpBox.style.display === "none") ? "block" : "none";
+  };
+  const IS_LOGGED_IN = {{ (is_logged_in|default(false))|tojson }};
+  const LOGIN_URL = "{{ url_for('main.login') }}";
+
+  async function onHeartClick(el){
+    if(!IS_LOGGED_IN){ window.location.href = LOGIN_URL; return; }
+
+    const productId = el.dataset.productId;
+    const productName = el.dataset.productName;
+    const willFavorite = !el.classList.contains('favorited');
+
+    try {
+      const res = await fetch('/favorite', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ product_id: productId, product_name: productName, value: willFavorite })
+      });
+
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch(_) {}
+
+      if (!res.ok || data.status !== 'success') {
+        const msg = (data && data.message) ? data.message : `요청 실패 (HTTP ${res.status})`;
+        alert(msg);
+        return;
+      }
+
+      el.classList.toggle('favorited', willFavorite);
+      el.textContent = willFavorite ? '♥' : '♡';
+
+    } catch (err) {
+      console.error(err);
+      alert('네트워크 오류가 발생했습니다.');
+    }
+  }
+  function toggleInfo() {
+  const box = document.getElementById("info-box");
+  box.style.display = (box.style.display === "none" ? "block" : "none");
+}
+
+</script>
 {% endblock %}

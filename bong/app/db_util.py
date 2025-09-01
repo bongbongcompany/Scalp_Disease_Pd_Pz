@@ -3,6 +3,14 @@ import pymysql
 import bcrypt
 import re
 
+#loginData = {
+#    'host': '192.168.0.13',
+#    'port': 3306,
+#    'user': 'HiMo',
+#    'passwd': '1234',
+#    'database': 'himo_db',
+#}
+
 loginData = {
     'host': '192.168.0.36',
     'port': 3306,
@@ -10,14 +18,6 @@ loginData = {
     'passwd': '1234',
     'database': 'himo_db',
 }
-
-# loginData = {
-#     'host': '192.168.0.36',
-#     'port': 3306,
-#     'user': 'HiMo',
-#     'passwd': '1234',
-#     'database': 'himo_db',
-# }
 
 def get_connection():
     return pymysql.connect(
@@ -98,10 +98,11 @@ def update_user_password(user_id: str, new_password: str):
         cur.execute(sql, (hashed, user_id))
 
 def delete_user(user_id: str):
-    """사용자 ID를 기반으로 DB에서 사용자 정보를 삭제합니다."""
-    sql = "DELETE FROM users WHERE user_id=%s"
+    """사용자 ID를 기반으로 DB에서 사용자 계정을 비활성화합니다."""
+    sql = "UPDATE users SET active = 0 WHERE user_id = %s"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id,))
+        conn.commit()
 
 def set_user_info(user: dict):
     if "user_id" not in user:
@@ -135,6 +136,28 @@ def set_favorite(user_id: str, product_id: int, value: bool):
         sql = "DELETE FROM favorites WHERE user_id=%s AND product_id=%s"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql, (user_id, product_id))
+def set_favorite_and_update_likes(user_id: str, product_id: int, value: bool) -> int:
+    """
+    value=True  -> favorites에 추가(신규일 때만) + products.likes += 1
+    value=False -> favorites에서 제거(있을 때만) + products.likes -= 1 (최소 0)
+    return: +1, -1, 0 (실제 변경량)
+    """
+    with get_connection() as conn, conn.cursor() as cur:
+        if value:
+            sql = "INSERT IGNORE INTO favorites (user_id, product_id) VALUES (%s, %s)"
+            cur.execute(sql, (user_id, product_id))
+            delta = 1 if cur.rowcount == 1 else 0
+        else:
+            sql = "DELETE FROM favorites WHERE user_id=%s AND product_id=%s"
+            cur.execute(sql, (user_id, product_id))
+            delta = -1 if cur.rowcount == 1 else 0
+
+        if delta != 0:
+            cur.execute(
+                "UPDATE products SET likes = GREATEST(likes + %s, 0) WHERE product_id = %s",
+                (delta, product_id)
+            )
+    return delta
 
 def get_all_products():
     sql = """
@@ -143,27 +166,6 @@ def get_all_products():
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(sql)
         return cur.fetchall()
-    # 장바구니 내꺼야 
-def get_cart(user_id: str):
-    sql = """
-        SELECT p.*
-        FROM cart c
-        JOIN products p ON c.product_id = p.product_id
-        WHERE c.user_id = %s
-    """
-    with get_connection() as conn, conn.cursor() as cur:
-        cur.execute(sql, (user_id,))
-        return cur.fetchall()
-
-def add_to_cart(user_id: str, product_id: int):
-    sql = "INSERT IGNORE INTO cart (user_id, product_id) VALUES (%s, %s)"
-    with get_connection() as conn, conn.cursor() as cur:
-        cur.execute(sql, (user_id, product_id))
-
-def remove_from_cart(user_id: str, product_id: int):
-    sql = "DELETE FROM cart WHERE user_id = %s AND product_id = %s"
-    with get_connection() as conn, conn.cursor() as cur:
-        cur.execute(sql, (user_id, product_id))
 
 def get_product_id_by_name(product_name: str) -> int:
     sql = "SELECT product_id FROM products WHERE product_name = %s"
