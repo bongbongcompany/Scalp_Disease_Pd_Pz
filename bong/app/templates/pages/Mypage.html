@@ -327,18 +327,7 @@
             {% endif %}
         </div>
     
-        <div class="mypage-form">
-            <h3>🛒 장바구니</h3>
-            {% if cart_items %}
-            <ul>
-                {% for item in cart_items %}
-                <li>{{ item.product_name }} - {{ item.price }}원</li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p>장바구니가 비어 있습니다.</p>
-            {% endif %}
-        </div>
+
     </div>
 
     <div class="mypage-form">
