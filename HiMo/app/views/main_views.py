@@ -291,6 +291,16 @@ def signup():
 
     return render_template('pages/signup.html', errors={}, values={}, is_email_verified=False)
 
+@bp.route('/api/send-code', methods=['POST'])
+def send_code_api():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip()
+    errors = validate_form({'user_email': email})
+    if errors:
+        return jsonify({'message': errors['user_email']}), 400
+
+    ok, msg = send_email_code(email)
+    return jsonify({'message': msg}), 200 if ok else 500
 @bp.route('/logout/')
 def logout():
     session.pop('user', None)
